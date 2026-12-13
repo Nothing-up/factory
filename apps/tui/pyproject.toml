@@ -26,6 +26,9 @@ nup-tui = "nothingup_tui.app:cli_main"
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[tool.hatch.metadata]
+allow-direct-references = true
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/nothingup_tui"]
 
