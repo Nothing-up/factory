@@ -1,0 +1,1785 @@
+{
+ "_about": "Hugging Face base models for the Fine-Tune picker (8 Dec 2026, Justin: \"we should be able to choose much more hugging face models ... top 10 models from hugging face with variants\"). Families ranked by 30-day downloads of their first-party LLM repos on huggingface.co, read 8 Dec 2026. Scores are vendor-published (model card or tech report) unless the source is /leaderboard (our own reading); modes differ (base, instruct, thinking), so compare within a column with care. Licence and gating read live from the Hub the same day.",
+ "as_of": "2026-12-08",
+ "families": [
+  {
+   "id": "qwen",
+   "name": "Qwen",
+   "lab": "Alibaba",
+   "downloads_30d": 166000000,
+   "rank": 1,
+   "variants": [
+    {
+     "repo": "Qwen/Qwen3-0.6B-Base",
+     "label": "Qwen3 0.6B",
+     "params_b": 0.6,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 447550,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 52.8,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 59.6,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "BFCL",
+       "value": 79.2,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      },
+      {
+       "bench": "IFEval",
+       "value": 57.1,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3-1.7B-Base",
+     "label": "Qwen3 1.7B",
+     "params_b": 1.72,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 810140,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 62.6,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 75.4,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "MMLU-Pro",
+       "value": 36.8,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3-4B-Base",
+     "label": "Qwen3 4B",
+     "params_b": 4.02,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 480238,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 73.0,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 87.8,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "MMLU-Pro",
+       "value": 50.6,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3-4B-Instruct-2507",
+     "label": "Qwen3 4B Instruct 2507",
+     "params_b": 4.02,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Qwen3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 17143685,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 69.6,
+       "mode": "instruct",
+       "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+      },
+      {
+       "bench": "IFEval",
+       "value": 83.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+      },
+      {
+       "bench": "BFCL v3",
+       "value": 61.9,
+       "mode": "instruct",
+       "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+      },
+      {
+       "bench": "GPQA",
+       "value": 62.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3-8B-Base",
+     "label": "Qwen3 8B",
+     "params_b": 8.19,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen3ForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 1005173,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 76.9,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 89.8,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "MMLU-Pro",
+       "value": 56.7,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3-14B-Base",
+     "label": "Qwen3 14B",
+     "params_b": 14.77,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen3ForCausalLM",
+     "fit": "1x 80 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 71709,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 81.1,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 92.5,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      },
+      {
+       "bench": "MMLU-Pro",
+       "value": 61.0,
+       "mode": "base",
+       "source": "https://arxiv.org/abs/2505.09388"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3.5-0.8B-Base",
+     "label": "Qwen3.5 0.8B",
+     "params_b": 0.87,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Qwen3_5ForConditionalGeneration",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 593523,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 29.7,
+       "mode": "instruct, no-think",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 52.1,
+       "mode": "instruct, no-think",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-0.8B"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3.5-2B-Base",
+     "label": "Qwen3.5 2B",
+     "params_b": 2.27,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Qwen3_5ForConditionalGeneration",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 288890,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 55.3,
+       "mode": "instruct, no-think",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-2B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 61.2,
+       "mode": "instruct, no-think",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-2B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 43.6,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-2B"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3.5-4B-Base",
+     "label": "Qwen3.5 4B",
+     "params_b": 4.66,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Qwen3_5ForConditionalGeneration",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 293293,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 79.1,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-4B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 89.8,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-4B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 50.3,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-4B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 76.2,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-4B"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3.5-9B-Base",
+     "label": "Qwen3.5 9B",
+     "params_b": 9.65,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Qwen3_5ForConditionalGeneration",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 225254,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 82.5,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 91.5,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 66.1,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 81.7,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-9B"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen3.5-27B",
+     "label": "Qwen3.5 27B",
+     "params_b": 27.78,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Qwen3_5ForConditionalGeneration",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 1399832,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 86.1,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-27B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 95.0,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-27B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 68.5,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-27B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 85.5,
+       "mode": "thinking",
+       "source": "https://huggingface.co/Qwen/Qwen3.5-27B"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen2.5-0.5B",
+     "label": "Qwen2.5 0.5B",
+     "params_b": 0.49,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen2ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 1319353,
+     "scores": [
+      {
+       "bench": "BFCL",
+       "value": 59.3,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      },
+      {
+       "bench": "MMLU",
+       "value": 30.8,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      }
+     ]
+    },
+    {
+     "repo": "Qwen/Qwen2.5-1.5B",
+     "label": "Qwen2.5 1.5B",
+     "params_b": 1.54,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "Qwen2ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 487260,
+     "scores": []
+    },
+    {
+     "repo": "Qwen/Qwen2.5-3B",
+     "label": "Qwen2.5 3B",
+     "params_b": 3.09,
+     "licence": "Qwen Research Licence: non-commercial only",
+     "commercial": "no",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "Qwen2ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 144124,
+     "scores": []
+    },
+    {
+     "repo": "Qwen/Qwen2.5-7B",
+     "label": "Qwen2.5 7B",
+     "params_b": 7.62,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "Qwen2ForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 558407,
+     "scores": []
+    }
+   ]
+  },
+  {
+   "id": "gemma",
+   "name": "Gemma",
+   "lab": "Google",
+   "downloads_30d": 31300000,
+   "rank": 2,
+   "variants": [
+    {
+     "repo": "google/gemma-4-E2B",
+     "label": "Gemma 4 E2B",
+     "params_b": 5.12,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "Gemma4ForConditionalGeneration",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 75789,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 60.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E2B-it"
+      },
+      {
+       "bench": "AIME26",
+       "value": 37.5,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E2B-it"
+      },
+      {
+       "bench": "Tau2",
+       "value": 24.5,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E2B-it"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 43.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E2B-it"
+      }
+     ]
+    },
+    {
+     "repo": "google/gemma-4-E4B",
+     "label": "Gemma 4 E4B",
+     "params_b": 8.0,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "Gemma4ForConditionalGeneration",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 359303,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 69.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E4B-it"
+      },
+      {
+       "bench": "AIME26",
+       "value": 42.5,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E4B-it"
+      },
+      {
+       "bench": "Tau2",
+       "value": 42.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E4B-it"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 58.6,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-E4B-it"
+      }
+     ]
+    },
+    {
+     "repo": "google/gemma-4-12B",
+     "label": "Gemma 4 12B",
+     "params_b": 11.96,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "new-arch",
+     "arch": "Gemma4UnifiedForConditionalGeneration",
+     "fit": "1x 80 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 47486,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 77.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-12B-it"
+      },
+      {
+       "bench": "AIME26",
+       "value": 77.5,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-12B-it"
+      },
+      {
+       "bench": "Tau2",
+       "value": 69.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-12B-it"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 78.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-12B-it"
+      }
+     ]
+    },
+    {
+     "repo": "google/gemma-4-26B-A4B-it",
+     "label": "Gemma 4 26B-A4B (MoE)",
+     "params_b": 25.81,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Gemma4ForConditionalGeneration",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 3744678,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 82.6,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      },
+      {
+       "bench": "Tau2",
+       "value": 68.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 82.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      }
+     ]
+    },
+    {
+     "repo": "google/gemma-4-31B",
+     "label": "Gemma 4 31B",
+     "params_b": 31.27,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Gemma4ForConditionalGeneration",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 38381,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 85.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-31B-it"
+      },
+      {
+       "bench": "Tau2",
+       "value": 76.9,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-31B-it"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 84.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/google/gemma-4-31B-it"
+      }
+     ]
+    },
+    {
+     "repo": "google/gemma-3-1b-pt",
+     "label": "Gemma 3 1B",
+     "params_b": 1.0,
+     "licence": "Gemma Terms of Use; gated",
+     "commercial": "gated",
+     "context": null,
+     "kernel": "gated",
+     "arch": "Gemma3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 33710,
+     "scores": []
+    },
+    {
+     "repo": "google/gemma-3-4b-pt",
+     "label": "Gemma 3 4B",
+     "params_b": 4.3,
+     "licence": "Gemma Terms of Use; gated",
+     "commercial": "gated",
+     "context": null,
+     "kernel": "gated",
+     "arch": "Gemma3ForConditionalGeneration",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 107009,
+     "scores": []
+    }
+   ]
+  },
+  {
+   "id": "deepseek",
+   "name": "DeepSeek",
+   "lab": "DeepSeek",
+   "downloads_30d": 23600000,
+   "rank": 3,
+   "variants": [
+    {
+     "repo": "deepseek-ai/DeepSeek-V4-Flash",
+     "label": "DeepSeek V4 Flash (MoE)",
+     "params_b": 290.94,
+     "licence": "MIT",
+     "commercial": "yes",
+     "context": 1048576,
+     "kernel": "new-arch",
+     "arch": "DeepseekV4ForCausalLM",
+     "fit": "multi-node: 2 nodes of 8x 80 GB (or 8x H200), LoRA",
+     "size_band": "XXL",
+     "downloads_30d": 733862,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 88.7,
+       "mode": "base",
+       "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 90.8,
+       "mode": "base",
+       "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 71.2,
+       "mode": "instruct, no-think",
+       "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash"
+      }
+     ]
+    },
+    {
+     "repo": "deepseek-ai/DeepSeek-V3.2",
+     "label": "DeepSeek V3.2 (MoE)",
+     "params_b": 685.36,
+     "licence": "MIT",
+     "commercial": "yes",
+     "context": 163840,
+     "kernel": "new-arch",
+     "arch": "DeepseekV32ForCausalLM",
+     "fit": "multi-node: 3 nodes of 8x 80 GB, LoRA",
+     "size_band": "XXL",
+     "downloads_30d": 14286890,
+     "scores": []
+    }
+   ]
+  },
+  {
+   "id": "glm",
+   "name": "GLM",
+   "lab": "Z.ai",
+   "downloads_30d": 9500000,
+   "rank": 4,
+   "variants": [
+    {
+     "repo": "zai-org/GLM-4.7-Flash",
+     "label": "GLM 4.7 Flash (MoE)",
+     "params_b": 31.22,
+     "licence": "MIT",
+     "commercial": "yes",
+     "context": 202752,
+     "kernel": "ready",
+     "arch": "Glm4MoeLiteForCausalLM",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 974786,
+     "scores": [
+      {
+       "bench": "GPQA",
+       "value": 75.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/zai-org/GLM-4.7-Flash"
+      },
+      {
+       "bench": "Tau2",
+       "value": 79.5,
+       "mode": "instruct",
+       "source": "https://huggingface.co/zai-org/GLM-4.7-Flash"
+      }
+     ]
+    },
+    {
+     "repo": "zai-org/GLM-5.3-Flash",
+     "label": "GLM 5.3 Flash (MoE)",
+     "params_b": 321.32,
+     "licence": "MIT",
+     "commercial": "yes",
+     "context": 1048576,
+     "kernel": "new-arch",
+     "arch": "Glm5NextForConditionalGeneration",
+     "fit": "multi-node: 2 nodes of 8x 80 GB (or 8x H200), LoRA",
+     "size_band": "XXL",
+     "downloads_30d": 5482947,
+     "scores": []
+    }
+   ]
+  },
+  {
+   "id": "llama",
+   "name": "Llama 3",
+   "lab": "Meta",
+   "downloads_30d": 9300000,
+   "rank": 5,
+   "variants": [
+    {
+     "repo": "meta-llama/Llama-3.2-1B",
+     "label": "Llama 3.2 1B",
+     "params_b": 1.24,
+     "licence": "Llama 3.2 Community: 700M MAU cap; derived names must begin \"Llama\" (breaks our no-naming rule); gated",
+     "commercial": "gated",
+     "context": null,
+     "kernel": "gated",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 760150,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 49.3,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md"
+      },
+      {
+       "bench": "IFEval",
+       "value": 59.5,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md"
+      },
+      {
+       "bench": "BFCL v2",
+       "value": 25.7,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md"
+      }
+     ]
+    },
+    {
+     "repo": "meta-llama/Llama-3.2-3B",
+     "label": "Llama 3.2 3B",
+     "params_b": 3.21,
+     "licence": "Llama 3.2 Community: 700M MAU cap; derived names must begin \"Llama\" (breaks our no-naming rule); gated",
+     "commercial": "gated",
+     "context": null,
+     "kernel": "gated",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 334593,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 63.4,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md"
+      },
+      {
+       "bench": "IFEval",
+       "value": 77.4,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md"
+      },
+      {
+       "bench": "BFCL v2",
+       "value": 67.0,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/MODEL_CARD.md"
+      }
+     ]
+    },
+    {
+     "repo": "meta-llama/Llama-3.1-8B",
+     "label": "Llama 3.1 8B",
+     "params_b": 8.03,
+     "licence": "Llama 3.1 Community: 700M MAU cap; derived names must begin \"Llama\" (breaks our no-naming rule); gated",
+     "commercial": "gated",
+     "context": null,
+     "kernel": "gated",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 391587,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 69.4,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md"
+      },
+      {
+       "bench": "IFEval",
+       "value": 80.4,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md"
+      },
+      {
+       "bench": "BFCL",
+       "value": 76.1,
+       "mode": "instruct",
+       "source": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mistral",
+   "name": "Mistral",
+   "lab": "Mistral AI",
+   "downloads_30d": 7900000,
+   "rank": 6,
+   "variants": [
+    {
+     "repo": "mistralai/Ministral-3-3B-Base-2512",
+     "label": "Ministral 3 3B",
+     "params_b": 3.85,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Mistral3ForConditionalGeneration",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 15126,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 70.7,
+       "mode": "base",
+       "source": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512"
+      },
+      {
+       "bench": "MATH",
+       "value": 60.1,
+       "mode": "base",
+       "source": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512"
+      }
+     ]
+    },
+    {
+     "repo": "mistralai/Ministral-3-8B-Base-2512",
+     "label": "Ministral 3 8B",
+     "params_b": 8.92,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Mistral3ForConditionalGeneration",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 11711,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 76.1,
+       "mode": "base",
+       "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+      },
+      {
+       "bench": "MATH",
+       "value": 62.6,
+       "mode": "base",
+       "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+      }
+     ]
+    },
+    {
+     "repo": "mistralai/Ministral-3-14B-Base-2512",
+     "label": "Ministral 3 14B",
+     "params_b": 13.95,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "Mistral3ForConditionalGeneration",
+     "fit": "1x 80 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 5521,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 79.4,
+       "mode": "base",
+       "source": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512"
+      },
+      {
+       "bench": "MATH",
+       "value": 67.6,
+       "mode": "base",
+       "source": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512"
+      }
+     ]
+    },
+    {
+     "repo": "mistralai/Mistral-7B-v0.3",
+     "label": "Mistral 7B v0.3",
+     "params_b": 7.25,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "MistralForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 566536,
+     "scores": []
+    },
+    {
+     "repo": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+     "label": "Mistral Small 3.2 24B",
+     "params_b": 24.01,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "Mistral3ForConditionalGeneration",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 111131,
+     "scores": []
+    }
+   ]
+  },
+  {
+   "id": "nemotron",
+   "name": "Nemotron",
+   "lab": "NVIDIA",
+   "downloads_30d": 7600000,
+   "rank": 7,
+   "variants": [
+    {
+     "repo": "nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16",
+     "label": "Nemotron 3 Nano 4B",
+     "params_b": 3.97,
+     "licence": "NVIDIA Open Model Licence: commercial OK, keep the notice",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "NemotronHForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 296488,
+     "scores": [
+      {
+       "bench": "IFEval",
+       "value": 82.8,
+       "mode": "reasoning off",
+       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
+      },
+      {
+       "bench": "BFCL v3",
+       "value": 61.1,
+       "mode": "instruct",
+       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
+      },
+      {
+       "bench": "GPQA",
+       "value": 53.2,
+       "mode": "reasoning on",
+       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16"
+      }
+     ]
+    },
+    {
+     "repo": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+     "label": "Nemotron Nano 9B v2",
+     "params_b": 8.89,
+     "licence": "NVIDIA Open Model Licence: commercial OK, keep the notice",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "NemotronHForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 302205,
+     "scores": []
+    },
+    {
+     "repo": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+     "label": "Nemotron 3 Nano 30B-A3B (MoE)",
+     "params_b": 31.58,
+     "licence": "NVIDIA Open Model Licence: commercial OK, keep the notice",
+     "commercial": "yes",
+     "context": 262144,
+     "kernel": "ready",
+     "arch": "NemotronHForCausalLM",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 471271,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 78.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 53.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+      },
+      {
+       "bench": "GPQA",
+       "value": 73.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gpt-oss",
+   "name": "gpt-oss",
+   "lab": "OpenAI",
+   "downloads_30d": 7500000,
+   "rank": 8,
+   "variants": [
+    {
+     "repo": "openai/gpt-oss-20b",
+     "label": "gpt-oss 20B (MoE)",
+     "params_b": 20.91,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "GptOssForCausalLM",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 5554525,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 85.3,
+       "mode": "high effort",
+       "source": "https://arxiv.org/abs/2508.10925"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 71.5,
+       "mode": "high effort",
+       "source": "https://arxiv.org/abs/2508.10925"
+      },
+      {
+       "bench": "Tau Retail",
+       "value": 54.8,
+       "mode": "high effort",
+       "source": "https://arxiv.org/abs/2508.10925"
+      }
+     ]
+    },
+    {
+     "repo": "openai/gpt-oss-120b",
+     "label": "gpt-oss 120B (MoE)",
+     "params_b": 116.83,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "GptOssForCausalLM",
+     "fit": "4-8x 80 GB GPUs, LoRA",
+     "size_band": "XL",
+     "downloads_30d": 1969116,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 90.0,
+       "mode": "high effort",
+       "source": "https://arxiv.org/abs/2508.10925"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 80.1,
+       "mode": "high effort",
+       "source": "https://arxiv.org/abs/2508.10925"
+      },
+      {
+       "bench": "Tau Retail",
+       "value": 67.8,
+       "mode": "high effort",
+       "source": "https://arxiv.org/abs/2508.10925"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "smollm",
+   "name": "SmolLM",
+   "lab": "Hugging Face",
+   "downloads_30d": 3300000,
+   "rank": 9,
+   "variants": [
+    {
+     "repo": "HuggingFaceTB/SmolLM2-135M",
+     "label": "SmolLM2 135M",
+     "params_b": 0.13,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 8192,
+     "kernel": "ready",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 1142455,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 29.6,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      },
+      {
+       "bench": "IFEval",
+       "value": 20.7,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      }
+     ]
+    },
+    {
+     "repo": "HuggingFaceTB/SmolLM2-360M",
+     "label": "SmolLM2 360M",
+     "params_b": 0.36,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 8192,
+     "kernel": "ready",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 134160,
+     "scores": [
+      {
+       "bench": "IFEval",
+       "value": 41.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M"
+      },
+      {
+       "bench": "MMLU cloze",
+       "value": 35.8,
+       "mode": "base",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M"
+      }
+     ]
+    },
+    {
+     "repo": "HuggingFaceTB/SmolLM2-1.7B",
+     "label": "SmolLM2 1.7B",
+     "params_b": 1.71,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 8192,
+     "kernel": "ready",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 57380,
+     "scores": [
+      {
+       "bench": "GSM8K",
+       "value": 48.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 56.7,
+       "mode": "instruct",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM2-1.7B"
+      }
+     ]
+    },
+    {
+     "repo": "HuggingFaceTB/SmolLM3-3B-Base",
+     "label": "SmolLM3 3B",
+     "params_b": 3.08,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 65536,
+     "kernel": "ready",
+     "arch": "SmolLM3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 115781,
+     "scores": [
+      {
+       "bench": "GSM8K",
+       "value": 67.6,
+       "mode": "base",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 76.7,
+       "mode": "instruct",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+      },
+      {
+       "bench": "BFCL",
+       "value": 92.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 35.7,
+       "mode": "instruct",
+       "source": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "minicpm",
+   "name": "MiniCPM5",
+   "lab": "OpenBMB",
+   "downloads_30d": 2900000,
+   "rank": 10,
+   "variants": [
+    {
+     "repo": "openbmb/MiniCPM5-1B",
+     "label": "MiniCPM5 1B",
+     "params_b": 1.08,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 251674,
+     "scores": []
+    },
+    {
+     "repo": "openbmb/MiniCPM5-2B",
+     "label": "MiniCPM5 2B",
+     "params_b": 2.52,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "LlamaForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 1100508,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 70.8,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-2B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 86.7,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-2B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 66.6,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-2B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 70.2,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-2B"
+      }
+     ]
+    },
+    {
+     "repo": "openbmb/MiniCPM5-15B-A2.5B",
+     "label": "MiniCPM5 15B-A2.5B (MoE)",
+     "params_b": 15.0,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 524288,
+     "kernel": "new-arch",
+     "arch": "MiniCPM5MoEForCausalLM",
+     "fit": "1x 80 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 16940,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 83.5,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 65.1,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 84.4,
+       "mode": "think",
+       "source": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "granite",
+   "name": "Granite 4",
+   "lab": "IBM",
+   "downloads_30d": 2300000,
+   "rank": 11,
+   "variants": [
+    {
+     "repo": "ibm-granite/granite-4.0-350m",
+     "label": "Granite 4.0 350M",
+     "params_b": 0.35,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 32768,
+     "kernel": "ready",
+     "arch": "GraniteMoeHybridForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 23509,
+     "scores": [
+      {
+       "bench": "BFCL",
+       "value": 73.7,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      },
+      {
+       "bench": "IFEval",
+       "value": 45.5,
+       "mode": "instruct, ours",
+       "source": "/leaderboard"
+      }
+     ]
+    },
+    {
+     "repo": "ibm-granite/granite-4.0-1b",
+     "label": "Granite 4.0 1B",
+     "params_b": 1.63,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "GraniteMoeHybridForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 15110,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 59.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.0-1b"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 76.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.0-1b"
+      },
+      {
+       "bench": "IFEval",
+       "value": 80.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.0-1b"
+      },
+      {
+       "bench": "BFCL v3",
+       "value": 54.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.0-1b"
+      }
+     ]
+    },
+    {
+     "repo": "ibm-granite/granite-4.1-3b",
+     "label": "Granite 4.1 3B",
+     "params_b": 3.4,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "GraniteForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 183572,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 67.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.1-3b"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 86.9,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.1-3b"
+      },
+      {
+       "bench": "IFEval",
+       "value": 82.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.1-3b"
+      },
+      {
+       "bench": "BFCL v3",
+       "value": 60.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/ibm-granite/granite-4.1-3b"
+      }
+     ]
+    },
+    {
+     "repo": "ibm-granite/granite-4.2-8b",
+     "label": "Granite 4.2 8B",
+     "params_b": 8.79,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "GraniteForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 55568,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 74.0,
+       "mode": "thinking",
+       "source": "https://huggingface.co/ibm-granite/granite-4.2-8b"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 52.4,
+       "mode": "thinking",
+       "source": "https://huggingface.co/ibm-granite/granite-4.2-8b"
+      },
+      {
+       "bench": "GPQA",
+       "value": 64.1,
+       "mode": "thinking",
+       "source": "https://huggingface.co/ibm-granite/granite-4.2-8b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lfm",
+   "name": "LFM",
+   "lab": "Liquid AI",
+   "downloads_30d": 2100000,
+   "rank": 12,
+   "variants": [
+    {
+     "repo": "LiquidAI/LFM2.5-1.2B-Instruct",
+     "label": "LFM2.5 1.2B",
+     "params_b": 1.17,
+     "licence": "LFM Open Licence: commercial only under US$10M revenue",
+     "commercial": "limited",
+     "context": 128000,
+     "kernel": "ready",
+     "arch": "Lfm2ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 56115,
+     "scores": []
+    },
+    {
+     "repo": "LiquidAI/LFM3-1.7B",
+     "label": "LFM3 1.7B",
+     "params_b": 1.73,
+     "licence": "LFM Open Licence: commercial only under US$10M revenue",
+     "commercial": "limited",
+     "context": 262144,
+     "kernel": "new-arch",
+     "arch": "Lfm3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 149974,
+     "scores": [
+      {
+       "bench": "IFEval",
+       "value": 96.7,
+       "mode": "instruct",
+       "source": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+      },
+      {
+       "bench": "BFCL v4",
+       "value": 71.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+      },
+      {
+       "bench": "GPQA-D",
+       "value": 63.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/LiquidAI/LFM3-1.7B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "phi",
+   "name": "Phi",
+   "lab": "Microsoft",
+   "downloads_30d": 2000000,
+   "rank": 13,
+   "variants": [
+    {
+     "repo": "microsoft/Phi-4-mini-instruct",
+     "label": "Phi-4 mini 3.8B",
+     "params_b": 3.84,
+     "licence": "MIT",
+     "commercial": "yes",
+     "context": 131072,
+     "kernel": "ready",
+     "arch": "Phi3ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 290792,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 67.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 88.6,
+       "mode": "instruct",
+       "source": "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+      },
+      {
+       "bench": "GPQA",
+       "value": 25.2,
+       "mode": "instruct",
+       "source": "https://huggingface.co/microsoft/Phi-4-mini-instruct"
+      }
+     ]
+    },
+    {
+     "repo": "microsoft/phi-4",
+     "label": "Phi-4 14B",
+     "params_b": 14.66,
+     "licence": "MIT",
+     "commercial": "yes",
+     "context": 16384,
+     "kernel": "ready",
+     "arch": "Phi3ForCausalLM",
+     "fit": "1x 80 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 195988,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 84.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/microsoft/phi-4"
+      },
+      {
+       "bench": "GPQA",
+       "value": 56.1,
+       "mode": "instruct",
+       "source": "https://huggingface.co/microsoft/phi-4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "olmo",
+   "name": "OLMo",
+   "lab": "Ai2",
+   "downloads_30d": 1400000,
+   "rank": 14,
+   "variants": [
+    {
+     "repo": "allenai/OLMo-2-0425-1B",
+     "label": "OLMo 2 1B",
+     "params_b": 1.48,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 4096,
+     "kernel": "ready",
+     "arch": "Olmo2ForCausalLM",
+     "fit": "1x 24 GB GPU, LoRA",
+     "size_band": "S",
+     "downloads_30d": 172381,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 40.0,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/OLMo-2-0425-1B"
+      },
+      {
+       "bench": "GSM8K",
+       "value": 68.3,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/OLMo-2-0425-1B"
+      },
+      {
+       "bench": "IFEval",
+       "value": 70.1,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/OLMo-2-0425-1B"
+      }
+     ]
+    },
+    {
+     "repo": "allenai/Olmo-3-1025-7B",
+     "label": "Olmo 3 7B",
+     "params_b": 7.3,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 65536,
+     "kernel": "ready",
+     "arch": "Olmo3ForCausalLM",
+     "fit": "1x 48 GB GPU, LoRA",
+     "size_band": "M",
+     "downloads_30d": 112368,
+     "scores": [
+      {
+       "bench": "MMLU",
+       "value": 69.1,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/Olmo-3-7B-Instruct"
+      },
+      {
+       "bench": "IFEval",
+       "value": 85.6,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/Olmo-3-7B-Instruct"
+      },
+      {
+       "bench": "BFCL",
+       "value": 49.8,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/Olmo-3-7B-Instruct"
+      },
+      {
+       "bench": "GPQA",
+       "value": 40.4,
+       "mode": "instruct",
+       "source": "https://huggingface.co/allenai/Olmo-3-7B-Instruct"
+      }
+     ]
+    },
+    {
+     "repo": "allenai/Olmo-3-1125-32B",
+     "label": "Olmo 3 32B",
+     "params_b": 32.23,
+     "licence": "Apache-2.0",
+     "commercial": "yes",
+     "context": 65536,
+     "kernel": "ready",
+     "arch": "Olmo3ForCausalLM",
+     "fit": "2x 80 GB GPUs, LoRA",
+     "size_band": "L",
+     "downloads_30d": 33985,
+     "scores": [
+      {
+       "bench": "MMLU-Pro",
+       "value": 49.6,
+       "mode": "base",
+       "source": "https://huggingface.co/allenai/Olmo-3-1125-32B"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

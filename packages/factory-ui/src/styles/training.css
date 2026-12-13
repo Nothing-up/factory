@@ -1,0 +1,527 @@
+/* The recruit's course on /new-here (16 November): five watches, a progress bar, and Fletcher's book. It reads as a
+   page of a training manual — numbered, plain, and quiet until a stage is stood. */
+.training { display: grid; gap: 14px; }
+
+.training-persona { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: start; }
+.training-face { display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); border-radius: 50%; color: var(--brass); font-size: var(--fs-2xl); }
+.training-persona p { margin: 6px 0 0; color: var(--vellum); font-size: var(--fs-sm); max-width: 92ch; }
+.training-persona b { color: var(--parchment); }
+
+.training-progress { display: grid; grid-template-columns: max-content minmax(120px, 1fr); align-items: center; gap: 12px; width: 100%; color: var(--sand); font-size: var(--fs-xs); }
+.training-bar { width: 100%; height: 6px; border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent); border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--black) 35%, transparent); }
+.training-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass-dim), var(--brass)); transition: width .35s ease; }
+
+.training-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.training-stage { display: grid; grid-template-columns: 46px 1fr auto; gap: 14px; align-items: start; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--wood-2) 55%, transparent); }
+.training-stage.done { border-color: color-mix(in srgb, var(--verdigris) 45%, transparent); background: color-mix(in srgb, var(--wood-2) 55%, transparent); }
+.training-number { font-variant-numeric: tabular-nums; font-size: var(--fs-md); color: var(--ash); letter-spacing: .08em; }
+.training-stage.done .training-number { color: var(--verdigris); }
+.training-body h3 { margin: 0 0 4px; font-size: var(--fs-md); color: var(--parchment); text-transform: none; letter-spacing: 0; }
+.training-body p { margin: 0 0 6px; color: var(--vellum); font-size: var(--fs-sm); max-width: 92ch; }
+/* the command a watch is built on (17 November): the run book's line, quoted for the recruit to type */
+.training-cmd {
+  display: block;
+  margin: 2px 0 8px;
+  padding: 7px 10px;
+  border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--black) 35%, transparent);
+  color: var(--vellum);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.training-watch { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.training-watchlabel { color: var(--ash); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .1em; }
+.training-watch a { color: var(--brass); font-size: var(--fs-sm); text-decoration: none; }
+.training-watch a:hover { text-decoration: underline; }
+.training-watch a.training-alt { color: var(--sand-dim); font-size: var(--fs-xs); }
+
+.training-tick { font: inherit; font-size: var(--fs-xs); color: var(--sand); background: none; border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent); border-radius: 999px; padding: 4px 10px; cursor: pointer; white-space: nowrap; }
+.training-tick:hover { border-color: var(--brass); color: var(--parchment); }
+.training-tick.on { border-color: color-mix(in srgb, var(--verdigris) 60%, transparent); color: var(--verdigris); }
+
+.training-muster { border-color: color-mix(in srgb, var(--verdigris) 45%, transparent) !important; }
+.training-acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.training-act { color: var(--brass); border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent); border-radius: 8px; padding: 7px 12px; text-decoration: none; font-size: var(--fs-sm); }
+.training-act:hover { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 10%, transparent); }
+.training-foot { margin: 2px 0 0; color: var(--sand); font-size: var(--fs-sm); }
+
+@media (max-width: 720px) {
+  .training-stage { grid-template-columns: 34px 1fr; }
+  .training-tick { grid-column: 2; justify-self: start; }
+  .training-persona { grid-template-columns: 1fr; }
+}
+
+/* The sixth watch: the bench (18 November). The only watch that ends with a model the recruit made, so it is a
+   panel with an instrument in it — a corpus box, four dials, five readings and one line that must go down. */
+.trainer {
+  border: 1px solid color-mix(in srgb, var(--brass) 32%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--wood-2) 72%, transparent);
+  padding: 14px;
+  display: grid;
+  gap: 12px;
+}
+.trainer-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.trainer-head h2 { margin: 0; font-size: var(--fs-md); color: var(--parchment); text-transform: none; letter-spacing: 0; }
+.trainer-pill { border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent); border-radius: 999px; padding: 2px 10px; color: var(--sand); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .1em; }
+.trainer-pill.on { border-color: color-mix(in srgb, var(--verdigris) 60%, transparent); color: var(--verdigris); }
+.trainer-lede { margin: 0; color: var(--vellum); font-size: var(--fs-sm); max-width: 92ch; }
+.trainer-lede b { color: var(--parchment); }
+.trainer-lede code, .trainer-honest code { color: var(--brass); font-family: var(--mono); font-size: .92em; }
+
+.trainer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.trainer-wide { grid-column: 1 / -1; }
+.trainer-field { display: grid; gap: 4px; }
+.trainer-field > span { color: var(--sand); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; }
+.trainer-field > span i { color: var(--ash); font-style: normal; text-transform: none; letter-spacing: 0; }
+.trainer-field textarea,
+.trainer-field :is(select,[data-slot="select-trigger"]) {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--black) 38%, transparent);
+  color: var(--cream-4);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  padding: 8px 10px;
+}
+.trainer-field textarea { resize: vertical; min-height: 96px; }
+.trainer-field textarea:disabled, .trainer-field :is(select,[data-slot="select-trigger"]):disabled { opacity: .6; }
+.trainer-field textarea:focus-visible, .trainer-field :is(select,[data-slot="select-trigger"]):focus-visible { outline: 2px solid color-mix(in srgb, var(--brass) 50%, transparent); outline-offset: 1px; }
+.trainer-stat { color: var(--vellum); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; padding: 8px 0; }
+
+.trainer-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.trainer-acts button {
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--parchment);
+  background: color-mix(in srgb, var(--brass) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent);
+  border-radius: 8px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+.trainer-acts button:hover:not(:disabled) { background: color-mix(in srgb, var(--brass) 30%, transparent); }
+.trainer-acts button:disabled { opacity: .45; cursor: not-allowed; }
+.trainer-acts button.trainer-ghost { background: none; color: var(--brass); border-color: color-mix(in srgb, var(--brass) 30%, transparent); }
+
+.trainer-error { margin: 0; color: var(--sand-6); font-size: var(--fs-sm); }
+
+.trainer-readout { display: grid; gap: 12px; }
+.trainer-numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.trainer-numbers > div { border: 1px solid color-mix(in srgb, var(--brass) 18%, transparent); border-radius: 8px; padding: 7px 9px; display: grid; gap: 1px; }
+.trainer-numbers span { color: var(--ash); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; }
+.trainer-numbers b { color: var(--parchment); font-size: var(--fs-md); font-variant-numeric: tabular-nums; font-weight: var(--fw-semi); }
+.trainer-numbers i { color: var(--sand); font-style: normal; font-size: var(--fs-xs); }
+
+.trainer-curve { width: 100%; height: auto; max-height: 120px; border: 1px solid color-mix(in srgb, var(--brass) 18%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--black) 30%, transparent); }
+.trainer-curve-label { fill: var(--ash); font-size: var(--fs-2xs); font-family: var(--mono); }
+.trainer-curve-empty { border: 1px dashed color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 8px; padding: 22px 10px; text-align: center; color: var(--ash); font-size: var(--fs-xs); }
+
+.trainer-honest { border-top: 1px solid color-mix(in srgb, var(--brass) 18%, transparent); padding-top: 10px; color: var(--sand); font-size: var(--fs-xs); line-height: 1.6; max-width: 110ch; }
+.trainer-honest b { color: var(--vellum); }
+
+@media (max-width: 720px) {
+  .trainer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trainer-numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Both lanes (18 November): A builds the weights, B teaches the factory's; the phase bar is the same run. */
+.trainer-lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trainer-lane {
+  text-align: left;
+  font: inherit;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--black) 25%, transparent);
+  color: var(--vellum);
+  cursor: pointer;
+}
+.trainer-lane:hover:not(:disabled) { border-color: color-mix(in srgb, var(--brass) 50%, transparent); }
+.trainer-lane.on { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 12%, transparent); }
+.trainer-lane:disabled { cursor: not-allowed; opacity: .7; }
+.trainer-lane b { color: var(--parchment); font-size: var(--fs-sm); }
+.trainer-lane span { color: var(--sand); font-size: var(--fs-xs); line-height: 1.55; }
+
+.trainer-phasebar { display: flex; gap: 6px; flex-wrap: wrap; }
+.trainer-phasebar span { border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 999px; padding: 2px 10px; color: var(--ash); font-size: var(--fs-xs); letter-spacing: .04em; }
+.trainer-phasebar span.on { border-color: color-mix(in srgb, var(--verdigris) 55%, transparent); color: var(--verdigris); }
+
+.trainer-say { display: grid; gap: 4px; border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 8px; padding: 9px 11px; background: color-mix(in srgb, var(--black) 35%, transparent); }
+.trainer-saylabel, .trainer-readlabel { color: var(--ash); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; }
+.trainer-say code { color: var(--cream-4); font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; }
+.trainer-say i { color: var(--sand); font-style: normal; font-size: var(--fs-xs); }
+
+.trainer-reading { display: grid; gap: 6px; border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 8px; padding: 9px 11px; }
+.trainer-readgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 140px)) 1fr; gap: 10px 24px; align-items: start; }
+.trainer-readgrid > div:not(.trainer-readnote) { display: grid; gap: 1px; }
+.trainer-readgrid span { color: var(--ash); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; }
+.trainer-readgrid b { color: var(--parchment); font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+.trainer-readgrid i { color: var(--sand); font-style: normal; font-size: var(--fs-xs); }
+.trainer-readnote { grid-column: 1 / -1; color: var(--sand); font-size: var(--fs-xs); line-height: 1.55; max-width: 100ch; }
+.trainer-readnote b { color: var(--vellum); }
+
+@media (max-width: 720px) {
+  .trainer-lanes, .trainer-readgrid { grid-template-columns: 1fr; }
+}
+
+/* The hand-off from the fifth watch to the bench (18 November): the course ends at a model, so the last
+   line points down the page rather than out of it. */
+.training-handoff { margin: 2px 0; color: var(--sand); font-size: var(--fs-sm); }
+.training-handoff a { color: var(--brass); text-decoration: none; }
+.training-handoff a:hover { text-decoration: underline; }
+#the-bench { scroll-margin-top: 90px; }
+
+/* The workshop's three acts (18 November): Learning, Questions, Building. */
+.training-lock, .training-open { font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .1em; border-radius: 999px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent); color: var(--ash); }
+.training-open { border-color: color-mix(in srgb, var(--verdigris) 50%, transparent); color: var(--verdigris); }
+
+.lesson { display: grid; grid-template-columns: 240px 1fr; gap: 14px; align-items: start; }
+.lessonlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; position: sticky; top: 80px; }
+.lessonpick { width: 100%; text-align: left; font: inherit; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: baseline; padding: 9px 10px; border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--black) 25%, transparent); color: var(--vellum); cursor: pointer; }
+.lessonpick b { color: var(--ash); font-variant-numeric: tabular-nums; font-size: var(--fs-xs); }
+.lessonpick span { font-size: var(--fs-sm); line-height: 1.35; }
+.lessonpick:hover { border-color: color-mix(in srgb, var(--brass) 45%, transparent); }
+.lessonpick.on { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 12%, transparent); }
+.lessonpick.on b { color: var(--brass); }
+.lessonbody p { color: var(--vellum); font-size: var(--fs-sm); line-height: 1.72; max-width: 78ch; margin: 0 0 12px; }
+.lessonbody > p:first-of-type::first-letter { font-size: 2.6em; float: left; line-height: .9; padding: 2px 8px 0 0; color: var(--brass); }
+/* A chapter of the book as a lesson (20 November): its sections, its epigraph, Luck's notes and its diagrams. */
+.lessonbody h3 { font-size: var(--fs-md, 1rem); color: var(--parchment); margin: 20px 0 8px; letter-spacing: .02em; }
+.lessonbody blockquote { margin: 0 0 14px; padding: 2px 0 2px 12px; border-left: 2px solid color-mix(in srgb, var(--brass) 45%, transparent); color: var(--ash); font-size: var(--fs-sm); line-height: 1.6; max-width: 70ch; }
+.lessonbody pre { margin: 0 0 12px; padding: 10px 12px; overflow-x: auto; border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--black) 35%, transparent); font-size: var(--fs-xs); }
+.lessonsource { color: var(--ash); font-size: var(--fs-xs); margin: 0 0 12px; }
+.lessonsource a, .lessonnotes a { color: var(--brass); }
+.lessonmark a { color: var(--brass); text-decoration: none; padding: 0 2px; font-size: .78em; }
+.lessonmark a:hover { text-decoration: underline; }
+.lessondiagram { margin: 10px 0 16px; padding: 12px; width: fit-content; max-width: 100%; border: 1px solid color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 10px; background: color-mix(in srgb, var(--black) 42%, var(--panel)); }
+.lessondiagram img { display: block; max-width: min(100%, 520px); height: auto; border-radius: 6px; filter: invert(.92) hue-rotate(180deg) contrast(.95); }
+.lessonnotes { margin-top: 22px; padding-top: 4px; border-top: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); }
+.lessonnotes ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 78ch; }
+.lessonnotes li { color: var(--ash); font-size: var(--fs-xs); line-height: 1.6; }
+.lessonnotes li:target { color: var(--vellum); }
+.lessonnotepara + .lessonnotepara { display: block; margin-top: 6px; }
+.lessonacts { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+.lessonacts button, .gate button, .verdictgo { font: inherit; font-size: var(--fs-sm); color: var(--parchment); background: color-mix(in srgb, var(--brass) 18%, transparent); border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+.lessonacts button:hover, .gate button:hover, .verdictgo:hover { background: color-mix(in srgb, var(--brass) 30%, transparent); }
+.lessonacts .training-ghost, .training-ghost { background: none; color: var(--brass); border-color: color-mix(in srgb, var(--brass) 30%, transparent); }
+
+.passport { border-color: color-mix(in srgb, var(--brass) 40%, transparent) !important; }
+.passportgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.passportnone { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; color: var(--sand); font-size: var(--fs-xs); }
+.trainer-field input { width: 100%; box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent); border-radius: 7px; background: color-mix(in srgb, var(--black) 38%, transparent); color: var(--cream-4); font-family: inherit; font-size: var(--fs-sm); padding: 8px 10px; }
+.trainer-field input:disabled { opacity: .5; }
+.trainer-field input:focus-visible { outline: 2px solid color-mix(in srgb, var(--brass) 50%, transparent); outline-offset: 1px; }
+
+.qitem { margin: 0 0 10px; border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 9px; padding: 10px 14px 12px; }
+.qitem legend { color: var(--brass); font-size: var(--fs-sm); padding: 0 6px; }
+.qitem legend .note { color: var(--ash); font-size: var(--fs-xs); }
+.qitem > p { margin: 2px 0 8px; color: var(--parchment); font-size: var(--fs-sm); }
+.qopts { display: grid; gap: 5px; }
+.qopt { display: flex; gap: 9px; align-items: baseline; color: var(--vellum); font-size: var(--fs-sm); padding: 5px 8px; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.qopt:hover { background: color-mix(in srgb, var(--brass) 6%, transparent); }
+.qopt.right { border-color: color-mix(in srgb, var(--verdigris) 55%, transparent); background: color-mix(in srgb, var(--verdigris) 8%, transparent); }
+.qopt.wrong { border-color: color-mix(in srgb, var(--sand-6) 55%, transparent); background: color-mix(in srgb, var(--sand-6) 8%, transparent); }
+.qopt input { accent-color: var(--brass); }
+.qsubmit { display: flex; align-items: center; gap: 12px; margin: 12px 0; flex-wrap: wrap; }
+.qsubmit button { font: inherit; font-size: var(--fs-sm); color: var(--parchment); background: color-mix(in srgb, var(--brass) 18%, transparent); border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent); border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+.qsubmit button:disabled { opacity: .4; cursor: not-allowed; }
+.qwhy { color: var(--ash); font-size: var(--fs-xs); }
+.verdict { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent); border-radius: 9px; padding: 10px 14px; color: var(--vellum); font-size: var(--fs-sm); }
+.verdict b { font-size: var(--fs-md); color: var(--parchment); }
+.verdict.pass { border-color: color-mix(in srgb, var(--verdigris) 55%, transparent); background: color-mix(in srgb, var(--verdigris) 8%, transparent); }
+.verdict.fail { border-color: color-mix(in srgb, var(--sand-6) 45%, transparent); }
+.verdictgo { margin-left: auto; }
+
+.buildinglead { color: var(--vellum); font-size: var(--fs-sm); max-width: 92ch; }
+.buildinglead code { color: var(--brass); font-family: var(--mono); }
+.gate { border-color: color-mix(in srgb, var(--brass) 30%, transparent) !important; }
+.gate p { color: var(--vellum); font-size: var(--fs-sm); max-width: 90ch; }
+
+@media (max-width: 860px) {
+  .lesson { grid-template-columns: 1fr; }
+  .lessonlist { position: static; }
+  .passportgrid { grid-template-columns: 1fr; }
+}
+
+/* The bench's hover cards (18 November): four sentences on a thing, because a number nobody can explain
+   is a number to distrust. Hover or focus; the card sits above the thing and never takes the pointer. */
+.tip { position: relative; display: inline-block; cursor: help; }
+.tipblock { display: block; }
+.tipbody {
+  display: none;
+  position: absolute;
+  z-index: 80;
+  bottom: calc(100% + 10px);
+  width: min(340px, 84vw);
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
+  border-radius: 8px;
+  background: var(--wood-2);
+  color: var(--vellum);
+  font-size: var(--fs-xs);
+  font-style: normal;
+  font-weight: var(--fw-normal);
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--black) 55%, transparent);
+  pointer-events: none;
+}
+.tip-left .tipbody { left: 0; }
+.tip-right .tipbody { right: 0; }
+.tip-center .tipbody { left: 50%; transform: translateX(-50%); }
+.tip:hover .tipbody, .tip:focus-within .tipbody, .tip:focus .tipbody { display: block; }
+
+/* the affordance: a dotted rule under the words that have an explanation */
+.trainer-field > span .tip,
+.trainer-numbers span .tip,
+.trainer-phasebar .tip,
+.trainer-saylabel .tip,
+.trainer-readlabel .tip,
+.trainer-readgrid span .tip { border-bottom: 1px dotted color-mix(in srgb, var(--brass) 40%, transparent); }
+.tipblock > .trainer-lane { width: 100%; }
+
+/* the card must not inherit the label's uppercase and tracking */
+.tip .tipbody { text-transform: none; letter-spacing: 0; font-style: normal; text-align: left; }
+
+/* Asking the factory for a bigger model (18 November): the reason is the form. */
+.ask { border-color: color-mix(in srgb, var(--brass) 35%, transparent) !important; }
+.ask > p { color: var(--vellum); font-size: var(--fs-sm); max-width: 92ch; }
+.askgrid { display: grid; grid-template-columns: 160px 1fr; gap: 10px; align-items: start; }
+.asknote { color: var(--ash); font-size: var(--fs-xs); align-self: center; }
+.askok { color: var(--verdigris); font-size: var(--fs-sm); margin: 6px 0 0; }
+@media (max-width: 720px) { .askgrid { grid-template-columns: 1fr; } }
+
+/* The chart's second series (18 November): the held-out move loss, so the tool can be watched being learned. */
+.trainer-curvebox { display: grid; gap: 4px; }
+.trainer-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--sand); font-size: var(--fs-xs); }
+.trainer-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.trainer-legend .lg { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+.trainer-legend .lg-gold { background: var(--brass); }
+.trainer-legend .lg-teal { background: var(--verdigris); }
+.trainer-legend .lg-blue { background: repeating-linear-gradient(90deg, var(--sky-6) 0 3px, transparent 3px 6px); }
+
+/* Lane B's corpus (18 November): the news(hours) turns, shown rather than a page it does not read. */
+.trainer-turns { display: grid; gap: 6px; border: 1px solid color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 7px; padding: 9px 11px; background: color-mix(in srgb, var(--black) 30%, transparent); }
+.turnshead { color: var(--vellum); font-size: var(--fs-sm); }
+.turnshead b { color: var(--parchment); }
+.turnsmeta { color: var(--ash); font-size: var(--fs-xs); text-transform: none; letter-spacing: 0; }
+.trainer-turns code { color: var(--cream-4); font-family: var(--mono); font-size: var(--fs-xs); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 78px; overflow: hidden; }
+.trainer-turns a { color: var(--brass); font-size: var(--fs-xs); }
+
+/* the five questions, changing as the model does */
+.trainer-judge { display: grid; gap: 6px; border: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); border-radius: 8px; padding: 9px 11px; }
+.judgegrid { display: grid; gap: 3px; }
+.judgeitem { display: grid; grid-template-columns: 1fr max-content 58px; gap: 10px; align-items: baseline; padding: 4px 6px; border-radius: 6px; color: var(--vellum); font-size: var(--fs-sm); }
+.judgeitem.right { background: color-mix(in srgb, var(--verdigris) 8%, transparent); }
+.judgeask { overflow-wrap: anywhere; }
+.judgewant { color: var(--ash); font-size: var(--fs-xs); }
+.judgegot { color: var(--sand-6); font-variant-numeric: tabular-nums; text-align: right; }
+.judgeitem.right .judgegot { color: var(--verdigris); }
+.judgewait { color: var(--ash); font-size: var(--fs-xs); }
+
+/* The wait before the wait (18 November): the bundle is 1.4 MB, so the button says what it is doing. */
+.trainer-spinner {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  border: 2px solid color-mix(in srgb, var(--brass) 28%, transparent);
+  border-top-color: var(--brass);
+  border-radius: 50%;
+  animation: trainer-spin .8s linear infinite;
+}
+@keyframes trainer-spin { to { transform: rotate(360deg); } }
+.trainer-loading { display: flex; align-items: baseline; gap: 2px; margin: 0; color: var(--sand); font-size: var(--fs-xs); }
+.trainer-loading .trainer-spinner { flex: none; }
+
+/* Phase B's four boxes (18 November): the router, named plainly and scored in the open. */
+.router { border-color: color-mix(in srgb, var(--brass) 35%, transparent) !important; }
+.router-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.router-head h2 { margin: 0; font-size: var(--fs-md); color: var(--parchment); text-transform: none; letter-spacing: 0; }
+.router-lede { margin: 6px 0 10px; color: var(--vellum); font-size: var(--fs-sm); max-width: 92ch; }
+.router-acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.router-acts button { font: inherit; font-size: var(--fs-sm); color: var(--parchment); background: color-mix(in srgb, var(--brass) 18%, transparent); border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent); border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+.router-acts button:disabled { opacity: .5; cursor: not-allowed; }
+.router-overall { color: var(--sand); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.router-rows { display: grid; gap: 6px; }
+.router-row { display: grid; grid-template-columns: 78px 1fr 140px 72px; gap: 10px; align-items: center; }
+.router-name { color: var(--parchment); font-size: var(--fs-sm); font-weight: var(--fw-semi); }
+.router-about { color: var(--sand); font-size: var(--fs-xs); }
+.router-bar { height: 8px; border: 1px solid color-mix(in srgb, var(--brass) 30%, transparent); border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--black) 35%, transparent); }
+.router-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brass-dim), var(--brass)); transition: width .3s ease; }
+.router-score { color: var(--vellum); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; text-align: right; }
+.router-score span { color: var(--ash); font-size: var(--fs-xs); }
+@media (max-width: 760px) { .router-row { grid-template-columns: 70px 1fr 60px; } .router-about { display: none; } }
+
+/* The four rates through the run (18 November): snapshot bars, and the shapes over time. */
+.router-chart { display: grid; gap: 4px; margin-top: 10px; }
+.router-chart svg { width: 100%; height: auto; max-height: 130px; border: 1px solid color-mix(in srgb, var(--brass) 18%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--black) 30%, transparent); }
+.router-chart-empty { margin-top: 10px; border: 1px dashed color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 8px; padding: 18px 10px; text-align: center; color: var(--ash); font-size: var(--fs-xs); }
+.router-legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--sand); font-size: var(--fs-xs); }
+.router-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.router-legend .lg { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+
+/* The nature of a model (16 November; the Training's second act since 19 November, it was a tab of New here? before):
+   a reader who has opened a ship should be told what else a ship's page holds. The plate is on the left, the
+   argument on the right, one column on a narrow screen. */
+.naturebody {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 8px;
+}
+.natureplate {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--black);
+}
+.naturebody p { margin: 0 0 10px; max-width: 72ch; color: var(--text); font-size: var(--fs-md); line-height: 1.6; }
+.naturedoors { display: grid; gap: 5px; margin: 12px 0 0; padding: 0; list-style: none; }
+.naturedoors li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: var(--fs-md); }
+main .training .naturedoors a { color: var(--accent); font-weight: var(--fw-semi); text-decoration: none; }
+main .training .naturedoors a:hover { text-decoration: underline; }
+.naturedoors span { color: var(--muted); font-size: var(--fs-sm); }
+
+@media (max-width: 860px) {
+  .naturebody { grid-template-columns: 1fr; }
+}
+
+/* The heads (22 November, the Training's third act): one article in the manner of the Encyclopédie, set as a lesson is,
+   and under it the figured system: the three faculties side by side, each with its heads and their species. */
+.headsact .lessonbody h2 { font-variant-caps: small-caps; letter-spacing: .06em; }
+.headssystem { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
+.headsfaculty { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; }
+.headsfaculty h4 { margin: 0 0 8px; font-size: var(--fs-sm); font-variant-caps: small-caps; letter-spacing: .08em; color: var(--brass); }
+.headsfaculty h4 span { display: block; font-variant-caps: normal; letter-spacing: 0; font-weight: var(--fw-normal); color: var(--muted); font-size: var(--fs-xs); }
+.headsfaculty ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.headsfaculty li b { display: block; font-size: var(--fs-sm); color: var(--text); }
+.headsfaculty li > span { display: block; font-size: var(--fs-xs); color: var(--muted); line-height: 1.45; }
+.headsfaculty li ul { margin: 4px 0 0; padding-left: 10px; border-left: 1px solid var(--line); gap: 2px; }
+.headsfaculty li ul li { font-size: var(--fs-xs); font-style: italic; color: var(--text); }
+.headssources { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 4px; font-size: var(--fs-xs); color: var(--muted); max-width: 78ch; }
+main .training .headssources a { color: var(--accent); }
+main .training .headsact .lessonacts a { text-decoration: none; }
+
+@media (max-width: 860px) {
+  .headssystem { grid-template-columns: 1fr; }
+}
+
+/* The course's own record (25 November): what has been read, answered, unlocked and drafted. The browser's for
+   now; the `lms` record when the Edith Cowan pilot opens. */
+.trainingstatus {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px;
+  padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 8px;
+  background: color-mix(in srgb, var(--black) 22%, transparent); color: var(--sand); font-size: var(--fs-xs);
+}
+.tscell { display: inline-flex; align-items: baseline; gap: 7px; min-width: 0; }
+.tscell i { color: var(--ash); font-style: normal; text-transform: uppercase; letter-spacing: .08em; }
+.tscell b { color: var(--vellum); font-weight: var(--fw-semi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tsnext { margin-inline-start: auto; color: var(--ash); font-family: var(--display); font-style: italic; font-size: var(--fs-sm); }
+@media (max-width: 760px) { .tsnext { margin-inline-start: 0; width: 100%; } }
+
+/* The book's 23 chapters as a graph, folded away so the act itself stays the page. */
+.coursemap { border-top: 1px solid color-mix(in srgb, var(--brass) 18%, transparent); padding-top: 8px; }
+.coursemap > summary { width: fit-content; cursor: pointer; color: var(--brass); font-family: var(--display); font-size: var(--fs-lg); font-variant-caps: all-small-caps; letter-spacing: .13em; list-style: none; }
+.coursemap > summary::-webkit-details-marker { display: none; }
+.coursemap > summary::before { content: "▸"; display: inline-block; margin-inline-end: 8px; font-size: var(--fs-sm); transition: transform .15s ease; }
+.coursemap[open] > summary::before { transform: rotate(90deg); }
+.coursemap > summary .note { font-family: var(--sans); font-size: var(--fs-xs); font-variant-caps: normal; letter-spacing: 0; color: var(--ash); margin-inline-start: 8px; }
+.coursemapgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; padding-top: 10px; }
+.coursemapgrid section { border: 1px solid color-mix(in srgb, var(--brass) 16%, transparent); border-radius: 8px; padding: 9px 11px; background: color-mix(in srgb, var(--black) 20%, transparent); }
+.coursemapgrid h4 { margin: 0 0 6px; font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--parchment); }
+.coursemapgrid ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.coursemapgrid li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; color: var(--sand); font-size: var(--fs-xs); line-height: 1.4; }
+.coursemapgrid li > span { color: var(--ash); font-variant-numeric: tabular-nums; }
+.coursemapgrid li.on { color: var(--brass-pale); }
+.coursemapgrid li.on > span { color: var(--brass); }
+.coursemaplink { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: color var(--t-field) var(--ease-field); }
+.coursemaplink:hover, .coursemaplink:focus-visible { color: var(--brass-pale); text-decoration: underline; outline: none; }
+.coursemaplink.live { color: var(--brass-hi); font-weight: var(--fw-medium); }
+.coursemapproject { margin: 7px 0 0; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--brass) 14%, transparent); color: var(--ash); font-size: var(--fs-xs); display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.coursemapproject .training-open, .coursemapproject .training-lock { margin-inline-start: auto; }
+
+.lessonpick { grid-template-columns: 26px 1fr auto; }
+.lessonpicktick { color: var(--verdigris); font-size: var(--fs-sm); justify-self: end; min-width: 1em; }
+.lessonread.on { border-color: color-mix(in srgb, var(--verdigris) 50%, transparent); color: var(--verdigris); }
+
+/* The first Edith Cowan project (25 November): the Canary Lab. A dossier, not a quiz: the fiction, the lab, the
+   rules, and a draft that stays in this browser until the `lms` record opens. */
+.projectpanel { display: grid; gap: 14px; }
+.projecthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.projecthead h2 { margin: 0; font-size: var(--fs-lg); color: var(--parchment); text-transform: none; letter-spacing: 0; }
+.projecthead h2 .note { font-size: var(--fs-xs); color: var(--ash); }
+.projectsubtitle { margin: 4px 0 0; color: var(--sand); font-family: var(--display); font-style: italic; font-size: var(--fs-base); }
+.projectlede { color: var(--vellum); font-size: var(--fs-sm); line-height: 1.65; max-width: 88ch; margin: 0; }
+.projectgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.projectgrid h3 { margin: 0 0 6px; font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--brass-pale); }
+.projectsteps, .projectguard { margin: 0; padding-inline-start: 18px; display: grid; gap: 6px; color: var(--sand); font-size: var(--fs-sm); line-height: 1.55; }
+.projectsteps b, .projectguard b { color: var(--vellum); font-weight: var(--fw-semi); }
+.projectguard { list-style: square; }
+.projectdeliverable { margin: 0; color: var(--vellum); font-size: var(--fs-sm); line-height: 1.55; border-top: 1px solid color-mix(in srgb, var(--brass) 16%, transparent); padding-top: 10px; }
+.projectdeliverable b { color: var(--brass-pale); }
+
+.canary { border: 1px solid color-mix(in srgb, var(--brass) 35%, transparent); border-radius: 9px; padding: 14px 16px 12px; background: color-mix(in srgb, var(--wood-2) 58%, transparent); }
+.canarylabel { color: var(--brass); font-size: var(--fs-xs); }
+.canary h3 { margin: 2px 0 8px; font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium); color: var(--parchment); letter-spacing: 0; }
+.canary p { margin: 0 0 9px; color: var(--vellum); font-family: var(--display); font-size: var(--fs-base); line-height: 1.62; max-width: 92ch; }
+.canary p:last-child { margin-bottom: 0; }
+
+.projectform { display: grid; gap: 10px; border-color: color-mix(in srgb, var(--brass) 28%, transparent) !important; }
+.projectform h3 { margin: 0; font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--parchment); }
+.projectform h3 .note { font-family: var(--sans); font-size: var(--fs-xs); color: var(--ash); }
+.projectfields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.projectfields .trainer-field textarea { min-height: 84px; }
+.projectacts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.projectacts button { font: inherit; font-size: var(--fs-sm); color: var(--parchment); background: color-mix(in srgb, var(--brass) 18%, transparent); border: 1px solid color-mix(in srgb, var(--brass) 50%, transparent); border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+.projectacts button:hover { background: color-mix(in srgb, var(--brass) 30%, transparent); }
+.projectsave { color: var(--ash); font-size: var(--fs-xs); }
+.projectnotice { margin: 0; color: var(--brass-pale); font-size: var(--fs-sm); }
+.projectreview { margin: 0; color: var(--ash); font-size: var(--fs-xs); line-height: 1.55; }
+
+@media (max-width: 760px) {
+  .projectgrid, .projectfields { grid-template-columns: 1fr; }
+  .projecthead { display: grid; }
+  .projecthead .training-open { justify-self: start; }
+}
+
+.projectconnect { color: var(--brass); font-size: var(--fs-sm); text-decoration: none; }
+.projectconnect:hover { color: var(--brass-pale); text-decoration: underline; }
+.projectsubmitted { margin: 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--verdigris) 45%, transparent); border-radius: 7px; color: var(--vellum); font-size: var(--fs-sm); background: color-mix(in srgb, var(--verdigris) 8%, transparent); }
+.projectsubmitted b { color: var(--verdigris); }
+
+/* The teaching edition's apparatus (25 November): the book's prose unchanged, with the chapter's place in the
+   graph, the objectives it teaches and the part's project. Quiet, at the head of the lesson. */
+.textbook { display: grid; gap: 8px; margin: 0 0 16px; padding: 2px 0 2px 14px; border-inline-start: 2px solid color-mix(in srgb, var(--brass) 45%, transparent); }
+.textbookhead { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; color: var(--brass); }
+.textbookhead .smallcaps { font-size: var(--fs-sm); }
+.textbookhead .note { color: var(--ash); font-size: var(--fs-xs); }
+.textbookobjs { display: grid; gap: 3px; }
+.textbooklabel { color: var(--ash); font-size: var(--fs-2xs); text-transform: uppercase; letter-spacing: .1em; }
+.textbookobjs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.textbookobjs li { color: var(--vellum); font-family: var(--display); font-size: var(--fs-base); line-height: 1.4; }
+.textbookobjs li::before { content: "·"; color: var(--brass); margin-inline-end: 7px; }
+.textbookproject { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; text-decoration: none; color: var(--vellum); padding: 7px 9px; border: 1px solid color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--black) 22%, transparent); }
+.textbookproject .smallcaps { font-size: var(--fs-xs); color: var(--brass); }
+.textbookproject b { color: var(--parchment); font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium); }
+.textbookproject .training-open, .textbookproject .training-lock { margin-inline-start: auto; }
+a.textbookproject:hover { border-color: var(--brass); }
+.textbooknote { margin: 0; color: var(--ash); font-size: var(--fs-xs); font-style: italic; }

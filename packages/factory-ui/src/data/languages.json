@@ -1,0 +1,148 @@
+{
+ "language": {
+  "code": "en",
+  "name": "English",
+  "native_name": "English",
+  "rtl": false,
+  "is_source": true,
+  "site_name": "Nothing Up"
+ },
+ "languages": [
+  {
+   "code": "en",
+   "name": "English",
+   "native_name": "English",
+   "rtl": false,
+   "is_source": true,
+   "site_name": "Nothing Up"
+  },
+  {
+   "code": "ar",
+   "name": "Arabic",
+   "native_name": "العربية",
+   "rtl": true,
+   "is_source": false,
+   "site_name": "لا شيء في الجعبة"
+  },
+  {
+   "code": "zh",
+   "name": "Chinese (Simplified)",
+   "native_name": "简体中文",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "光明正大"
+  },
+  {
+   "code": "zh-hant",
+   "name": "Chinese (Traditional)",
+   "native_name": "繁體中文",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "光明正大"
+  },
+  {
+   "code": "fr",
+   "name": "French",
+   "native_name": "Français",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Rien dans les manches"
+  },
+  {
+   "code": "de",
+   "name": "German",
+   "native_name": "Deutsch",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Nichts im Ärmel"
+  },
+  {
+   "code": "el",
+   "name": "Greek",
+   "native_name": "Ελληνικά",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Τίποτα στο μανίκι"
+  },
+  {
+   "code": "hi",
+   "name": "Hindi",
+   "native_name": "हिन्दी",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "आस्तीन में कुछ नहीं"
+  },
+  {
+   "code": "it",
+   "name": "Italian",
+   "native_name": "Italiano",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Niente nelle maniche"
+  },
+  {
+   "code": "ja",
+   "name": "Japanese",
+   "native_name": "日本語",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "種も仕掛けもありません"
+  },
+  {
+   "code": "ne",
+   "name": "Nepali",
+   "native_name": "नेपाली",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "आस्तीनमा केही छैन"
+  },
+  {
+   "code": "pa",
+   "name": "Punjabi",
+   "native_name": "ਪੰਜਾਬੀ",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "ਆਸਤੀਨ ਵਿੱਚ ਕੁਝ ਨਹੀਂ"
+  },
+  {
+   "code": "es",
+   "name": "Spanish",
+   "native_name": "Español",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Sin trampa ni cartón"
+  },
+  {
+   "code": "tl",
+   "name": "Tagalog",
+   "native_name": "Tagalog",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Walang nakatago sa manggas"
+  },
+  {
+   "code": "vi",
+   "name": "Vietnamese",
+   "native_name": "Tiếng Việt",
+   "rtl": false,
+   "is_source": false,
+   "site_name": "Không có gì giấu trong tay áo"
+  }
+ ],
+ "translator": {
+  "model": "pfnet/plamo-3-translate-0.8b-GGUF",
+  "glossary": [
+   "Thorp",
+   "Demiton",
+   "Liberty Machine",
+   "Schi'mint",
+   "Vavatch End",
+   "Sleeper Service",
+   "Masaq",
+   "Cohere",
+   "Qwen",
+   "Gutenberg"
+  ],
+  "site_name": "Nothing Up"
+ }
+}

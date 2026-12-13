@@ -1,0 +1,12 @@
+{
+  "name": "nothingup-factory-workspace",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Nothing Up Factory — shared React UI (@nothingup/factory-ui), macOS/Windows/Linux Tauri Desktop, and Textual TUI",
+  "scripts": {
+    "dev:desktop": "pnpm --filter @nothingup/factory-desktop dev",
+    "build:desktop": "pnpm --filter @nothingup/factory-desktop build",
+    "build:ui": "pnpm --filter @nothingup/factory-desktop build:ui",
+    "typecheck": "pnpm --filter @nothingup/factory-ui exec tsc --noEmit"
+  }
+}

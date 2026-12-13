@@ -1,0 +1,122 @@
+{
+  "_about": "Every fine-tuning method the Thorp kernel supports, for the Fine-Tune page (8 December 2026, Justin: \"also add all our supporting fine tuning methods\"). One entry a method, read from the code that day. `status` is built or planned; `lanes` says whether it runs on a Nothing Up base (the Thorp kernel) and on a Hugging Face model (thorp/kernel/finetune_hf.py, which runs mlx_lm on Apple Silicon; its cloud-GPU executor is named but not built yet). `quote` is the price basis the page uses (lora, full_sft or rlvr); `repair` is the method word the register endpoint checks (thorp/viable/repair_targets.py METHODS); `code` is where it lives.",
+  "groups": [
+    { "id": "supervised", "label": "Supervised fine-tuning", "about": "Learn from worked examples: your pipelines' prompts and answers." },
+    { "id": "reinforcement", "label": "Reinforcement on verified rewards", "about": "Sample answers, score them with a deterministic checker, and push toward the ones that pass." },
+    { "id": "preference", "label": "Preference tuning", "about": "Learn from pairs of a better and a worse answer, where no checker can say right or wrong." },
+    { "id": "distillation", "label": "Distillation", "about": "Copy a bigger teacher's judgement into the student, logit by logit." }
+  ],
+  "methods": [
+    {
+      "id": "lora", "group": "supervised", "label": "LoRA adapter", "badge": "Recommended",
+      "line": "Lowest memory · fast turnaround · Apple Silicon friendly",
+      "about": "Trains small low-rank adapters beside frozen base weights; the base stays untouched and the adapter ships on its own.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "built" },
+      "lane_note": "Hugging Face models run through mlx_lm on Apple Silicon today.",
+      "quote": "lora", "repair": "sft", "code": "thorp/kernel/finetune_hf.py"
+    },
+    {
+      "id": "full_sft", "group": "supervised", "label": "Full-weight SFT", "badge": "Deep adaptation",
+      "line": "Updates every weight · best for a dense new domain",
+      "about": "Supervised fine-tuning of all weights. Costs more memory and compute; pairs with Decay & Soup and EMA below.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "built" },
+      "lane_note": "Hugging Face models run through mlx_lm (--fine-tune-type full) on Apple Silicon today.",
+      "quote": "full_sft", "repair": "sft", "code": "thorp/kernel/finetune_hf.py"
+    },
+    {
+      "id": "cot_sft", "group": "supervised", "label": "Chain-of-thought SFT", "badge": "Planned",
+      "line": "A supervised stage on worked traces, then optional latent thoughts",
+      "about": "Teaches the working before the answer, and optionally compresses it into continuous thoughts (Coconut).",
+      "status": "planned", "lanes": { "nothingup": "planned", "huggingface": "no" },
+      "quote": "full_sft", "repair": "sft", "code": "charter optim.cot (planned)"
+    },
+    {
+      "id": "rft_then_grpo", "group": "reinforcement", "label": "RFT then GRPO", "badge": "Rocket RLVR",
+      "line": "Cold-start rejection sampling, then group-relative policy optimisation",
+      "about": "Keeps only sampled answers the verifier passes and trains on them, then runs Dr.GRPO against the same verifiers. Suits tool calls, arithmetic, JSON schemas and abstention.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "rlvr", "repair": "rlvr", "rl_mode": "rft_then_grpo", "code": "thorp/kernel/rl_runner.py"
+    },
+    {
+      "id": "grpo", "group": "reinforcement", "label": "GRPO", "badge": "Verifiers",
+      "line": "Group-relative policy optimisation (Dr.GRPO) on verified rewards",
+      "about": "Samples a group of answers per prompt and moves toward the ones that score above the group's mean. No value model.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "rlvr", "repair": "rlvr", "rl_mode": "grpo", "code": "thorp/kernel/grpo_torch.py"
+    },
+    {
+      "id": "rft", "group": "reinforcement", "label": "Rejection-sampling FT", "badge": "RFT",
+      "line": "Train only on samples the verifier accepts",
+      "about": "The cheap half of Rocket RLVR on its own: sample, keep the passes, fine-tune on them.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "rlvr", "repair": "rlvr", "rl_mode": "rft", "code": "thorp/kernel/rl_runner.py"
+    },
+    {
+      "id": "simpo", "group": "preference", "label": "SimPO", "badge": "No reference model",
+      "line": "Length-normalised preference tuning with an SFT anchor",
+      "about": "Reference-free preference optimisation (Meng et al. 2024) for what a checker cannot score: tone, voice, crisp stopping, safety nuance. The SFT anchor guards tools and maths.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "rlvr", "repair": "simpo", "rl_mode": "simpo", "code": "thorp/kernel/simpo_torch.py"
+    },
+    {
+      "id": "dpo", "group": "preference", "label": "DPO", "badge": "Planned",
+      "line": "Direct preference optimisation against a frozen reference",
+      "about": "Named in the repair vocabulary; no trainer yet. SimPO covers the same ground without the reference copy.",
+      "status": "planned", "lanes": { "nothingup": "planned", "huggingface": "no" },
+      "quote": "rlvr", "repair": "dpo", "code": "thorp/viable/repair_targets.py (name only)"
+    },
+    {
+      "id": "distill_topk", "group": "distillation", "label": "Top-K logit distillation", "badge": "Offline",
+      "line": "Pack a teacher's top-K logits once, then train on KL + CE",
+      "about": "thorp distill pack precomputes the teacher's top-K logits over your shards; training reads them with a chunked forward KL plus cross-entropy, with no teacher in memory.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "full_sft", "repair": "distill", "code": "thorp distill pack · charter optim.distill_topk"
+    },
+    {
+      "id": "gkd", "group": "distillation", "label": "On-policy GKD", "badge": "On-policy",
+      "line": "The student writes, the teacher grades each token",
+      "about": "Generalised knowledge distillation on the student's own samples, so it learns to recover from its own mistakes.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "rlvr", "repair": "distill", "code": "thorp distill gkd"
+    },
+    {
+      "id": "teacher_kd", "group": "distillation", "label": "Teacher logit distillation", "badge": "From a Thorp run",
+      "line": "Pull toward a finished Thorp ship's logits during training",
+      "about": "Soft targets from another Thorp run, blended with the data loss by alpha and temperature.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
+      "quote": "full_sft", "repair": "distill", "code": "charter optim.teacher"
+    }
+  ],
+  "addons": [
+    {
+      "id": "decay_soup", "label": "Decay & FP32 model soup",
+      "about": "Branch several decays from one plateau and average their weights in float32; the mean reads better than either.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" }, "code": "thorp/kernel/soup.py"
+    },
+    {
+      "id": "ema", "label": "EMA shadow weights",
+      "about": "Keep an exponential moving average of the fp32 master weights through the decay and save it beside each checkpoint.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" }, "code": "charter optim.ema"
+    },
+    {
+      "id": "assistant_mask", "label": "Assistant-only loss mask",
+      "about": "Supervise only what the model says (think, tool call, answer, rate, end), never the user's turns.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" }, "code": "charter optim.loss_mask"
+    },
+    {
+      "id": "ordinal_emd", "label": "Ordinal <rate> EMD",
+      "about": "An earth-mover's loss on the ordinal rating token, so a near miss costs less than a far one.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" }, "code": "thorp/kernel/train_torch.py"
+    },
+    {
+      "id": "teacher_studio", "label": "Teacher Studio lessons",
+      "about": "Synthetic lessons written and graded by the factory's teachers, added to your pipelines' data.",
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "built" }, "code": "thorp teaching"
+    },
+    {
+      "id": "qlora", "label": "QLoRA (4-bit base)",
+      "about": "LoRA over a 4-bit quantised base, so an 8B fits a 24 GB GPU. Not built yet.",
+      "status": "planned", "lanes": { "nothingup": "no", "huggingface": "planned" }, "code": "—"
+    }
+  ]
+}

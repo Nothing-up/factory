@@ -1,0 +1,279 @@
+/* The passport (Passport.tsx, 20 November): a sea-pass in vellum and ink, as a ship of Drake's day would have carried one.
+   It is the one light object on the dark carved pages, so it reads as a document laid on the table. Its own tokens. */
+.passport-doc {
+  --pp-vellum: #d8c698;
+  --pp-vellum-2: #c9b27c;
+  --pp-ink: #2b1d0d;
+  --pp-ink-2: #5c4526;
+  --pp-red: #7d2b1c;
+  position: relative;
+  padding: 14px;
+  color: var(--pp-ink);
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 244, 214, .5), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(110, 72, 28, .38), transparent 60%),
+    linear-gradient(160deg, var(--pp-vellum), var(--pp-vellum-2));
+  box-shadow: 0 1px 0 rgba(255, 240, 200, .35) inset, 0 14px 30px -12px rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
+  font-family: var(--display);
+  min-width: 0;
+}
+/* grain: a fine noise, laid over the vellum and no darker than a paper's tooth */
+.passport-doc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .1  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+}
+/* the border: a heavy rule and a hairline, with a corner cut in each */
+.pp-frame {
+  position: relative;
+  padding: 18px 20px 14px;
+  border: 2px solid var(--pp-ink);
+  outline: 1px solid var(--pp-ink-2);
+  outline-offset: -7px;
+  display: grid;
+  gap: 12px;
+}
+.pp-head { text-align: center; display: grid; gap: 2px; }
+.pp-kicker { font-size: var(--fs-xs); letter-spacing: .22em; text-transform: uppercase; color: var(--pp-ink-2); }
+.pp-title {
+  margin: 0;
+  font-size: 2.1rem;
+  line-height: 1;
+  font-weight: var(--fw-medium);
+  font-variant: small-caps;
+  letter-spacing: .14em;
+  color: var(--pp-ink);
+  text-shadow: 0 1px 0 rgba(255, 240, 200, .5);
+}
+.pp-title::after {
+  content: "";
+  display: block;
+  height: 8px;
+  margin: 6px auto 0;
+  width: 70%;
+  background:
+    linear-gradient(var(--pp-ink), var(--pp-ink)) center / 100% 1px no-repeat,
+    radial-gradient(circle, var(--pp-ink) 0 2.5px, transparent 3px) center / 12px 8px no-repeat;
+}
+.pp-ship { font-style: italic; font-size: var(--fs-md); color: var(--pp-ink-2); overflow-wrap: anywhere; }
+.pp-recital { margin: 0; font-size: var(--fs-base); line-height: 1.5; text-align: justify; hyphens: auto; color: var(--pp-ink); }
+.pp-recital b { font-weight: var(--fw-semi); }
+.pp-recital::first-letter { float: left; font-size: 2.6em; line-height: .85; padding: 3px 6px 0 0; color: var(--pp-red); font-weight: var(--fw-semi); }
+
+.pp-clause { display: grid; gap: 3px; }
+.pp-clause h4 {
+  margin: 0 0 2px;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semi);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--pp-red);
+  border-bottom: 1px solid var(--pp-ink-2);
+  padding-bottom: 2px;
+}
+.pp-line { display: flex; align-items: baseline; gap: 6px; font-size: var(--fs-sm); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.pp-key { flex: none; font-style: italic; color: var(--pp-ink-2); }
+.pp-dots { flex: 1 1 8px; min-width: 8px; border-bottom: 1px dotted var(--pp-ink-2); align-self: baseline; }
+.pp-val { flex: 0 1 auto; min-width: 0; text-align: end; color: var(--pp-ink); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
+.pp-sub { display: block; font-weight: normal; font-style: italic; font-size: var(--fs-xs); color: var(--pp-ink-2); }
+.pp-hash { font-family: var(--mono, ui-monospace, monospace); font-size: var(--fs-xs); }
+
+.pp-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.pp-stamps { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 44px; }
+/* an ink stamp, a little crooked as a hand lays it */
+.pp-stamp {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 2px solid var(--pp-red);
+  border-radius: 3px;
+  color: var(--pp-red);
+  font-weight: var(--fw-semi);
+  font-size: var(--fs-xs);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  opacity: .88;
+  mix-blend-mode: multiply;
+}
+.pp-stamp.warn { color: #6b4a10; border-color: #6b4a10; transform: rotate(3deg); }
+.pp-sealed { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.pp-signed { display: grid; gap: 2px; text-align: end; font-style: italic; font-size: var(--fs-xs); color: var(--pp-ink-2); }
+.pp-hashbtn { all: unset; cursor: pointer; font-family: var(--mono, ui-monospace, monospace); font-style: normal; font-size: var(--fs-xs); color: var(--pp-ink); text-decoration: underline dotted; }
+.pp-hashbtn:focus-visible { outline: 1px solid var(--pp-red); outline-offset: 2px; }
+.pp-full { font-family: var(--mono, ui-monospace, monospace); font-style: normal; font-size: 10px; max-width: 24ch; overflow-wrap: anywhere; color: var(--pp-ink); }
+.pp-seal { flex: none; display: grid; justify-items: center; gap: 2px; margin: 0; }
+.pp-seal img { width: 96px; height: 96px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)) saturate(.92); transform: rotate(-6deg); }
+.pp-motto { font-family: var(--font-display); font-style: italic; font-size: .7rem; letter-spacing: .04em; color: var(--pp-ink-2); white-space: nowrap; }
+.pp-fine { margin: 0; padding-top: 6px; border-top: 1px solid var(--pp-ink-2); font-size: var(--fs-xs); font-style: italic; line-height: 1.4; color: var(--pp-ink-2); }
+.pp-fine code { font-style: normal; font-size: 10.5px; color: var(--pp-ink); }
+
+.passport-doc.compact .pp-title { font-size: 1.6rem; }
+.passport-doc.compact .pp-frame { padding: 14px 16px 10px; gap: 9px; }
+
+/* the shelf: passports laid side by side */
+.passportshelf { display: grid; gap: 12px; }
+.pp-summary { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: var(--fs-sm); color: var(--muted); }
+.pp-summary b { color: var(--text); font-variant-numeric: tabular-nums; }
+.pp-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 18px; }
+@media (max-width: 520px) { .pp-shelf { grid-template-columns: minmax(0, 1fr); } .pp-title { font-size: 1.7rem; } }
+
+/* under the Australian record (Records.tsx) */
+.record-passports { display: grid; gap: 10px; margin-top: 14px; }
+
+/* the site's own ink for bold and links is pale, for dark grounds: on vellum it is the passport's */
+main .passport-doc b, main .passport-doc strong, main .passport-doc a { color: var(--pp-ink); }
+main .passport-doc .pp-hashbtn { color: var(--pp-ink); }
+
+/* the cargo's book count opens the Library's view of that stage's books (PassportBooks.tsx) */
+main .passport-doc a.pp-books { text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+main .passport-doc a.pp-books:hover, main .passport-doc a.pp-books:focus-visible { color: var(--pp-red); text-decoration-style: solid; outline: none; }
+
+/* a single voyage's passport, on its page (RunPassport.tsx): one document, not wider than a reading column */
+.runpassport { max-width: 460px; }
+
+/* How Australian (21 November): the percent, one bar in four parts, its key, each stage's percent */
+.pp-aupc { font-size: var(--fs-md); }
+.pp-aubar { display: flex; height: 9px; margin: 6px 0 4px; border: 1px solid var(--pp-ink-2); border-radius: var(--r-carve); overflow: hidden; }
+.pp-aubar span { flex-basis: 0; min-width: 0; }
+.pp-au-australian_authored { background: var(--pp-ink); }
+.pp-au-australian_record { background: var(--pp-ink-2); }
+.pp-au-au_public_domain { background: color-mix(in srgb, var(--pp-ink-2) 28%, transparent); }
+.pp-au-other { background: transparent; }
+.pp-aukey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 6px; font-size: var(--fs-xs, .72rem); color: var(--pp-ink-2); }
+.pp-aukey i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 1px solid var(--pp-ink-2); border-radius: 2px; vertical-align: -1px; }
+.pp-auhow { margin: 6px 0 0; font-size: var(--fs-xs, .72rem); line-height: 1.4; color: var(--pp-ink-2); }
+
+/* The ship's log and the muster (21 November): the voyage in entries, the heads she was taught by, layer by layer */
+.pp-logbook { list-style: none; margin: 4px 0 0; padding: 0; }
+.pp-logbook li { display: grid; grid-template-columns: minmax(92px, auto) 1fr; gap: 2px 10px; padding: 4px 0; border-bottom: 1px dashed color-mix(in srgb, var(--pp-ink-2) 35%, transparent); font-size: var(--fs-sm); line-height: 1.35; }
+.pp-logat { font-variant-numeric: tabular-nums; color: var(--pp-ink-2); white-space: nowrap; }
+.pp-logat i { font-style: normal; opacity: .8; }
+.pp-logentry { font-style: italic; color: var(--pp-ink); }
+.pp-kinds { font-size: var(--fs-xs, .72rem); }
+.pp-roll { margin: 8px 0 0; display: grid; gap: 3px; }
+.pp-rollrow { display: grid; grid-template-columns: 56px repeat(auto-fill, minmax(34px, 1fr)); gap: 3px; align-items: center; }
+.pp-rolll { font-size: var(--fs-xs, .72rem); color: var(--pp-ink-2); font-variant-numeric: tabular-nums; }
+.pp-rollcell { display: flex; align-items: baseline; justify-content: space-between; gap: 2px; padding: 2px 4px; border: 1px solid var(--pp-ink-2); border-radius: 2px; font-size: .66rem; font-variant-numeric: tabular-nums; cursor: help; }
+.pp-rollcell b { font-weight: var(--fw-medium); color: var(--pp-ink); }
+.pp-rollcell i { font-style: normal; color: var(--pp-ink-2); }
+.pp-rollcell.t1, .pp-rollkey em.t1 { background: color-mix(in srgb, var(--pp-ink-2) 18%, transparent); }
+.pp-rollkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0 0; font-size: var(--fs-xs, .72rem); color: var(--pp-ink-2); }
+.pp-rollkey em { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 1px solid var(--pp-ink-2); border-radius: 2px; vertical-align: -1px; }
+
+/* the shelf's filters (21 November): a dragger for how Australian, at least; a tick for each passport on the shelf */
+.pp-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pp-aufilter { display: grid; grid-template-columns: auto minmax(160px, 320px) auto; align-items: center; gap: 6px 12px; }
+.pp-filterhead { color: var(--cream-2); font-size: var(--fs-sm); }
+.pp-aurange { position: relative; display: block; padding-bottom: 8px; }
+.pp-aurange input[type=range] { width: 100%; margin: 0; accent-color: var(--brass); }
+.pp-auticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 6px; pointer-events: none; }
+.pp-auticks i { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--brass-dim); translate: -0.5px 0; }
+.pp-auticks i.in { background: var(--brass-hi); }
+.pp-auval { font-size: var(--fs-sm); color: var(--cream-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp-auval b { color: var(--cream); }
+@media (max-width: 520px) { .pp-aufilter { grid-template-columns: minmax(0, 1fr); } }
+
+/* the voyage's mark, where the recital was (21 November): its hash, opening its page */
+.pp-voyage { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 10px; padding: 8px 10px; border: 1px solid var(--pp-ink-2); border-radius: 3px; color: var(--pp-ink); text-decoration: none; }
+.pp-voyage:hover, .pp-voyage:focus-visible { background: color-mix(in srgb, var(--pp-ink-2) 10%, transparent); outline: none; }
+.pp-voyagekey { color: var(--pp-ink-2); font-size: var(--fs-xs, .72rem); }
+.pp-voyagehash { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-md); letter-spacing: .04em; }
+.pp-voyagego { margin-left: auto; font-size: var(--fs-sm); font-style: italic; color: var(--pp-ink-2); }
+
+/* the ship (21 November): four figures, one bar of what she read, a plain sentence */
+.pp-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 4px 0 10px; }
+.pp-fig { display: grid; justify-items: center; padding: 6px 2px; border: 1px solid color-mix(in srgb, var(--pp-ink-2) 55%, transparent); border-radius: 3px; text-align: center; }
+.pp-fig b { font-size: 1.05rem; font-variant-numeric: tabular-nums; color: var(--pp-ink); }
+.pp-fig span { font-size: var(--fs-xs, .72rem); color: var(--pp-ink-2); }
+.pp-fig i { font-size: .64rem; color: var(--pp-ink-2); }
+.pp-readbar { display: flex; height: 10px; border: 1px solid var(--pp-ink-2); border-radius: 2px; overflow: hidden; }
+.pp-readbar span { flex-basis: 0; min-width: 2px; }
+.pp-readbar .pre, .pp-read i.pre { background: var(--pp-ink); }
+.pp-readbar .post, .pp-read i.post { background: color-mix(in srgb, var(--pp-ink-2) 45%, transparent); }
+.pp-reads { display: grid; gap: 4px; margin: 6px 0 4px; }
+.pp-read { display: grid; grid-template-columns: 10px 1fr auto; align-items: baseline; gap: 8px; font-size: var(--fs-sm); }
+.pp-read i { width: 10px; height: 10px; border: 1px solid var(--pp-ink-2); border-radius: 2px; align-self: center; }
+.pp-tpp { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--pp-ink-2); }
+.pp-tpp b { color: var(--pp-ink); }
+.pp-plain { margin: 6px 0 0; font-size: var(--fs-sm); font-style: italic; line-height: 1.4; }
+@media (max-width: 420px) { .pp-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* where her parameters are (21 November): the size beside its measured count, one bar by part, the parts in words */
+.pp-breakdown { margin: 0 0 10px; }
+.pp-named { margin: 0 0 6px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.pp-parambar { display: flex; height: 10px; border: 1px solid var(--pp-ink-2); border-radius: 2px; overflow: hidden; }
+.pp-parambar span { flex-basis: 0; min-width: 2px; }
+.pp-breakdown .emb { background: var(--pp-ink); }
+.pp-breakdown .part.attention { background: color-mix(in srgb, var(--pp-ink) 70%, transparent); }
+.pp-breakdown .part.mamba { background: color-mix(in srgb, var(--pp-ink) 48%, transparent); }
+.pp-breakdown .part.feed_forward { background: color-mix(in srgb, var(--pp-ink-2) 40%, transparent); }
+.pp-breakdown .part.norms, .pp-breakdown .part.other { background: color-mix(in srgb, var(--pp-ink-2) 18%, transparent); }
+.pp-params { display: grid; gap: 3px; margin: 6px 0 0; font-size: var(--fs-sm); }
+.pp-params > div { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; align-items: baseline; }
+.pp-params dt { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.pp-params .pp-part dt { font-weight: 400; padding-left: 16px; }
+.pp-params dt i { width: 10px; height: 10px; border: 1px solid var(--pp-ink-2); border-radius: 2px; flex: none; }
+.pp-params dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp-params dd span { margin-left: 6px; color: var(--pp-ink-2); font-size: var(--fs-xs, .72rem); }
+.pp-params p { grid-column: 1 / -1; margin: 0 0 2px; color: var(--pp-ink-2); font-size: var(--fs-xs, .72rem); line-height: 1.35; }
+.pp-order { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pp-voyagewhen { font-size: var(--fs-sm); color: var(--pp-ink-2); }
+
+/* met at sea (21 November): each ship she met, tagged with what she traded with it */
+.pp-met { margin: 2px 0 8px; }
+.pp-methead { display: block; margin-bottom: 4px; font-size: var(--fs-xs, .72rem); font-style: italic; color: var(--pp-ink-2); }
+.pp-met ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.pp-met li { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: baseline; font-size: var(--fs-sm); line-height: 1.35; }
+.pp-trade { justify-self: start; padding: 0 6px; border: 1px solid var(--pp-ink-2); border-radius: 2px; font-size: .64rem; letter-spacing: .06em; text-transform: uppercase; color: var(--pp-ink); white-space: nowrap; }
+.pp-trade.t-heads { background: color-mix(in srgb, var(--pp-ink) 12%, transparent); }
+.pp-trade.t-reasoning { background: color-mix(in srgb, var(--pp-ink-2) 22%, transparent); }
+.pp-trade.t-age-appropriate-ratings { border-style: double; border-width: 3px; }
+.pp-trade.t-her-start { border-style: dashed; }
+.pp-metship b { font-weight: var(--fw-medium); }
+.pp-metship i { color: var(--pp-ink-2); }
+.pp-metwhat { color: var(--pp-ink-2); }
+
+/* The wear of an ocean crossing (21 November): every layer is the passport's own (Passport.tsx `wear`, seeded from its
+   voyage's hash). A ragged edge (clip-path), margins browned by salt air, a water stain with its darker tide line, four
+   salt-foxing spots, a fold across the middle, one browned corner, and a slight tilt. All of it sits under the ink:
+   multiply, no pointer events, and the text stays as legible as before. */
+.passport-doc.weathered {
+  transform: rotate(var(--pp-tilt, 0deg));
+  box-shadow:
+    inset 0 0 28px rgba(96, 60, 22, .5),
+    inset 0 0 6px rgba(70, 42, 14, .55),
+    0 14px 30px -12px rgba(0, 0, 0, .75);
+}
+.pp-wear {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background:
+    /* the water stain: a pale wash, and the tide line where it dried */
+    radial-gradient(ellipse var(--pp-stain-rx) var(--pp-stain-ry) at var(--pp-stain-x) var(--pp-stain-y),
+      rgba(150, 110, 50, .09) 0 70%, rgba(115, 74, 28, .2) 84%, rgba(150, 110, 50, .08) 91%, transparent 100%),
+    radial-gradient(ellipse var(--pp-stain2-rx) var(--pp-stain2-ry) at var(--pp-stain2-x) var(--pp-stain2-y),
+      rgba(150, 110, 50, .07) 0 66%, rgba(115, 74, 28, .16) 82%, transparent 100%),
+    /* salt foxing: small brown spots, soft at the edge */
+    radial-gradient(circle 7px at var(--pp-fox1), rgba(120, 72, 24, .45), transparent 100%),
+    radial-gradient(circle 4px at var(--pp-fox2), rgba(120, 72, 24, .5), transparent 100%),
+    radial-gradient(circle 11px at var(--pp-fox3), rgba(130, 84, 30, .28), transparent 100%),
+    radial-gradient(circle 3px at var(--pp-fox4), rgba(100, 60, 20, .55), transparent 100%),
+    /* the fold: a shadowed crease and the light catching its far side */
+    linear-gradient(to bottom, transparent calc(var(--pp-fold) - 3px), rgba(80, 50, 18, .22) var(--pp-fold),
+      rgba(255, 240, 205, .32) calc(var(--pp-fold) + 1px), transparent calc(var(--pp-fold) + 4px)),
+    /* one corner browned and dog-eared by handling */
+    radial-gradient(circle 120px at var(--pp-corner), rgba(90, 55, 18, .42), transparent 100%),
+    /* the margins, darker where the sea air reached */
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(110, 70, 26, .28) 100%);
+}
+.passport-doc.weathered .pp-frame { position: relative; z-index: 1; }
+.passport-doc.weathered .pp-frame { border-color: color-mix(in srgb, var(--pp-ink) 82%, transparent); }
+
+/* what she was trained for (26 November, policy `passes`): a shelf read past its purpose's cap is marked in the stamp's red */
+.pp-overcap { color: var(--pp-red); font-weight: 600; }

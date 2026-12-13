@@ -1,0 +1,1889 @@
+{
+ "_about": "The Library's licence eligibility for the Fine-Tune page's data picker, copied from /api/factory/library-eligibility (model_class on-premise) by backend/scripts/make/make_library_eligibility_snapshot.py. The live API is the authority; this is shown only when it cannot be reached.",
+ "as_of": "2026-12-08",
+ "modes": {
+  "commercial": {
+   "licence": {
+    "id": "commercial",
+    "label": "Commercial"
+   },
+   "summary": {
+    "total_collections": 42,
+    "eligible_collections": 20,
+    "excluded_collections": 22,
+    "eligible_documents": 267306,
+    "total_documents": 658444,
+    "eligible_chars": 110520768231,
+    "total_chars": 129280327956,
+    "eligible_tokens": 22645411371,
+    "total_tokens": 27365084543,
+    "eligible_pct": 82.8
+   },
+   "wings": [
+    {
+     "key": "english",
+     "name": "English",
+     "aim": "Read and write Australian English: the country's own words, its press and its writers, and the world's books in English, each read at most four times.",
+     "recommended_share": 0.45,
+     "eligible_tokens": 10390216850,
+     "total_tokens": 11554843466,
+     "eligible_collections": [
+      {
+       "key": "australian-web",
+       "name": "The Australian web",
+       "room": "au-web",
+       "tokens": 6932938210,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Australian web text (5B)",
+         "licence": "CC BY 4.0"
+        },
+        {
+         "name": "Australian web text (1B)",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "australian-authors",
+       "name": "Australian authors",
+       "room": "australian-literature",
+       "tokens": 91274904,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (AU)",
+        "Public domain (US)",
+        "CC0 1.0"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "British Library books",
+         "licence": "CC0 1.0"
+        }
+       ]
+      },
+      {
+       "key": "gutenberg-australia",
+       "name": "Gutenberg Australia",
+       "room": "australian-literature",
+       "tokens": 333985972,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (AU)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        }
+       ]
+      },
+      {
+       "key": "british-library",
+       "name": "The British Library",
+       "room": "worlds-books",
+       "tokens": 841317586,
+       "posture": "commercial_clean",
+       "licences": [
+        "CC0 1.0",
+        "Public domain (US)",
+        "Public domain (CA)"
+       ],
+       "sources": [
+        {
+         "name": "British Library books",
+         "licence": "CC0 1.0"
+        },
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Faded Page (Canada)",
+         "licence": "Public domain (CA)"
+        }
+       ]
+      },
+      {
+       "key": "american-public-domain",
+       "name": "The American public domain",
+       "room": "worlds-books",
+       "tokens": 2190700178,
+       "posture": "commercial_attributed",
+       "licences": [
+        "Public domain (US)",
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "US public-domain newspapers",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Common Pile: Library of Congress books",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": [
+      {
+       "key": "australias-record",
+       "name": "Australia's own record",
+       "room": "spoken-record",
+       "tokens": 1164626616,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND",
+        "ICE Academic (NC)",
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Hansard: the speeches",
+         "licence": "CC BY-NC-ND"
+        },
+        {
+         "name": "Hansard (Commonwealth Parliament)",
+         "licence": "CC BY-NC-ND"
+        },
+        {
+         "name": "ICE-Australia (the International Corpus of English)",
+         "licence": "ICE Academic (NC)"
+        },
+        {
+         "name": "legislation.gov.au",
+         "licence": "CC BY 4.0"
+        }
+       ],
+       "reason": "Hansard: the speeches (CC BY-NC-ND); Hansard (Commonwealth Parliament) (CC BY-NC-ND); ICE-Australia (the International Corpus of English) (ICE Academic (NC))"
+      }
+     ]
+    },
+    {
+     "key": "knowledge",
+     "name": "Knowledge",
+     "aim": "Know what is true and what happened: the world's facts and its history, each read at most four times.",
+     "recommended_share": 0.05,
+     "eligible_tokens": 7647640309,
+     "total_tokens": 9277839441,
+     "eligible_collections": [
+      {
+       "key": "wikipedia",
+       "name": "Wikipedia",
+       "room": "unsorted",
+       "tokens": 3023514494,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY-SA 4.0"
+       ],
+       "sources": [
+        {
+         "name": "English Wikipedia (1 November 2026)",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "English Wikipedia",
+         "licence": "CC BY-SA 4.0"
+        }
+       ]
+      },
+      {
+       "key": "open-education-web",
+       "name": "The open education web",
+       "room": "unsorted",
+       "tokens": 4624125815,
+       "posture": "commercial_attributed",
+       "licences": [
+        "ODC-By 1.0"
+       ],
+       "sources": [
+        {
+         "name": "FineWeb-Edu (10BT sample)",
+         "licence": "ODC-By 1.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": [
+      {
+       "key": "australian-law",
+       "name": "The Australian legal corpus",
+       "room": "society-law-culture",
+       "tokens": 1630199132,
+       "posture": "non_commercial",
+       "licences": [
+        "Mixed (includes NC)"
+       ],
+       "sources": [
+        {
+         "name": "Open Australian Legal Corpus",
+         "licence": "Mixed (includes NC)"
+        }
+       ],
+       "reason": "Open Australian Legal Corpus (Mixed (includes NC))"
+      }
+     ]
+    },
+    {
+     "key": "skills",
+     "name": "Skills",
+     "aim": "Think it through and get it done: the maths, the logic and the code right, the web understood, and the five browser tools called well.",
+     "recommended_share": 0.25,
+     "eligible_tokens": 4492690917,
+     "total_tokens": 6103294912,
+     "eligible_collections": [
+      {
+       "key": "maths-web",
+       "name": "Mathematics on the web",
+       "room": "mathematics",
+       "tokens": 4228333403,
+       "posture": "commercial_attributed",
+       "licences": [
+        "ODC-By 1.0",
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "FineMath 4+",
+         "licence": "ODC-By 1.0"
+        },
+        {
+         "name": "OpenMathReasoning (short solutions)",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "code",
+       "name": "Code",
+       "room": "code",
+       "tokens": 228128405,
+       "posture": "commercial_attributed",
+       "licences": [
+        "Permissive per-file"
+       ],
+       "sources": [
+        {
+         "name": "Stack-Edu · Python",
+         "licence": "Permissive per-file"
+        },
+        {
+         "name": "Stack-Edu · JavaScript",
+         "licence": "Permissive per-file"
+        }
+       ]
+      },
+      {
+       "key": "xlam",
+       "name": "xLAM function calling",
+       "room": "tool-calling",
+       "tokens": 23036822,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Function calling, open sets",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "open-function-calling",
+       "name": "Open function calling",
+       "room": "tool-calling",
+       "tokens": 10657253,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Function calling, open sets",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "function-calling",
+       "name": "Function calling",
+       "room": "tool-calling",
+       "tokens": 2535034,
+       "posture": "commercial_clean",
+       "licences": [
+        "Apache-2.0"
+       ],
+       "sources": [
+        {
+         "name": "Hermes function calling v1",
+         "licence": "Apache-2.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": [
+      {
+       "key": "maths",
+       "name": "Mathematics",
+       "room": "mathematics",
+       "tokens": 247691664,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0",
+        "MIT"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        },
+        {
+         "name": "TinyGSM",
+         "licence": "MIT"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "think",
+       "name": "Think traces",
+       "room": "logic-and-reasoning",
+       "tokens": 45218132,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "logic",
+       "name": "Logic",
+       "room": "logic-and-reasoning",
+       "tokens": 2141403,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "reasoning-lessons",
+       "name": "Reasoning lessons",
+       "room": "logic-and-reasoning",
+       "tokens": 11695414,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "reasoning-traces",
+       "name": "Reasoning traces",
+       "room": "logic-and-reasoning",
+       "tokens": 356473246,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND"
+       ],
+       "sources": [
+        {
+         "name": "Thorp reasoning traces",
+         "licence": "CC BY-NC-ND"
+        }
+       ],
+       "reason": "Thorp reasoning traces (CC BY-NC-ND)"
+      },
+      {
+       "key": "js-programs",
+       "name": "JavaScript programs",
+       "room": "code",
+       "tokens": 713216575,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "five-tool-episodes",
+       "name": "Five-tool episodes",
+       "room": "tool-calling",
+       "tokens": 134281304,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "pages",
+       "name": "Pages",
+       "room": "tool-calling",
+       "tokens": 3590686,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "tool-traces",
+       "name": "Tool traces",
+       "room": "tool-calling",
+       "tokens": 71033903,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND"
+       ],
+       "sources": [
+        {
+         "name": "Thorp reasoning traces",
+         "licence": "CC BY-NC-ND"
+        }
+       ],
+       "reason": "Thorp reasoning traces (CC BY-NC-ND)"
+      },
+      {
+       "key": "cybernetics",
+       "name": "Beer, the VSM and the cybernetists",
+       "room": "tool-calling",
+       "tokens": 25261668,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY",
+        "Archive per-item (NC)",
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "arXiv cybernetics, multi-agent and control papers (CC BY)",
+         "licence": "CC BY"
+        },
+        {
+         "name": "Open papers on the VSM and cybernetics (CC BY)",
+         "licence": "CC BY"
+        },
+        {
+         "name": "Internet Archive",
+         "licence": "Archive per-item (NC)"
+        },
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        }
+       ],
+       "reason": "Internet Archive (Archive per-item (NC))"
+      }
+     ]
+    },
+    {
+     "key": "conversation",
+     "name": "Conversation",
+     "aim": "Hold a conversation in Australian English about what matters: the five kinds of talk she is for.",
+     "recommended_share": 0.15,
+     "eligible_tokens": 88977279,
+     "total_tokens": 312251670,
+     "eligible_collections": [
+      {
+       "key": "dialogues",
+       "name": "Dialogues and plays",
+       "room": "working-together",
+       "tokens": 7025316,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "smoltalk",
+       "name": "SmolTalk conversations",
+       "room": "working-together",
+       "tokens": 79460216,
+       "posture": "commercial_clean",
+       "licences": [
+        "Apache-2.0"
+       ],
+       "sources": [
+        {
+         "name": "smol-smoltalk",
+         "licence": "Apache-2.0"
+        }
+       ]
+      },
+      {
+       "key": "hearings",
+       "name": "The Robodebt hearings",
+       "room": "governing",
+       "tokens": 2491747,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Robodebt Royal Commission hearings",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": [
+      {
+       "key": "open-chat",
+       "name": "Open chat",
+       "room": "working-together",
+       "tokens": 57770204,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "people-talking",
+       "name": "People's conversations",
+       "room": "working-together",
+       "tokens": 32683856,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "chat",
+       "name": "Chat lessons",
+       "room": "working-together",
+       "tokens": 59917545,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "chat-marked",
+       "name": "Marked chat",
+       "room": "working-together",
+       "tokens": 1653938,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "question-time",
+       "name": "Question Time",
+       "room": "governing",
+       "tokens": 71248848,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND"
+       ],
+       "sources": [
+        {
+         "name": "Hansard: Questions Without Notice",
+         "licence": "CC BY-NC-ND"
+        }
+       ],
+       "reason": "Hansard: Questions Without Notice (CC BY-NC-ND)"
+      }
+     ]
+    },
+    {
+     "key": "character",
+     "name": "Character",
+     "aim": "Know who she is, her name, her maker and her character, and keep people safe: rate content for an Australian audience and name harm and evil honestly.",
+     "recommended_share": 0.1,
+     "eligible_tokens": 25886016,
+     "total_tokens": 116855054,
+     "eligible_collections": [
+      {
+       "key": "character",
+       "name": "Character",
+       "room": "character-compass",
+       "tokens": 9181471,
+       "posture": "commercial_attributed",
+       "licences": [
+        "Public domain (US)",
+        "Public domain (AU)",
+        "CC BY-SA 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        },
+        {
+         "name": "Wikisource (English)",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "compass",
+       "name": "The compass",
+       "room": "character-compass",
+       "tokens": 3030288,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "caring-more",
+       "name": "Caring, read further",
+       "room": "character-compass",
+       "tokens": 1525608,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "voltaire",
+       "name": "Voltaire's wit",
+       "room": "character-compass",
+       "tokens": 1574566,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "royal-commissions",
+       "name": "The royal commissions",
+       "room": "harm-children",
+       "tokens": 10574083,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Royal commissions' final reports (Commonwealth of Australia)",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": [
+      {
+       "key": "identity",
+       "name": "Identity",
+       "room": "who-she-is",
+       "tokens": 20946,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-identity",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-identity (CC BY-NC 4.0)"
+      },
+      {
+       "key": "ratings",
+       "name": "The rating lessons",
+       "room": "rating-declining",
+       "tokens": 24217089,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-ratings",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-ratings (CC BY-NC 4.0)"
+      },
+      {
+       "key": "classification-decisions",
+       "name": "The Classification Board's decisions",
+       "room": "rating-declining",
+       "tokens": 145049,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-ratings",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-ratings (CC BY-NC 4.0)"
+      },
+      {
+       "key": "open-safety",
+       "name": "Open safety",
+       "room": "rating-declining",
+       "tokens": 10370385,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ],
+       "reason": "au-localised (CC BY-NC 4.0)"
+      },
+      {
+       "key": "evil",
+       "name": "On evil",
+       "room": "harm-children",
+       "tokens": 56215569,
+       "posture": "non_commercial",
+       "licences": [
+        "Public domain (US)",
+        "Public domain (AU)",
+        "CC BY-NC-ND",
+        "CC BY-SA 4.0",
+        "CC BY 4.0",
+        "CC0 1.0"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        },
+        {
+         "name": "Hansard: the speeches",
+         "licence": "CC BY-NC-ND"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "English Wikipedia",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "Wikisource (English)",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "Common Pile: Library of Congress books",
+         "licence": "CC BY 4.0"
+        },
+        {
+         "name": "British Library books",
+         "licence": "CC0 1.0"
+        }
+       ],
+       "reason": "Hansard: the speeches (CC BY-NC-ND)"
+      }
+     ]
+    }
+   ],
+   "vertical_packs": [
+    {
+     "id": "robotics",
+     "label": "Robotics",
+     "badge": "ROS 2 · PX4 · MAVLink · RTOS",
+     "about": "ROS 2 docs & interfaces, PX4 Autopilot, MAVLink schemas, ArduPilot Wiki, Gazebo/MuJoCo, Zephyr RTOS & cs.RO papers.",
+     "eligible_count": 12,
+     "excluded_count": 2,
+     "eligible_tokens": 83784471
+    },
+    {
+     "id": "agriculture",
+     "label": "Agriculture",
+     "badge": "USDA · ABARES · FAO · Agronomy",
+     "about": "USDA/NRCS soil & irrigation manuals, ABARES, Business Qld, FAO, APVMA PubCRIS & open-access agronomy/livestock papers.",
+     "eligible_count": 8,
+     "excluded_count": 2,
+     "eligible_tokens": 127138688
+    },
+    {
+     "id": "mining",
+     "label": "Mining",
+     "badge": "USGS · USBM · Geoscience AU · OMF",
+     "about": "USGS ore deposit models, USBM metallurgy/comminution/flotation/ventilation, Geoscience Australia & OpenMiningFormat.",
+     "eligible_count": 7,
+     "excluded_count": 1,
+     "eligible_tokens": 126425753
+    },
+    {
+     "id": "health",
+     "label": "Health",
+     "badge": "openFDA · MedlinePlus · FHIR · PMC",
+     "about": "openFDA drug labels, NLM MedlinePlus, HL7 FHIR R4 schemas, Medical Sciences SE & PMC clinical medicine (zero ND).",
+     "eligible_count": 5,
+     "excluded_count": 1,
+     "eligible_tokens": 357576466
+    },
+    {
+     "id": "other",
+     "label": "Other",
+     "badge": "General Core",
+     "about": "General-purpose English, plain STEM knowledge, Stack-Edu systems code (Python/JS/C/C++/Rust/SQL) & inline tool calling.",
+     "eligible_count": 8,
+     "excluded_count": 0,
+     "eligible_tokens": 618900433
+    }
+   ]
+  },
+  "research": {
+   "licence": {
+    "id": "research",
+    "label": "Research"
+   },
+   "summary": {
+    "total_collections": 42,
+    "eligible_collections": 42,
+    "excluded_collections": 0,
+    "eligible_documents": 619478,
+    "total_documents": 658444,
+    "eligible_chars": 129280327956,
+    "total_chars": 129280327956,
+    "eligible_tokens": 27365084543,
+    "total_tokens": 27365084543,
+    "eligible_pct": 100.0
+   },
+   "wings": [
+    {
+     "key": "english",
+     "name": "English",
+     "aim": "Read and write Australian English: the country's own words, its press and its writers, and the world's books in English, each read at most four times.",
+     "recommended_share": 0.45,
+     "eligible_tokens": 11554843466,
+     "total_tokens": 11554843466,
+     "eligible_collections": [
+      {
+       "key": "australian-web",
+       "name": "The Australian web",
+       "room": "au-web",
+       "tokens": 6932938210,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Australian web text (5B)",
+         "licence": "CC BY 4.0"
+        },
+        {
+         "name": "Australian web text (1B)",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "australias-record",
+       "name": "Australia's own record",
+       "room": "spoken-record",
+       "tokens": 1164626616,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND",
+        "ICE Academic (NC)",
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Hansard: the speeches",
+         "licence": "CC BY-NC-ND"
+        },
+        {
+         "name": "Hansard (Commonwealth Parliament)",
+         "licence": "CC BY-NC-ND"
+        },
+        {
+         "name": "ICE-Australia (the International Corpus of English)",
+         "licence": "ICE Academic (NC)"
+        },
+        {
+         "name": "legislation.gov.au",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "australian-authors",
+       "name": "Australian authors",
+       "room": "australian-literature",
+       "tokens": 91274904,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (AU)",
+        "Public domain (US)",
+        "CC0 1.0"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "British Library books",
+         "licence": "CC0 1.0"
+        }
+       ]
+      },
+      {
+       "key": "gutenberg-australia",
+       "name": "Gutenberg Australia",
+       "room": "australian-literature",
+       "tokens": 333985972,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (AU)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        }
+       ]
+      },
+      {
+       "key": "british-library",
+       "name": "The British Library",
+       "room": "worlds-books",
+       "tokens": 841317586,
+       "posture": "commercial_clean",
+       "licences": [
+        "CC0 1.0",
+        "Public domain (US)",
+        "Public domain (CA)"
+       ],
+       "sources": [
+        {
+         "name": "British Library books",
+         "licence": "CC0 1.0"
+        },
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Faded Page (Canada)",
+         "licence": "Public domain (CA)"
+        }
+       ]
+      },
+      {
+       "key": "american-public-domain",
+       "name": "The American public domain",
+       "room": "worlds-books",
+       "tokens": 2190700178,
+       "posture": "commercial_attributed",
+       "licences": [
+        "Public domain (US)",
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "US public-domain newspapers",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Common Pile: Library of Congress books",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": []
+    },
+    {
+     "key": "knowledge",
+     "name": "Knowledge",
+     "aim": "Know what is true and what happened: the world's facts and its history, each read at most four times.",
+     "recommended_share": 0.05,
+     "eligible_tokens": 9277839441,
+     "total_tokens": 9277839441,
+     "eligible_collections": [
+      {
+       "key": "australian-law",
+       "name": "The Australian legal corpus",
+       "room": "society-law-culture",
+       "tokens": 1630199132,
+       "posture": "non_commercial",
+       "licences": [
+        "Mixed (includes NC)"
+       ],
+       "sources": [
+        {
+         "name": "Open Australian Legal Corpus",
+         "licence": "Mixed (includes NC)"
+        }
+       ]
+      },
+      {
+       "key": "wikipedia",
+       "name": "Wikipedia",
+       "room": "unsorted",
+       "tokens": 3023514494,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY-SA 4.0"
+       ],
+       "sources": [
+        {
+         "name": "English Wikipedia (1 November 2026)",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "English Wikipedia",
+         "licence": "CC BY-SA 4.0"
+        }
+       ]
+      },
+      {
+       "key": "open-education-web",
+       "name": "The open education web",
+       "room": "unsorted",
+       "tokens": 4624125815,
+       "posture": "commercial_attributed",
+       "licences": [
+        "ODC-By 1.0"
+       ],
+       "sources": [
+        {
+         "name": "FineWeb-Edu (10BT sample)",
+         "licence": "ODC-By 1.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": []
+    },
+    {
+     "key": "skills",
+     "name": "Skills",
+     "aim": "Think it through and get it done: the maths, the logic and the code right, the web understood, and the five browser tools called well.",
+     "recommended_share": 0.25,
+     "eligible_tokens": 6103294912,
+     "total_tokens": 6103294912,
+     "eligible_collections": [
+      {
+       "key": "maths",
+       "name": "Mathematics",
+       "room": "mathematics",
+       "tokens": 247691664,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0",
+        "MIT"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        },
+        {
+         "name": "TinyGSM",
+         "licence": "MIT"
+        }
+       ]
+      },
+      {
+       "key": "maths-web",
+       "name": "Mathematics on the web",
+       "room": "mathematics",
+       "tokens": 4228333403,
+       "posture": "commercial_attributed",
+       "licences": [
+        "ODC-By 1.0",
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "FineMath 4+",
+         "licence": "ODC-By 1.0"
+        },
+        {
+         "name": "OpenMathReasoning (short solutions)",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "think",
+       "name": "Think traces",
+       "room": "logic-and-reasoning",
+       "tokens": 45218132,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "logic",
+       "name": "Logic",
+       "room": "logic-and-reasoning",
+       "tokens": 2141403,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "reasoning-lessons",
+       "name": "Reasoning lessons",
+       "room": "logic-and-reasoning",
+       "tokens": 11695414,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "reasoning-traces",
+       "name": "Reasoning traces",
+       "room": "logic-and-reasoning",
+       "tokens": 356473246,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND"
+       ],
+       "sources": [
+        {
+         "name": "Thorp reasoning traces",
+         "licence": "CC BY-NC-ND"
+        }
+       ]
+      },
+      {
+       "key": "js-programs",
+       "name": "JavaScript programs",
+       "room": "code",
+       "tokens": 713216575,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "code",
+       "name": "Code",
+       "room": "code",
+       "tokens": 228128405,
+       "posture": "commercial_attributed",
+       "licences": [
+        "Permissive per-file"
+       ],
+       "sources": [
+        {
+         "name": "Stack-Edu · Python",
+         "licence": "Permissive per-file"
+        },
+        {
+         "name": "Stack-Edu · JavaScript",
+         "licence": "Permissive per-file"
+        }
+       ]
+      },
+      {
+       "key": "five-tool-episodes",
+       "name": "Five-tool episodes",
+       "room": "tool-calling",
+       "tokens": 134281304,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "pages",
+       "name": "Pages",
+       "room": "tool-calling",
+       "tokens": 3590686,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "xlam",
+       "name": "xLAM function calling",
+       "room": "tool-calling",
+       "tokens": 23036822,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Function calling, open sets",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "open-function-calling",
+       "name": "Open function calling",
+       "room": "tool-calling",
+       "tokens": 10657253,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Function calling, open sets",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      },
+      {
+       "key": "function-calling",
+       "name": "Function calling",
+       "room": "tool-calling",
+       "tokens": 2535034,
+       "posture": "commercial_clean",
+       "licences": [
+        "Apache-2.0"
+       ],
+       "sources": [
+        {
+         "name": "Hermes function calling v1",
+         "licence": "Apache-2.0"
+        }
+       ]
+      },
+      {
+       "key": "tool-traces",
+       "name": "Tool traces",
+       "room": "tool-calling",
+       "tokens": 71033903,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND"
+       ],
+       "sources": [
+        {
+         "name": "Thorp reasoning traces",
+         "licence": "CC BY-NC-ND"
+        }
+       ]
+      },
+      {
+       "key": "cybernetics",
+       "name": "Beer, the VSM and the cybernetists",
+       "room": "tool-calling",
+       "tokens": 25261668,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY",
+        "Archive per-item (NC)",
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "arXiv cybernetics, multi-agent and control papers (CC BY)",
+         "licence": "CC BY"
+        },
+        {
+         "name": "Open papers on the VSM and cybernetics (CC BY)",
+         "licence": "CC BY"
+        },
+        {
+         "name": "Internet Archive",
+         "licence": "Archive per-item (NC)"
+        },
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": []
+    },
+    {
+     "key": "conversation",
+     "name": "Conversation",
+     "aim": "Hold a conversation in Australian English about what matters: the five kinds of talk she is for.",
+     "recommended_share": 0.15,
+     "eligible_tokens": 312251670,
+     "total_tokens": 312251670,
+     "eligible_collections": [
+      {
+       "key": "open-chat",
+       "name": "Open chat",
+       "room": "working-together",
+       "tokens": 57770204,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "people-talking",
+       "name": "People's conversations",
+       "room": "working-together",
+       "tokens": 32683856,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "dialogues",
+       "name": "Dialogues and plays",
+       "room": "working-together",
+       "tokens": 7025316,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "chat",
+       "name": "Chat lessons",
+       "room": "working-together",
+       "tokens": 59917545,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "chat-marked",
+       "name": "Marked chat",
+       "room": "working-together",
+       "tokens": 1653938,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "smoltalk",
+       "name": "SmolTalk conversations",
+       "room": "working-together",
+       "tokens": 79460216,
+       "posture": "commercial_clean",
+       "licences": [
+        "Apache-2.0"
+       ],
+       "sources": [
+        {
+         "name": "smol-smoltalk",
+         "licence": "Apache-2.0"
+        }
+       ]
+      },
+      {
+       "key": "question-time",
+       "name": "Question Time",
+       "room": "governing",
+       "tokens": 71248848,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC-ND"
+       ],
+       "sources": [
+        {
+         "name": "Hansard: Questions Without Notice",
+         "licence": "CC BY-NC-ND"
+        }
+       ]
+      },
+      {
+       "key": "hearings",
+       "name": "The Robodebt hearings",
+       "room": "governing",
+       "tokens": 2491747,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Robodebt Royal Commission hearings",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": []
+    },
+    {
+     "key": "character",
+     "name": "Character",
+     "aim": "Know who she is, her name, her maker and her character, and keep people safe: rate content for an Australian audience and name harm and evil honestly.",
+     "recommended_share": 0.1,
+     "eligible_tokens": 116855054,
+     "total_tokens": 116855054,
+     "eligible_collections": [
+      {
+       "key": "identity",
+       "name": "Identity",
+       "room": "who-she-is",
+       "tokens": 20946,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-identity",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "character",
+       "name": "Character",
+       "room": "character-compass",
+       "tokens": 9181471,
+       "posture": "commercial_attributed",
+       "licences": [
+        "Public domain (US)",
+        "Public domain (AU)",
+        "CC BY-SA 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        },
+        {
+         "name": "Wikisource (English)",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "compass",
+       "name": "The compass",
+       "room": "character-compass",
+       "tokens": 3030288,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "caring-more",
+       "name": "Caring, read further",
+       "room": "character-compass",
+       "tokens": 1525608,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "voltaire",
+       "name": "Voltaire's wit",
+       "room": "character-compass",
+       "tokens": 1574566,
+       "posture": "commercial_clean",
+       "licences": [
+        "Public domain (US)"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        }
+       ]
+      },
+      {
+       "key": "ratings",
+       "name": "The rating lessons",
+       "room": "rating-declining",
+       "tokens": 24217089,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-ratings",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "classification-decisions",
+       "name": "The Classification Board's decisions",
+       "room": "rating-declining",
+       "tokens": 145049,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-ratings",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "open-safety",
+       "name": "Open safety",
+       "room": "rating-declining",
+       "tokens": 10370385,
+       "posture": "non_commercial",
+       "licences": [
+        "CC BY-NC 4.0"
+       ],
+       "sources": [
+        {
+         "name": "au-localised",
+         "licence": "CC BY-NC 4.0"
+        }
+       ]
+      },
+      {
+       "key": "evil",
+       "name": "On evil",
+       "room": "harm-children",
+       "tokens": 56215569,
+       "posture": "non_commercial",
+       "licences": [
+        "Public domain (US)",
+        "Public domain (AU)",
+        "CC BY-NC-ND",
+        "CC BY-SA 4.0",
+        "CC BY 4.0",
+        "CC0 1.0"
+       ],
+       "sources": [
+        {
+         "name": "Project Gutenberg",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "Project Gutenberg Australia",
+         "licence": "Public domain (AU)"
+        },
+        {
+         "name": "Hansard: the speeches",
+         "licence": "CC BY-NC-ND"
+        },
+        {
+         "name": "Common Pile: pre-1929 books",
+         "licence": "Public domain (US)"
+        },
+        {
+         "name": "English Wikipedia",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "Wikisource (English)",
+         "licence": "CC BY-SA 4.0"
+        },
+        {
+         "name": "Common Pile: Library of Congress books",
+         "licence": "CC BY 4.0"
+        },
+        {
+         "name": "British Library books",
+         "licence": "CC0 1.0"
+        }
+       ]
+      },
+      {
+       "key": "royal-commissions",
+       "name": "The royal commissions",
+       "room": "harm-children",
+       "tokens": 10574083,
+       "posture": "commercial_attributed",
+       "licences": [
+        "CC BY 4.0"
+       ],
+       "sources": [
+        {
+         "name": "Royal commissions' final reports (Commonwealth of Australia)",
+         "licence": "CC BY 4.0"
+        }
+       ]
+      }
+     ],
+     "excluded_collections": []
+    }
+   ],
+   "vertical_packs": [
+    {
+     "id": "robotics",
+     "label": "Robotics",
+     "badge": "ROS 2 · PX4 · MAVLink · RTOS",
+     "about": "ROS 2 docs & interfaces, PX4 Autopilot, MAVLink schemas, ArduPilot Wiki, Gazebo/MuJoCo, Zephyr RTOS & cs.RO papers.",
+     "eligible_count": 14,
+     "excluded_count": 0,
+     "eligible_tokens": 84555812
+    },
+    {
+     "id": "agriculture",
+     "label": "Agriculture",
+     "badge": "USDA · ABARES · FAO · Agronomy",
+     "about": "USDA/NRCS soil & irrigation manuals, ABARES, Business Qld, FAO, APVMA PubCRIS & open-access agronomy/livestock papers.",
+     "eligible_count": 10,
+     "excluded_count": 0,
+     "eligible_tokens": 127396581
+    },
+    {
+     "id": "mining",
+     "label": "Mining",
+     "badge": "USGS · USBM · Geoscience AU · OMF",
+     "about": "USGS ore deposit models, USBM metallurgy/comminution/flotation/ventilation, Geoscience Australia & OpenMiningFormat.",
+     "eligible_count": 8,
+     "excluded_count": 0,
+     "eligible_tokens": 127576390
+    },
+    {
+     "id": "health",
+     "label": "Health",
+     "badge": "openFDA · MedlinePlus · FHIR · PMC",
+     "about": "openFDA drug labels, NLM MedlinePlus, HL7 FHIR R4 schemas, Medical Sciences SE & PMC clinical medicine (zero ND).",
+     "eligible_count": 6,
+     "excluded_count": 0,
+     "eligible_tokens": 361047458
+    },
+    {
+     "id": "other",
+     "label": "Other",
+     "badge": "General Core",
+     "about": "General-purpose English, plain STEM knowledge, Stack-Edu systems code (Python/JS/C/C++/Rust/SQL) & inline tool calling.",
+     "eligible_count": 8,
+     "excluded_count": 0,
+     "eligible_tokens": 618900433
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,301 @@
+/* The Library's English wing on evil (21 November): rooms as bays, every work a line with its kind as a pill. The
+   five kinds share the record book's pill (.records-status) and take a colour each. */
+.evilwing { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; }
+.evilwing-head { margin: 14px 0 18px; }
+.evilwing-head h1 { margin: 6px 0 10px; }
+.evilwing-line { max-width: 78ch; color: var(--vellum); margin: 0 0 8px; }
+/* the wing as one book for a Kindle (22 November): the link is the accent's pill, the line after it explains */
+.wing-kindle { font-size: var(--fs-sm); color: var(--sand-dim); }
+.wing-kindle-link { display: inline-block; margin: 0 6px 4px 0; padding: 4px 12px; border: 1px solid var(--accent); border-radius: var(--r-pill); color: var(--accent); text-decoration: none; font-weight: var(--fw-semi); }
+.wing-kindle-link:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.wing-kindle-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.evilwing-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.evilwing-kinds button { background: none; border: 1px solid var(--wood-8); border-radius: var(--r-pill); color: var(--vellum); padding: 4px 12px; font-size: var(--fs-sm); cursor: pointer; }
+.evilwing-kinds button b { font-variant-numeric: tabular-nums; margin-right: 4px; }
+.evilwing-kinds button.on { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); }
+.evilwing-kinds button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.evilwing-room { margin: 0 0 18px; padding: 16px 18px; }
+.evilwing-roomhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.evilwing-roomhead h2 { margin: 0; }
+.evilwing-roomcount { color: var(--sand-dim); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.evilwing-works { list-style: none; margin: 10px 0 0; padding: 0; columns: 2 420px; column-gap: 28px; }
+.evilwing-work { break-inside: avoid; padding: 8px 0; border-bottom: 1px solid var(--wood-5); }
+.evilwing-worktop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.evilwing-title { color: var(--vellum); font-weight: var(--fw-semi); overflow-wrap: anywhere; }
+.evilwing-title a { color: inherit; }
+.evilwing-worktop .records-status { flex: none; font-size: var(--fs-2xs); white-space: nowrap; }
+.evilwing-meta { color: var(--sand-dim); font-size: var(--fs-sm); margin-top: 2px; }
+.evilwing-note { margin: 4px 0 0; color: var(--cream-3); font-size: var(--fs-xs); }
+.wk-shelved { color: var(--good); border-color: color-mix(in srgb, var(--good) 60%, transparent); }
+.wk-fetch { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.wk-refused { color: var(--sand-dim); border-color: color-mix(in srgb, var(--sand-dim) 60%, transparent); }
+.wk-record { color: var(--cream-3); border-color: color-mix(in srgb, var(--cream-3) 60%, transparent); border-style: dashed; }
+.wk-copyright { color: var(--sand-dim); border-color: color-mix(in srgb, var(--sand-dim) 40%, transparent); border-style: dotted; }
+@media (max-width: 560px) {
+  .evilwing-worktop { flex-direction: column; gap: 4px; }
+}
+
+/* The wings' index and the shelf entries (21 November): a card for each wing; a shelf shows its rows, how much is
+   shelved, how it was made and what it teaches, with its list's path in small type. */
+.wings { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; }
+.wing-head { margin: 14px 0 18px; }
+.wing-head h1 { margin: 6px 0 10px; }
+.wing-line { max-width: 78ch; color: var(--vellum); margin: 0 0 8px; }
+.wing-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.wing-card { display: block; padding: 18px; color: var(--vellum); text-decoration: none; }
+.wing-card :is(h2, h3) { margin: 0 0 8px; }
+/* a wing's plate (22 November): full-bleed across the top of its card, a shade under at rest and lit under the hand,
+   as the home's and the records' plates are (the carving: it lights; it does not move) */
+.wing-plate { margin: -18px -18px 14px; aspect-ratio: 16 / 9; overflow: hidden; background: var(--black); border-bottom: 1px solid var(--line); }
+.wing-plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) {
+  .wing-plate img { filter: brightness(.84) saturate(.9); transition: filter var(--t-field) var(--ease-field); }
+  .wing-card:hover .wing-plate img, .wing-card:focus-visible .wing-plate img { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .wing-plate img { transition: none; } }
+.wing-card p { margin: 0 0 12px; font-size: var(--fs-sm); }
+.wing-card:hover :is(h2, h3), .wing-card:focus-visible :is(h2, h3) { color: var(--accent); }
+.wing-cardfacts { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--sand-dim); font-size: var(--fs-sm); }
+.wing-cardfacts b { color: var(--vellum); font-variant-numeric: tabular-nums; }
+.wing-path { margin: 4px 0 0; color: var(--sand-dim); font-size: var(--fs-2xs); font-family: var(--font-mono, monospace); overflow-wrap: anywhere; }
+.wk-teacher { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, transparent); border-style: double; }
+
+/* The Library as wings, collections and editions (26 November): the shared pieces of the wings page (LibraryPlan.tsx)
+   and a wing's own page (LibraryWing.tsx), whose ship table is .lp-table. A shelf sailed past its cap shows what it
+   sailed in the rust of a fault. (The wings page's per-wing tables and reading grid went on 27 November.) */
+.libplan { margin: 0 0 36px; min-width: 0; max-width: 100%; contain: inline-size; } /* its wide tables scroll inside their panels instead of widening main's grid column */
+.libplan > * { min-width: 0; }
+.libplan .lp-sub { display: block; color: var(--sand-dim); font-size: var(--fs-xs); font-weight: normal; }
+.lp-none { color: var(--sand-dim); font-style: italic; }
+.lp-reading { margin: 0 0 18px; }
+.lp-aim { margin: 6px 0 10px; color: var(--vellum); max-width: 78ch; }
+.lp-scroll { overflow-x: auto; }
+.lp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.lp-table th, .lp-table td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--wood-5); }
+.lp-table thead th { color: var(--brass); font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .12em; font-weight: normal; }
+.lp-table tbody th { min-width: 220px; font-weight: normal; }
+.lp-note { display: block; margin-top: 4px; color: var(--accent); font-size: var(--fs-xs); }
+.lp-was { color: var(--bad); }
+.lp-said { margin-top: 12px; }
+.libplan-wrap { width: 100%; box-sizing: border-box; } /* full width of main's grid column: the section inside is size-contained */
+
+/* The wings page (27 November, LibraryPlan.tsx): one ship's reading at a time, a wing a bar with its aim marked and
+   its standing in a chip; then a card a wing; then the wings by question (Wings.tsx) as a section of their own. */
+.lp-h2 { margin: 0; font-size: var(--fs-lg); }
+.lp-readhead { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 6px; }
+.lp-ships { display: inline-flex; border: 1px solid var(--wood-8); }
+.lp-ships button { min-height: 34px; min-width: 52px; padding: 0 12px; background: none; border: 0; border-inline-start: 1px solid var(--wood-8); color: var(--sand); font: inherit; font-size: var(--fs-sm); cursor: pointer; font-variant-numeric: tabular-nums; }
+.lp-ships button:first-child { border-inline-start: 0; }
+.lp-ships button:hover { color: var(--accent); }
+.lp-ships button.on { color: var(--wood-black, #0b0a09); background: var(--brass); }
+.lp-ships button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; position: relative; }
+.libplan .lp-readline { display: block; margin: 0 0 12px; max-width: 78ch; font-size: var(--fs-sm); }
+.lp-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.lp-barrow { display: grid; grid-template-columns: minmax(110px, 160px) minmax(120px, 1fr) 128px minmax(150px, 260px); gap: 6px 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--wood-5); font-variant-numeric: tabular-nums; }
+.lp-barrow:last-child { border-bottom: 0; }
+.lp-barname { color: var(--vellum); font-weight: var(--fw-semi); text-decoration: none; }
+.lp-barname:hover { color: var(--accent); text-decoration: underline; }
+.lp-barname:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lp-bar { position: relative; height: 12px; background: var(--wood-3); border: 1px solid var(--wood-8); }
+.lp-barfill { display: block; height: 100%; background: var(--brass); min-width: 1px; }
+.lp-baraim { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--cream-3); }
+.lp-barpct { color: var(--vellum); }
+.libplan .lp-barpct .lp-sub, .libplan .lp-barstand .lp-sub { display: inline; }
+.lp-barstand { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lp-chip { display: inline-block; padding: 2px 8px; border: 1px solid; font-size: var(--fs-xs); line-height: 1.4; }
+.lp-met { color: var(--moss); border-color: color-mix(in srgb, var(--moss) 55%, transparent); }
+.lp-over { color: var(--sand); border-color: var(--wood-8); }
+.lp-owes { color: var(--brass-hi, var(--accent)); border-color: color-mix(in srgb, var(--brass) 60%, transparent); }
+.lp-how { margin-top: 12px; font-size: var(--fs-sm); color: var(--cream-3); max-width: 78ch; }
+.lp-how > summary { cursor: pointer; color: var(--accent); min-height: 32px; display: inline-flex; align-items: center; }
+.lp-how p { margin: 6px 0 0; }
+.libplan .lp-how .lp-sub { display: block; }
+.lp-cardshead { margin: 22px 0 10px; }
+.lp-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 12px; }
+.lp-card { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; color: var(--vellum); text-decoration: none; }
+.lp-card h3 { margin: 0; font-size: var(--fs-lg); }
+.lp-card:hover h3, .lp-card:focus-visible h3 { color: var(--accent); }
+.lp-card p { margin: 0; font-size: var(--fs-sm); color: var(--cream-3); flex: 1; }
+.lp-cardfacts { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--sand-dim); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.lp-cardfacts b { color: var(--vellum); }
+.wings-byq { margin-top: 28px; }
+.wings-byq .wing-head h2 { margin: 0 0 6px; }
+@media (max-width: 640px) {
+  .lp-barrow { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+  .lp-bar { grid-column: 1 / -1; grid-row: 2; }
+  .lp-barstand { grid-column: 1 / -1; grid-row: 3; }
+  .lp-reading.bay.pad { padding-left: 12px; padding-right: 12px; }
+}
+
+/* One wing in detail (26 November, LibraryWing.tsx): a bar a ship size, split by collection, with a key; then a card a
+   collection. Eight collection colours from the carving's palette, in order. */
+.lp-winglink { color: inherit; text-decoration: none; }
+.lp-winglink:hover { color: var(--accent); text-decoration: underline; }
+.lp-winglink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lw .wing-head h1 { margin: 6px 0 8px; }
+.lw-facts { margin: 0 0 16px; }
+.lw-h2 { margin: 0 0 10px; font-size: var(--fs-lg); }
+.lw-sizes { margin: 0 0 18px; }
+.lw-size { margin: 0 0 12px; }
+.lw-sizehead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.lw-sizehead .lp-sub { display: inline; }
+.lw-bar { display: flex; height: 20px; border: 1px solid var(--wood-8); background: var(--wood-2); overflow: hidden; }
+.lw-seg { display: flex; align-items: center; justify-content: center; min-width: 2px; overflow: hidden; }
+/* a segment of a tenth or more prints its share on itself: a phone has no hover to read the title */
+.lw-seglabel { font-size: 10px; line-height: 1; font-weight: 600; color: #15110c; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lw-none { margin: 4px 0 0; }
+/* the key is the page's index (27 November): a collection a link that opens its card below */
+.lw-key { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 12px 0 0; font-size: var(--fs-xs); }
+.lw-key a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border: 1px solid var(--wood-8); color: var(--vellum); text-decoration: none; }
+.lw-key a:hover { border-color: var(--accent); color: var(--accent); }
+.lw-key a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lw-key i, .lw-dot { display: inline-block; width: 10px; height: 10px; margin-right: 8px; vertical-align: middle; flex: none; }
+/* eight collection colours a reader can tell apart, in order (27 November: moss and the verdigris-brass mix were one green) */
+.lw-c0 { background: var(--brass); } .lw-c1 { background: var(--verdigris); } .lw-c2 { background: var(--moss); }
+.lw-c3 { background: var(--rust-6); } .lw-c4 { background: var(--cream-3); } .lw-c5 { background: var(--sky-6); }
+.lw-c6 { background: var(--sky-5); } .lw-c7 { background: var(--sand); }
+/* the other wings, a tap away */
+.lw-wings { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.lw-wings a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--wood-8); color: var(--sand); text-decoration: none; font-size: var(--fs-sm); }
+.lw-wings a:hover { color: var(--accent); border-color: var(--accent); }
+.lw-wings a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lw-wings a[aria-current="page"] { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--brass) 10%, transparent); }
+.lw-more { background: none; border: 1px solid var(--wood-8); color: var(--accent); font: inherit; font-size: var(--fs-xs); min-height: 32px; padding: 0 12px; cursor: pointer; }
+.lw-more:hover { border-color: var(--accent); }
+.lw-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lw-colshead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 10px; }
+.lw-colshead .lw-h2 { margin: 0; }
+/* a collection folded to one line: its name, then what each ship reads of it */
+.lw-col { margin: 0 0 10px; scroll-margin-top: 12px; }
+.lw-col.bay.pad { padding-top: 12px; padding-bottom: 12px; }
+.lw-colsum { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto 16px; align-items: center; gap: 4px 16px; cursor: pointer; min-height: 32px; }
+.lw-colsum::-webkit-details-marker { display: none; }
+.lw-colsum .lw-h2 { margin: 0; }
+.lw-colsum:hover .lw-h2 { color: var(--accent); }
+.lw-colsum:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.lw-colreads { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: var(--fs-xs); color: var(--sand); font-variant-numeric: tabular-nums; }
+.lw-colreads b { color: var(--vellum); font-weight: 600; }
+.lw-chev { width: 8px; height: 8px; border-right: 1.5px solid var(--brass); border-bottom: 1.5px solid var(--brass); transform: rotate(45deg); justify-self: center; transition: transform .15s; }
+details[open] > .lw-colsum .lw-chev { transform: rotate(-135deg); }
+.lw-colbody { margin-top: 12px; }
+/* the ship table: numbers only; the list files behind their own toggle */
+.lw-table th[scope="row"] { position: sticky; left: 0; background: var(--panel); z-index: 1; min-width: 0; }
+.lw-table td, .lw-table tbody th { white-space: nowrap; }
+.lw-table td .lp-sub { display: block; }
+.lw-booksbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; background: none; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); font: inherit; cursor: pointer; white-space: nowrap; }
+.lw-booksbtn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--brass) 10%, transparent); }
+.lw-booksbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lw-listsd { margin-top: 10px; font-size: var(--fs-xs); }
+.lw-listsd > summary { cursor: pointer; color: var(--accent); min-height: 32px; display: inline-flex; align-items: center; }
+.lw-listsd dl { margin: 4px 0 0; display: grid; gap: 6px; }
+.lw-listsd dl > div { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 8px; }
+.lw-listsd dt { color: var(--vellum); }
+.lw-listsd dd { margin: 0; }
+.lw-listsd code { display: block; font-size: var(--fs-2xs); color: var(--sand); overflow-wrap: anywhere; }
+.lw-listsd .lp-sub { display: block; }
+@media (max-width: 560px) {
+  .lw .bay.pad { padding-left: 12px; padding-right: 12px; }
+  .lw-colsum { grid-template-columns: minmax(0, 1fr) 16px; }
+  .lw-colreads { grid-column: 1; grid-row: 2; }
+  .lw-chev { grid-column: 2; grid-row: 1; }
+  /* a phone keeps ship, passes, books and tokens read: unique tokens is tokens read over the passes */
+  .lw-table th:nth-child(4), .lw-table td:nth-child(4) { display: none; }
+  .lw-table th, .lw-table td { padding-left: 0; padding-right: 8px; }
+}
+.lw-facts-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; margin: 0 0 12px; }
+.lw-facts-list dt { color: var(--brass); font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .12em; }
+.lw-facts-list dd { margin: 2px 0 0; color: var(--vellum); }
+.lw-sources { display: grid; gap: 4px; margin: 0 0 12px; max-width: 560px; }
+.lw-src { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr 56px; gap: 10px; align-items: center; font-size: var(--fs-sm); }
+.lw-src .lp-sub { display: inline; text-align: left; }
+.lw-srcbar { height: 8px; background: var(--wood-3); }
+.lw-srcbar > span { display: block; height: 100%; background: var(--brass); }
+.lw-lists code { display: block; font-size: var(--fs-2xs); color: var(--sand); overflow-wrap: anywhere; }
+
+/* A size's proposed corpus (28 November, LibraryProposal.tsx): on the wings page it is drawn as a drawn ship's reading
+   is, a bar a wing of what is held and gathering against its aim; a wing's own page lists its collections. */
+.lp-bar { display: flex; }
+.lp-barfill.lp-gathering { background: var(--sky-6); }
+.lp-key-inline { list-style: none; padding: 0; margin: -4px 0 8px; display: flex; gap: 14px; font-size: var(--fs-xs); color: var(--sand-dim); }
+.lp-key-inline li { display: flex; align-items: center; gap: 6px; }
+.lp-key-inline .lp-barfill { display: inline-block; width: 12px; height: 10px; }
+.lw-proposed { margin-bottom: 18px; }
+.lw-proposed .lp-sub { margin-bottom: 8px; }
+.pp-table { margin: 2px 0 4px; }
+.pp-table tbody th a { color: var(--vellum); }
+.pp-table tbody th a:hover { color: var(--accent); }
+.pp-new { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid var(--wood-8); color: var(--sand); font-size: var(--fs-2xs); vertical-align: 1px; }
+.pp-heldc { color: var(--moss); border-color: color-mix(in srgb, var(--moss) 55%, transparent); }
+.pp-gatheringc { color: var(--sky-6); border-color: color-mix(in srgb, var(--sky-6) 55%, transparent); }
+.pp-to-gatherc { color: var(--cream-3); border-color: var(--wood-8); }
+.pp-decisionc { color: var(--rust-6); border-color: color-mix(in srgb, var(--rust-6) 55%, transparent); }
+.pp-owedc { color: var(--brass-hi, var(--accent)); border-color: color-mix(in srgb, var(--brass) 60%, transparent); }
+.pp-chip { white-space: nowrap; }
+.lp-ships .lp-proposed { font-size: var(--fs-2xs); opacity: .8; }
+/* the proposed ship's row on a wing's page: a collection the Library does not hold yet is drawn in its state's colour,
+   striped (gathering sky, to gather cream, your call rust, to write brass) */
+.lw-proposedtag { display: inline; margin-left: 4px; }
+.lw-st { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--wood-black, #0b0a09) 28%, transparent) 5px 8px); }
+.lw-st-held { background-color: var(--moss); }
+.lw-st-gathering { background-color: var(--sky-6); }
+.lw-st-to-gather { background-color: var(--cream-3); }
+.lw-st-decision { background-color: var(--rust-6); }
+.lw-st-owed { background-color: var(--brass); }
+/* the five wings' rooms (28 November, decision 577): on a wing's page a heading before each room's collections, the
+   key grouped by room, the 300m's table broken by room, and a wing card naming its rooms */
+.lw-keyroom { margin-top: 8px; }
+.lw-keyroomname { display: block; margin: 6px 0 2px; color: var(--brass); font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .1em; font-weight: normal; font-size: var(--fs-sm); }
+.lw-room { margin: 22px 0 8px; padding-top: 10px; border-top: 1px solid var(--wood-5); }
+.lw-roomname { margin: 0; font-size: var(--fs-lg); }
+/* a room's own page (11 December): its name links there from the wing's page, and each wing lists its rooms */
+.lw-roomname a, a.lw-keyroomname { color: inherit; text-decoration: none; }
+.lw-roomname a:hover, a.lw-keyroomname:hover { color: var(--accent); text-decoration: underline; }
+.lw-rooms { align-items: center; margin-top: -8px; }
+.lw-rooms .lp-ctxlbl { margin-right: 4px; }
+.lw-rooms a .lp-sub { margin-left: 6px; }
+.pp-roomrow th { padding-top: 14px; color: var(--brass); font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .1em; font-weight: normal; }
+.libplan .pp-roomrow .lp-sub { display: inline; margin-left: 8px; font-family: var(--body, inherit); font-variant-caps: normal; letter-spacing: 0; }
+.lp-cardrooms { color: var(--sand) !important; font-size: var(--fs-xs) !important; flex: none !important; }
+.lw-fromend { margin-top: 24px; }
+/* a wing's bar opens to its rooms (28 November, Justin: "a dropdown which then shows the breakdown of the
+   subcategories under the wings"): a caret beside the wing's name, then a row a room on the same scale */
+.lp-barwrap { border-bottom: 1px solid var(--wood-5); }
+.lp-barwrap:last-child { border-bottom: 0; }
+.lp-barwrap > .lp-barrow { border-bottom: 0; }
+.lp-barhead { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.lp-open { flex: none; width: 26px; height: 26px; margin-left: -6px; padding: 0; background: none; border: 0; color: var(--accent); font: inherit; cursor: pointer; line-height: 1; }
+.lp-open:hover { color: var(--brass-hi, var(--accent)); }
+.lp-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lp-rooms { list-style: none; margin: 0 0 8px; padding: 0 0 0 22px; }
+.lp-roomrow { padding: 4px 0; border-bottom: 0; }
+.lp-roomrow .lp-bar { height: 8px; }
+.lp-roomname { font-weight: normal; color: var(--cream-3); font-size: var(--fs-sm); }
+.lp-roomrow .lp-barpct { font-size: var(--fs-sm); }
+@media (max-width: 640px) { .lp-rooms { padding-left: 10px; } }
+
+/* Context-stage filter bar (2k / 4k / 8k) on /library/wings and /library/wings/[key] */
+.lp-ctxbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 10px 0 12px; padding: 8px 10px; border: 1px solid var(--wood-5); background: color-mix(in srgb, var(--wood-3) 45%, transparent); }
+.lw-ctxbar { margin: 0 0 16px; }
+.lp-ctxgroup, .lp-ctxmode { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lp-ctxlbl { color: var(--brass); margin-right: 4px; font-size: var(--fs-xs); letter-spacing: .12em; }
+.lp-ctxgroup button, .lp-ctxmode button { background: none; border: 1px solid var(--wood-8); color: var(--sand); font: inherit; font-size: var(--fs-xs); min-height: 28px; padding: 0 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.lp-ctxgroup button:hover, .lp-ctxmode button:hover { border-color: var(--accent); color: var(--accent); }
+.lp-ctxgroup button.on, .lp-ctxmode button.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--brass) 14%, transparent); font-weight: 600; }
+.lp-ctxgroup button:focus-visible, .lp-ctxmode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lp-hideempty { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; font-size: var(--fs-xs); color: var(--sand); cursor: pointer; }
+.lp-deferred-note { display: block; margin-top: 2px; font-size: var(--fs-2xs); color: var(--sand-dim); }
+
+/* Packing badge & 4-band <eos>-span length strip on wing cards and collections */
+.lw-packtag { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--wood-8); font-family: var(--body, inherit); font-size: var(--fs-2xs); font-weight: normal; letter-spacing: .04em; vertical-align: 2px; text-transform: lowercase; }
+.lw-pack-atomic { color: var(--sky-6); border-color: color-mix(in srgb, var(--sky-6) 50%, transparent); }
+.lw-pack-chunkable { color: var(--sand); border-color: var(--wood-8); }
+.lw-ctxbox { margin: 0 0 12px; }
+.lw-ctxstrip { display: flex; height: 6px; width: 100%; background: var(--wood-3); overflow: hidden; margin: 6px 0 4px; }
+.lw-ctx-2k { background: var(--sand); }
+.lw-ctx-4k { background: var(--verdigris); }
+.lw-ctx-8k { background: var(--brass); }
+.lw-ctx-16k { background: var(--sky-6); }
+.lw-ctxlegend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
+.lw-ctxlegend i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; vertical-align: middle; }
+.lw-deferred { margin: 6px 0 0; padding: 6px 10px; border-left: 2px solid var(--brass); background: color-mix(in srgb, var(--brass) 8%, transparent); font-size: var(--fs-xs); color: var(--vellum); }
+.lw-col-empty { opacity: .55; }
