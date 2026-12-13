@@ -2,8 +2,8 @@
 name = "nothingup-tui"
 version = "0.3.0"
 description = "Nothing Up Factory Terminal UI — zero-browser, SSH-ready Textual/Rich client over the unified Factory API."
-readme = "../../README.md"
-license = { file = "../../LICENSE" }
+readme = "README.md"
+license = "Apache-2.0"
 requires-python = ">=3.12,<3.13"
 authors = [{ name = "Nothing Up", email = "hello@nothingup.org" }]
 dependencies = [
