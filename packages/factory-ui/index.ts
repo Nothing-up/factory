@@ -14,7 +14,7 @@ export { default as TeacherStudio } from './src/components/islands/TeacherStudio
 export { default as HfModelCatalogue } from './src/components/islands/HfModelCatalogue';
 export { default as LibraryPicker, type LibrarySelection } from './src/components/islands/LibraryPicker';
 export { default as BrowserTrainer } from './src/components/islands/BrowserTrainer';
-export { default as BeginnerBench } from './src/components/islands/BeginnerBench';
+export { default as BeginnerBench, computeTokeniserStats } from './src/components/islands/BeginnerBench';
 
 export { factoryModes, type FactoryMode, type FactoryModeInfo } from './src/lib/factoryModes';
 export { readFactoryDraft, writeFactoryDraft, type FactoryDraft, type SurfaceMode } from './src/lib/factoryDraft';
