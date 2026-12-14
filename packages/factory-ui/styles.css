@@ -36,6 +36,15 @@
   gap: 8px;
 }
 
+.nu-shell-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
 .nu-shell-brand {
   font-family: Georgia, "EB Garamond", serif;
   font-size: 17px;
@@ -102,6 +111,24 @@
 }
 .nu-shell-dot.ok { background: #8fb573; }
 .nu-shell-dot.warn { background: #e2b857; }
+.nu-shell-dot.err { background: #e28d79; }
+
+.nu-shell-setup-wrap {
+  margin-bottom: 0;
+}
+
+.nu-shell-progress {
+  height: 6px;
+  width: 100%;
+  background: rgba(201, 162, 74, 0.16);
+  overflow: hidden;
+}
+
+.nu-shell-progress-fill {
+  height: 100%;
+  background: #c9a24a;
+  transition: width 0.25s ease;
+}
 
 .nu-shell-main {
   flex: 1;

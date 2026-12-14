@@ -4,7 +4,7 @@
 // backed by the unified `/api/factory/*` engine contract.
 
 import { useEffect, useState } from 'react';
-import LocalFactory from './islands/LocalFactory';
+import brandMarkUrl from '../assets/brand-mark.png?url';
 import InferenceStudio from './islands/InferenceStudio';
 import ExperimentsStudio from './islands/ExperimentsStudio';
 import TrainFromScratch from './islands/TrainFromScratch';
@@ -68,6 +68,34 @@ interface SmokeResult {
   error?: string;
 }
 
+interface EngineConnectionState {
+  api_base: string;
+  token: string;
+  platform: string;
+  arch: string;
+  status: 'starting' | 'installing' | 'ready' | 'error' | string;
+  stage: string;
+  progress: number;
+  logs: string[];
+  engine_spawned: boolean;
+  engine_command: string;
+  engine_error?: string | null;
+}
+
+async function tauriInvoke<T>(cmd: string): Promise<T | null> {
+  if (typeof window === 'undefined') return null;
+  const w = window as unknown as {
+    __TAURI__?: { core?: { invoke?: <R>(c: string) => Promise<R> } };
+  };
+  const inv = w.__TAURI__?.core?.invoke;
+  if (!inv) return null;
+  try {
+    return await inv<T>(cmd);
+  } catch {
+    return null;
+  }
+}
+
 export interface FactoryShellProps {
   initialTab?: ShellTab;
   title?: string;
@@ -82,12 +110,13 @@ const EMPTY_HINTS: { specs: number; values: Record<string, string[]>; kinds: Rec
 };
 
 export default function FactoryShell({
-  initialTab = 'scratch',
+  initialTab = 'local',
   title = 'Nothing Up · Factory',
   schema,
   schemaVersion = 1,
 }: FactoryShellProps) {
-  const [tab, setTab] = useState<ShellTab>(initialTab);
+  const [tab, setTab] = useState<ShellTab>(initialTab === 'hardware' ? 'local' : initialTab);
+  const [engineState, setEngineState] = useState<EngineConnectionState | null>(null);
   const [hw, setHw] = useState<HardwareReport | null>(null);
   const [hwError, setHwError] = useState<string | null>(null);
   const [runs, setRuns] = useState<LocalRun[]>([]);
@@ -104,8 +133,10 @@ export default function FactoryShell({
       const report = await api.get<HardwareReport>('/api/factory/hardware');
       setHw(report);
       setHwError(null);
+      return true;
     } catch (e) {
       setHwError(e instanceof Error ? e.message : String(e));
+      return false;
     }
   };
 
@@ -118,9 +149,7 @@ export default function FactoryShell({
     }
   };
 
-  useEffect(() => {
-    void refreshHardware();
-    void refreshRuns();
+  const fetchSchema = () => {
     api
       .get<{ ok?: boolean; schema?: JsonSchema; schema_version?: number }>('/api/factory/schema')
       .then((res) => {
@@ -130,6 +159,47 @@ export default function FactoryShell({
       .catch(() => {
         /* bundled schema fallback already loaded */
       });
+  };
+
+  const retrySetup = async () => {
+    const next = await tauriInvoke<EngineConnectionState>('retry_engine_bootstrap');
+    if (next) setEngineState(next);
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    let pollTimer: number | undefined;
+
+    const syncDesktopStatus = async () => {
+      const st = await tauriInvoke<EngineConnectionState>('engine_connection');
+      if (cancelled) return;
+      if (st) {
+        setEngineState(st);
+        if (st.status === 'installing' || st.status === 'starting') {
+          pollTimer = window.setTimeout(() => void syncDesktopStatus(), 800);
+          return;
+        }
+        if (st.status === 'error') {
+          return;
+        }
+      }
+
+      const ok = await refreshHardware();
+      if (cancelled) return;
+      if (ok) {
+        void refreshRuns();
+        fetchSchema();
+      } else if (st && st.status === 'ready') {
+        // Engine process spawned; keep retrying briefly while MLX/PyTorch warms up
+        pollTimer = window.setTimeout(() => void syncDesktopStatus(), 1200);
+      }
+    };
+
+    void syncDesktopStatus();
+    return () => {
+      cancelled = true;
+      if (pollTimer !== undefined) window.clearTimeout(pollTimer);
+    };
   }, []);
 
   const runSmoke = async () => {
@@ -150,6 +220,14 @@ export default function FactoryShell({
     <div className="nu-shell">
       <header className="nu-shell-topbar">
         <div className="nu-shell-brand-group">
+          <img
+            className="nu-shell-logo"
+            src={brandMarkUrl}
+            alt="Nothing Up"
+            width={22}
+            height={22}
+            decoding="async"
+          />
           <span className="nu-shell-brand">{title}</span>
           <span className="nu-shell-badge">Shared Engine · Local &amp; Cloud</span>
         </div>
@@ -159,23 +237,16 @@ export default function FactoryShell({
             <button
               key={m.id}
               type="button"
-              className={`nu-shell-tab${tab === m.id ? ' active' : ''}`}
-              onClick={() => setTab(m.id)}
+              className={`nu-shell-tab${tab === m.id || (m.id === 'local' && tab === 'hardware') ? ' active' : ''}`}
+              onClick={() => {
+                setTab(m.id);
+                if (m.id === 'local') void refreshHardware();
+              }}
               title={m.summary}
             >
               {m.label}
             </button>
           ))}
-          <button
-            type="button"
-            className={`nu-shell-tab${tab === 'hardware' ? ' active' : ''}`}
-            onClick={() => {
-              setTab('hardware');
-              void refreshHardware();
-            }}
-          >
-            Hardware &amp; Smoke
-          </button>
           <button
             type="button"
             className={`nu-shell-tab${tab === 'runs' ? ' active' : ''}`}
@@ -184,24 +255,78 @@ export default function FactoryShell({
               void refreshRuns();
             }}
           >
-            Local Runs ({runs.length})
+            Runs &amp; Passports ({runs.length})
           </button>
         </nav>
 
-        <div className="nu-shell-hw-pill" title={hw?.recommended_max_class ?? ''}>
-          <span className={`nu-shell-dot ${hw ? (hw.backend === 'cpu' ? 'warn' : 'ok') : ''}`} />
+        <div className="nu-shell-hw-pill" title={hw?.recommended_max_class ?? engineState?.stage ?? ''}>
+          <span
+            className={`nu-shell-dot ${
+              hw
+                ? hw.backend === 'cpu'
+                  ? 'warn'
+                  : 'ok'
+                : engineState?.status === 'error'
+                  ? 'err'
+                  : engineState?.status === 'installing' || engineState?.status === 'starting'
+                    ? 'warn'
+                    : ''
+            }`}
+          />
           <span>
             {hw
               ? `${hw.chip} · ${hw.memory_gb} GB · ${hw.backend.toUpperCase()}`
-              : hwError
-                ? 'Engine offline'
-                : 'Connecting to local engine…'}
+              : engineState?.status === 'installing'
+                ? `${engineState.stage} (${engineState.progress}%)`
+                : engineState?.status === 'starting'
+                  ? 'Starting local engine…'
+                  : engineState?.status === 'error'
+                    ? 'Engine setup paused'
+                    : hwError
+                      ? 'Engine offline'
+                      : 'Connecting to local engine…'}
           </span>
         </div>
       </header>
 
       <main className="nu-shell-main">
-        {tab === 'local' && <LocalFactory />}
+        {!hw && engineState && (engineState.status === 'installing' || engineState.status === 'starting' || engineState.status === 'error') && (
+          <section className="nu-shell-panel nu-shell-setup-wrap">
+            <div className="nu-shell-card">
+              <div className="nu-shell-kicker">
+                {engineState.status === 'error'
+                  ? 'Local Engine Setup Paused'
+                  : 'First-Launch Setup · Automatic Local Engine'}
+              </div>
+              <h2>{engineState.stage}</h2>
+              {engineState.status !== 'error' ? (
+                <>
+                  <p className="nu-shell-muted">
+                    Nothing Up Factory is configuring your local Python 3.12 runtime and hardware accelerator
+                    automatically—no terminal commands required. Subsequent launches start immediately offline.
+                  </p>
+                  <div className="nu-shell-progress" role="progressbar" aria-valuenow={engineState.progress} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="nu-shell-progress-fill" style={{ width: `${Math.max(6, engineState.progress)}%` }} />
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="nu-shell-err">
+                    {engineState.engine_error ?? 'Could not complete automatic local engine setup.'}
+                  </p>
+                  <div className="nu-shell-row">
+                    <button type="button" className="nu-shell-btn primary" onClick={() => void retrySetup()}>
+                      Retry Setup
+                    </button>
+                  </div>
+                </>
+              )}
+              {engineState.logs.length > 0 && (
+                <pre className="nu-shell-console">{engineState.logs.join('\n')}</pre>
+              )}
+            </div>
+          </section>
+        )}
         {tab === 'experiments' && <ExperimentsStudio />}
         {tab === 'scratch' && (
           <TrainFromScratch
@@ -215,12 +340,14 @@ export default function FactoryShell({
         {tab === 'inference' && <InferenceStudio />}
         {tab === 'pipelines' && <PipelinesStudio />}
 
-        {tab === 'hardware' && (
+        {(tab === 'local' || tab === 'hardware') && (
           <section className="nu-shell-panel">
             <div className="nu-shell-card">
               <div className="nu-shell-kicker">Cross-Platform Local Runtime · Mac MLX &amp; PC CUDA/PyTorch</div>
               <h2>Local Hardware &amp; Honest Fleet Ceiling</h2>
-              {hwError && <p className="nu-shell-err">Engine error: {hwError}</p>}
+              {hwError && (!engineState || engineState.status === 'ready') && (
+                <p className="nu-shell-err">Engine error: {hwError}</p>
+              )}
               {hw && (
                 <>
                   <div className="nu-shell-stats">
