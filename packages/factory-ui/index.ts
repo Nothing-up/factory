@@ -17,6 +17,14 @@ export { default as BrowserTrainer } from './src/components/islands/BrowserTrain
 export { default as BeginnerBench, computeTokeniserStats } from './src/components/islands/BeginnerBench';
 
 export { factoryModes, type FactoryMode, type FactoryModeInfo } from './src/lib/factoryModes';
+export {
+  computePhaseWingShares,
+  computeRunIdClient,
+  estimateHullMetrics,
+  expandLayers,
+  NOT_HASHED,
+  type LayerToken,
+} from './src/lib/factoryMath';
 export { readFactoryDraft, writeFactoryDraft, type FactoryDraft, type SurfaceMode } from './src/lib/factoryDraft';
 export { api, ApiError, desktopBridge, desktopAuthHeaders, publicUrl, type DesktopBridge } from './src/lib/api';
 export { useApi, useRoute } from './src/lib/useApi';
