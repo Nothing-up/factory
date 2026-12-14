@@ -13,6 +13,9 @@ importers:
       '@nothingup/factory-ui':
         specifier: workspace:*
         version: link:../../packages/factory-ui
+      '@nothingup/web-core':
+        specifier: workspace:*
+        version: link:../../packages/web-core
       '@tauri-apps/api':
         specifier: ^2.2.0
         version: 2.13.0
@@ -44,9 +47,6 @@ importers:
 
   packages/factory-ui:
     dependencies:
-      '@nothingup/web-core':
-        specifier: github:Nothing-up/factory#path:packages/web-core
-        version: https://codeload.github.com/Nothing-up/factory/tar.gz/b9635ccc08a2032923096a7589be9681771ab28d#path:packages/web-core(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ui-sdk/core':
         specifier: 0.1.0-beta.24
         version: 0.1.0-beta.24
@@ -68,6 +68,10 @@ importers:
       tailwind-merge:
         specifier: ^3.7.0
         version: 3.7.3
+    devDependencies:
+      '@nothingup/web-core':
+        specifier: workspace:*
+        version: link:../web-core
 
   packages/web-core:
     dependencies:
@@ -346,13 +350,6 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
-
-  '@nothingup/web-core@https://codeload.github.com/Nothing-up/factory/tar.gz/b9635ccc08a2032923096a7589be9681771ab28d#path:packages/web-core':
-    resolution: {gitHosted: true, integrity: sha512-EG2zZneDDiS9HvbxP3bQ0ZSNwkndebAQoSqFEozMzNbuY7xPDkfWja2725NaL4wwV8gZrPFFSy+18X0qRIaCiA==, path: packages/web-core, tarball: https://codeload.github.com/Nothing-up/factory/tar.gz/b9635ccc08a2032923096a7589be9681771ab28d}
-    version: 0.4.0
-    peerDependencies:
-      react: '>=18.3 || >=19'
-      react-dom: '>=18.3 || >=19'
 
   '@rolldown/pluginutils@1.0.0-beta.27':
     resolution: {integrity: sha512-+d0F4MKMCbeVUJwG96uQ4SgAznZNSq93I3V+9NHA4OpvqG8mRCpGdKmK8l/dl02h2CCDHwW2FqilnTyDcAnqjA==}
@@ -1026,18 +1023,6 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
-
-  '@nothingup/web-core@https://codeload.github.com/Nothing-up/factory/tar.gz/b9635ccc08a2032923096a7589be9681771ab28d#path:packages/web-core(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@ui-sdk/react': 0.1.0-beta.24(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.24)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      class-variance-authority: 0.7.1
-      clsx: 2.1.1
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      tailwind-merge: 3.7.3
-    transitivePeerDependencies:
-      - '@types/react'
-      - '@ui-sdk/core'
 
   '@rolldown/pluginutils@1.0.0-beta.27': {}
 

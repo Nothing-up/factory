@@ -19,11 +19,19 @@
     "src"
   ],
   "peerDependencies": {
+    "@nothingup/web-core": ">=0.4.0",
     "react": ">=18.3 || >=19",
     "react-dom": ">=18.3 || >=19"
   },
+  "peerDependenciesMeta": {
+    "@nothingup/web-core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@nothingup/web-core": "workspace:*"
+  },
   "dependencies": {
-    "@nothingup/web-core": "github:Nothing-up/factory#path:packages/web-core",
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
     "class-variance-authority": "^0.7.1",
