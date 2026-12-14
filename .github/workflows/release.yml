@@ -48,14 +48,14 @@ jobs:
           tagName: v__VERSION__
           releaseName: "Nothing Up Factory v__VERSION__"
           releaseBody: |
-            macOS (Apple Silicon), Windows, and Linux installers for Nothing Up Factory, plus the `nothingup-tui` Terminal UI wheel and one-line installer scripts (`install.sh` / `install.ps1`).
+            macOS (Apple Silicon), Windows, and Linux desktop installers for Nothing Up Factory—each automatically sets up the local MLX (Mac) or PyTorch/CUDA (PC) engine on first launch with no terminal setup required.
 
-            ### Quick install (macOS / Linux / SSH)
+            ### Terminal UI / Headless SSH (macOS / Linux)
             ```sh
             curl -fsSL https://nothingup.org/install.sh | sh
             ```
 
-            ### Quick install (Windows PowerShell)
+            ### Terminal UI (Windows PowerShell)
             ```powershell
             irm https://nothingup.org/install.ps1 | iex
             ```

@@ -23,7 +23,7 @@ export function factoryModes(): FactoryModeInfo[] {
       id: 'local',
       label: 'Run locally',
       href: '/factory',
-      summary: 'Run the Factory locally on Apple Silicon (MLX), Windows PC (CUDA), or Linux/SSH with nothingup-tui — $0 local compute.',
+      summary: 'Train locally on Mac (MLX), Windows (CUDA), or Linux/SSH for $0.',
       built: true,
     },
     {

@@ -1,6 +1,6 @@
 [project]
 name = "nothingup-tui"
-version = "0.3.0"
+version = "0.4.0"
 description = "Nothing Up Factory Terminal UI — zero-browser, SSH-ready Textual/Rich client over the unified Factory API."
 readme = "README.md"
 license = "Apache-2.0"

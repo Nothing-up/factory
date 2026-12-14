@@ -8,7 +8,7 @@
 # Optional environment variables:
 #   $env:NOTHINGUP_CPU = "1"         # Skip PyTorch/CUDA accelerator extras
 #   $env:NOTHINGUP_ENGINE_ONLY = "1" # Install only the `nothingup` engine CLI
-#   $env:NOTHINGUP_REF = "v0.3.0"    # Pin a specific git tag or branch (default: main)
+#   $env:NOTHINGUP_REF = "v0.4.0"    # Pin a specific git tag or branch (default: main)
 
 $ErrorActionPreference = "Stop"
 

@@ -117,6 +117,7 @@ export default function FactoryShell({
 }: FactoryShellProps) {
   const [tab, setTab] = useState<ShellTab>(initialTab === 'hardware' ? 'local' : initialTab);
   const [engineState, setEngineState] = useState<EngineConnectionState | null>(null);
+  const [setupAttempt, setSetupAttempt] = useState<number>(0);
   const [hw, setHw] = useState<HardwareReport | null>(null);
   const [hwError, setHwError] = useState<string | null>(null);
   const [runs, setRuns] = useState<LocalRun[]>([]);
@@ -164,6 +165,7 @@ export default function FactoryShell({
   const retrySetup = async () => {
     const next = await tauriInvoke<EngineConnectionState>('retry_engine_bootstrap');
     if (next) setEngineState(next);
+    setSetupAttempt((n) => n + 1);
   };
 
   useEffect(() => {
@@ -200,7 +202,7 @@ export default function FactoryShell({
       cancelled = true;
       if (pollTimer !== undefined) window.clearTimeout(pollTimer);
     };
-  }, []);
+  }, [setupAttempt]);
 
   const runSmoke = async () => {
     setSmokeRunning(true);

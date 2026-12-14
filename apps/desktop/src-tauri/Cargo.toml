@@ -1,6 +1,6 @@
 [package]
 name = "nothingup-factory-desktop"
-version = "0.3.0"
+version = "0.4.0"
 description = "Nothing Up Factory — Cross-Platform Desktop App (macOS MLX, Windows/Linux CUDA & PyTorch)"
 authors = ["Nothing Up"]
 edition = "2021"

@@ -1,22 +1,34 @@
 //! Nothing Up Factory Desktop — cross-platform Tauri v2 shell (macOS Apple Silicon MLX,
 //! Windows PC CUDA/PyTorch, and Linux).
 //!
-//! Instead of duplicating Factory UI or ML logic in Rust, this shell:
+//! Instead of requiring desktop users to run terminal install scripts first, this shell:
 //!   1. Picks an ephemeral loopback port (`127.0.0.1:<port>`) and a per-session random bearer token.
-//!   2. Launches the unified `nothingup serve --local` engine sidecar (using `NOTHINGUP_PYTHON`,
-//!      a local `.venv`, `nothingup` on PATH, or `uv run`).
-//!   3. Bundles the exact same `@nothingup/factory-ui` React UI used on `nothingup.org` and points
-//!      it at the local engine via `window.__NOTHINGUP_DESKTOP__` and `engine_connection()`.
+//!   2. Locates an existing `nothingup` engine (or local dev `.venv`) and spawns `nothingup serve --local`.
+//!   3. On a fresh Mac or Windows PC where `nothingup` is not yet installed, automatically bootstraps
+//!      `uv`, Python 3.12, and the platform-appropriate accelerator (`mlx` + `mlx-lm` on Apple Silicon;
+//!      `torch` + `peft` + `transformers` on NVIDIA CUDA; CPU fallback otherwise) in the background
+//!      while streaming live setup progress into the desktop UI.
 //!   4. Cleanly shuts down the sidecar when the app exits.
 
 use serde::Serialize;
 use std::env;
-use std::net::TcpListener;
+use std::io::{BufRead, BufReader};
+use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
-use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::{Manager, RunEvent};
+
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+const MAX_LOG_LINES: usize = 40;
 
 #[derive(Clone, Serialize)]
 pub struct EngineConnection {
@@ -24,14 +36,87 @@ pub struct EngineConnection {
     pub token: String,
     pub platform: String,
     pub arch: String,
+    pub status: String,
+    pub stage: String,
+    pub progress: u8,
+    pub logs: Vec<String>,
     pub engine_spawned: bool,
     pub engine_command: String,
     pub engine_error: Option<String>,
 }
 
 struct EngineState {
-    conn: EngineConnection,
+    port: u16,
+    token: String,
+    conn: Mutex<EngineConnection>,
     child: Mutex<Option<Child>>,
+    bootstrapping: AtomicBool,
+}
+
+impl EngineState {
+    fn snapshot(&self) -> EngineConnection {
+        self.conn
+            .lock()
+            .map(|g| g.clone())
+            .unwrap_or_else(|_| EngineConnection {
+                api_base: format!("http://127.0.0.1:{}", self.port),
+                token: self.token.clone(),
+                platform: env::consts::OS.to_string(),
+                arch: env::consts::ARCH.to_string(),
+                status: "error".to_string(),
+                stage: "Internal state lock poisoned".to_string(),
+                progress: 0,
+                logs: Vec::new(),
+                engine_spawned: false,
+                engine_command: String::new(),
+                engine_error: Some("Internal engine state unavailable".to_string()),
+            })
+    }
+
+    fn set_stage(&self, status: &str, stage: impl Into<String>, progress: u8) {
+        if let Ok(mut g) = self.conn.lock() {
+            g.status = status.to_string();
+            g.stage = stage.into();
+            g.progress = progress;
+            if status != "error" {
+                g.engine_error = None;
+            }
+        }
+    }
+
+    fn push_log(&self, line: &str) {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            return;
+        }
+        if let Ok(mut g) = self.conn.lock() {
+            g.logs.push(trimmed.to_string());
+            if g.logs.len() > MAX_LOG_LINES {
+                let overflow = g.logs.len() - MAX_LOG_LINES;
+                g.logs.drain(0..overflow);
+            }
+        }
+    }
+
+    fn set_error(&self, stage: impl Into<String>, err: impl Into<String>) {
+        if let Ok(mut g) = self.conn.lock() {
+            g.status = "error".to_string();
+            g.stage = stage.into();
+            g.engine_spawned = false;
+            g.engine_error = Some(err.into());
+        }
+    }
+}
+
+fn configure_background_cmd(cmd: &mut Command) {
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = cmd;
+    }
 }
 
 fn pick_free_port() -> u16 {
@@ -47,7 +132,6 @@ fn generate_session_token() -> String {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     let pid = std::process::id() as u128;
-    // Mix process id + monotonic wall time + stack address entropy into a 32-hex-char session token
     let ptr_bits = (&nanos as *const u128 as usize) as u128;
     let mixed = nanos ^ (pid.wrapping_mul(0x9E37_79B9_7F4A_7C15)) ^ (ptr_bits << 17);
     format!("nup-{:032x}", mixed)
@@ -72,6 +156,11 @@ fn enhanced_path() -> String {
             }
         }
     }
+    if let Ok(exe) = env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            extras.push(dir.display().to_string());
+        }
+    }
     if extras.is_empty() {
         base
     } else if base.is_empty() {
@@ -81,14 +170,51 @@ fn enhanced_path() -> String {
     }
 }
 
-fn resolve_engine_command(port: u16, token: &str) -> (String, Vec<String>, Option<PathBuf>) {
+fn command_succeeds(program: &str, args: &[&str], path_env: &str) -> bool {
+    let mut cmd = Command::new(program);
+    configure_background_cmd(&mut cmd);
+    cmd.args(args)
+        .env("PATH", path_env)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
+fn has_nvidia_gpu(path_env: &str) -> bool {
+    command_succeeds("nvidia-smi", &["--version"], path_env)
+        || command_succeeds("nvidia-smi", &[], path_env)
+}
+
+fn detect_accelerator(path_env: &str) -> (&'static str, Vec<&'static str>) {
+    if env::var("NOTHINGUP_CPU").as_deref() == Ok("1") {
+        return ("Local Python (CPU)", Vec::new());
+    }
+    if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+        return ("Apple Silicon MLX", vec!["--with", "mlx", "--with", "mlx-lm"]);
+    }
+    if has_nvidia_gpu(path_env) {
+        return (
+            "NVIDIA CUDA (PyTorch + PEFT)",
+            vec!["--with", "torch", "--with", "peft", "--with", "transformers"],
+        );
+    }
+    ("Local Python (CPU)", Vec::new())
+}
+
+fn resolve_existing_engine(
+    port: u16,
+    token: &str,
+    path_env: &str,
+) -> Option<(String, Vec<String>, Option<PathBuf>)> {
     let port_str = port.to_string();
     let serve_args = vec![
         "serve".to_string(),
         "--host".to_string(),
         "127.0.0.1".to_string(),
         "--port".to_string(),
-        port_str.clone(),
+        port_str,
         "--local".to_string(),
         "--token".to_string(),
         token.to_string(),
@@ -100,7 +226,7 @@ fn resolve_engine_command(port: u16, token: &str) -> (String, Vec<String>, Optio
         if !trimmed.is_empty() {
             let mut args = vec!["-m".to_string(), "nothingup".to_string()];
             args.extend(serve_args);
-            return (trimmed.to_string(), args, None);
+            return Some((trimmed.to_string(), args, None));
         }
     }
 
@@ -119,64 +245,182 @@ fn resolve_engine_command(port: u16, token: &str) -> (String, Vec<String>, Optio
                     let src = root.join("src");
                     let mut args = vec!["-m".to_string(), "nothingup".to_string()];
                     args.extend(serve_args);
-                    return (
+                    return Some((
                         py.display().to_string(),
                         args,
                         if src.is_dir() { Some(src) } else { None },
-                    );
+                    ));
                 }
             }
         }
     }
 
-    // 3. `nothingup` CLI on PATH (installed via `uv tool install nothingup` or pipx)
+    // 3. `nothingup` CLI on PATH (installed via `uv tool install nothingup` or auto-bootstrap)
     let cli_name = if cfg!(windows) { "nothingup.exe" } else { "nothingup" };
-    if Command::new(cli_name)
-        .arg("--version")
-        .env("PATH", enhanced_path())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-    {
-        return (cli_name.to_string(), serve_args, None);
+    if command_succeeds(cli_name, &["--version"], path_env) {
+        return Some((cli_name.to_string(), serve_args, None));
     }
 
-    // 4. Fallback: `python` / `python3 -m nothingup serve ...`
+    // 4. Existing system Python that already has `nothingup` installed
     let py = if cfg!(windows) { "python" } else { "python3" };
-    let mut args = vec!["-m".to_string(), "nothingup".to_string()];
-    args.extend(serve_args);
-    (py.to_string(), args, None)
+    if command_succeeds(py, &["-c", "import nothingup"], path_env) {
+        let mut args = vec!["-m".to_string(), "nothingup".to_string()];
+        args.extend(serve_args);
+        return Some((py.to_string(), args, None));
+    }
+
+    None
 }
 
-fn spawn_local_engine() -> (EngineConnection, Option<Child>) {
-    // Allow connecting to an already-running engine during dev (`NOTHINGUP_ENGINE_URL`)
-    if let Ok(existing) = env::var("NOTHINGUP_ENGINE_URL") {
-        let trimmed = existing.trim().trim_end_matches('/').to_string();
-        if !trimmed.is_empty() {
-            let token = env::var("NOTHINGUP_API_TOKEN").unwrap_or_default();
-            return (
-                EngineConnection {
-                    api_base: trimmed,
-                    token,
-                    platform: env::consts::OS.to_string(),
-                    arch: env::consts::ARCH.to_string(),
-                    engine_spawned: false,
-                    engine_command: "external (NOTHINGUP_ENGINE_URL)".to_string(),
-                    engine_error: None,
-                },
-                None,
-            );
-        }
+fn run_logged_command(mut cmd: Command, state: &Arc<EngineState>) -> Result<(), String> {
+    configure_background_cmd(&mut cmd);
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+
+    let mut child = cmd
+        .spawn()
+        .map_err(|e| format!("Failed to spawn setup process: {e}"))?;
+
+    let stdout_handle = child.stdout.take().map(|out| {
+        let st = Arc::clone(state);
+        thread::spawn(move || {
+            for line in BufReader::new(out).lines().map_while(Result::ok) {
+                st.push_log(&line);
+            }
+        })
+    });
+
+    let stderr_handle = child.stderr.take().map(|err| {
+        let st = Arc::clone(state);
+        thread::spawn(move || {
+            for line in BufReader::new(err).lines().map_while(Result::ok) {
+                st.push_log(&line);
+            }
+        })
+    });
+
+    let status = child
+        .wait()
+        .map_err(|e| format!("Failed while waiting for setup process: {e}"))?;
+
+    if let Some(h) = stdout_handle {
+        let _ = h.join();
+    }
+    if let Some(h) = stderr_handle {
+        let _ = h.join();
     }
 
-    let port = pick_free_port();
-    let token = generate_session_token();
-    let (program, args, extra_pythonpath) = resolve_engine_command(port, &token);
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!(
+            "Setup command exited with status {}",
+            status.code().map(|c| c.to_string()).unwrap_or_else(|| "signal".to_string())
+        ))
+    }
+}
+
+fn find_uv_binary(path_env: &str) -> Option<String> {
+    let uv_name = if cfg!(windows) { "uv.exe" } else { "uv" };
+    if command_succeeds(uv_name, &["--version"], path_env) {
+        return Some(uv_name.to_string());
+    }
+    if let Ok(home) = env::var("HOME").or_else(|_| env::var("USERPROFILE")) {
+        let candidate = if cfg!(windows) {
+            PathBuf::from(&home).join(".local").join("bin").join("uv.exe")
+        } else {
+            PathBuf::from(&home).join(".local").join("bin").join("uv")
+        };
+        if candidate.is_file() {
+            let s = candidate.display().to_string();
+            if command_succeeds(&s, &["--version"], path_env) {
+                return Some(s);
+            }
+        }
+    }
+    None
+}
+
+fn ensure_uv(state: &Arc<EngineState>) -> Result<String, String> {
+    let path_env = enhanced_path();
+    if let Some(uv) = find_uv_binary(&path_env) {
+        state.push_log(&format!("Found uv runtime manager ({uv})."));
+        return Ok(uv);
+    }
+
+    state.set_stage("installing", "Installing uv runtime manager (one-time setup)…", 20);
+    state.push_log("Downloading uv from astral.sh…");
+
+    let mut cmd = if cfg!(windows) {
+        let mut c = Command::new("powershell");
+        c.args([
+            "-NoProfile",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command",
+            "irm https://astral.sh/uv/install.ps1 | iex",
+        ]);
+        c
+    } else {
+        let mut c = Command::new("/bin/sh");
+        c.args(["-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"]);
+        c
+    };
+    cmd.env("PATH", &path_env);
+
+    run_logged_command(cmd, state)
+        .map_err(|e| format!("Could not install uv (internet connection required on first launch): {e}"))?;
+
+    let refreshed_path = enhanced_path();
+    find_uv_binary(&refreshed_path)
+        .ok_or_else(|| "uv finished installing but could not be found in ~/.local/bin.".to_string())
+}
+
+fn bootstrap_engine(state: &Arc<EngineState>) -> Result<(), String> {
+    let uv = ensure_uv(state)?;
+    let path_env = enhanced_path();
+    let (accel_label, extras) = detect_accelerator(&path_env);
+    let git_ref = env::var("NOTHINGUP_REF")
+        .ok()
+        .filter(|v| !v.trim().is_empty())
+        .unwrap_or_else(|| "main".to_string());
+    let engine_spec = format!("nothingup @ git+https://github.com/Nothing-up/engine.git@{git_ref}");
+
+    state.set_stage(
+        "installing",
+        format!("Installing {accel_label} engine (first-time setup)…"),
+        48,
+    );
+    state.push_log(&format!("Accelerator: {accel_label}"));
+    state.push_log(&format!("Installing {engine_spec} via uv…"));
+
+    let mut cmd = Command::new(&uv);
+    cmd.args(["tool", "install", "--upgrade", "--python", "3.12"]);
+    for arg in &extras {
+        cmd.arg(arg);
+    }
+    cmd.arg(&engine_spec).env("PATH", &path_env);
+
+    run_logged_command(cmd, state)
+        .map_err(|e| format!("Failed to install {accel_label} engine: {e}"))?;
+
+    Ok(())
+}
+
+fn spawn_resolved_engine(
+    state: &Arc<EngineState>,
+    program: String,
+    args: Vec<String>,
+    extra_pythonpath: Option<PathBuf>,
+) -> Result<(), String> {
     let cmd_preview = format!("{} {}", program, args.join(" "));
+    if let Ok(mut g) = state.conn.lock() {
+        g.engine_command = cmd_preview.clone();
+    }
+    state.set_stage("starting", "Starting local Nothing Up engine…", 88);
+    state.push_log(&format!("Launching {program} serve --local…"));
 
     let mut cmd = Command::new(&program);
+    configure_background_cmd(&mut cmd);
     cmd.args(&args)
         .env("PATH", enhanced_path())
         .env("NOTHINGUP_LOCAL", "1")
@@ -194,37 +438,120 @@ fn spawn_local_engine() -> (EngineConnection, Option<Child>) {
         cmd.env("PYTHONPATH", combined);
     }
 
-    match cmd.spawn() {
-        Ok(child) => (
-            EngineConnection {
-                api_base: format!("http://127.0.0.1:{port}"),
-                token,
-                platform: env::consts::OS.to_string(),
-                arch: env::consts::ARCH.to_string(),
-                engine_spawned: true,
-                engine_command: cmd_preview,
-                engine_error: None,
-            },
-            Some(child),
-        ),
-        Err(err) => (
-            EngineConnection {
-                api_base: format!("http://127.0.0.1:{port}"),
-                token,
-                platform: env::consts::OS.to_string(),
-                arch: env::consts::ARCH.to_string(),
-                engine_spawned: false,
-                engine_command: cmd_preview,
-                engine_error: Some(format!("Failed to start local Nothing Up engine: {err}")),
-            },
-            None,
-        ),
+    let child = cmd
+        .spawn()
+        .map_err(|e| format!("Failed to start local Nothing Up engine ({program}): {e}"))?;
+
+    if let Ok(mut guard) = state.child.lock() {
+        if let Some(mut prev) = guard.take() {
+            let _ = prev.kill();
+            let _ = prev.wait();
+        }
+        *guard = Some(child);
     }
+
+    // Wait up to 25s for the loopback API port to accept connections.
+    let deadline = Instant::now() + Duration::from_secs(25);
+    while Instant::now() < deadline {
+        if TcpStream::connect(("127.0.0.1", state.port)).is_ok() {
+            if let Ok(mut g) = state.conn.lock() {
+                g.engine_spawned = true;
+                g.status = "ready".to_string();
+                g.stage = "Local engine ready".to_string();
+                g.progress = 100;
+                g.engine_error = None;
+            }
+            return Ok(());
+        }
+
+        if let Ok(mut guard) = state.child.lock() {
+            if let Some(ref mut c) = *guard {
+                if let Ok(Some(exit)) = c.try_wait() {
+                    return Err(format!(
+                        "Local engine exited during startup (status {})",
+                        exit.code().map(|n| n.to_string()).unwrap_or_else(|| "signal".to_string())
+                    ));
+                }
+            }
+        }
+        thread::sleep(Duration::from_millis(250));
+    }
+
+    // Process is still running even if slow to warm up (e.g. first torch/mlx import)
+    if let Ok(mut g) = state.conn.lock() {
+        g.engine_spawned = true;
+        g.status = "ready".to_string();
+        g.stage = "Local engine running".to_string();
+        g.progress = 100;
+        g.engine_error = None;
+    }
+    Ok(())
+}
+
+fn start_engine_lifecycle(state: Arc<EngineState>) {
+    if state.bootstrapping.swap(true, Ordering::SeqCst) {
+        return;
+    }
+
+    // Allow connecting to an already-running external engine during dev (`NOTHINGUP_ENGINE_URL`)
+    if let Ok(existing) = env::var("NOTHINGUP_ENGINE_URL") {
+        let trimmed = existing.trim().trim_end_matches('/').to_string();
+        if !trimmed.is_empty() {
+            let token = env::var("NOTHINGUP_API_TOKEN").unwrap_or_default();
+            if let Ok(mut g) = state.conn.lock() {
+                g.api_base = trimmed;
+                g.token = token;
+                g.status = "ready".to_string();
+                g.stage = "Connected to external engine".to_string();
+                g.progress = 100;
+                g.engine_spawned = false;
+                g.engine_command = "external (NOTHINGUP_ENGINE_URL)".to_string();
+                g.engine_error = None;
+            }
+            state.bootstrapping.store(false, Ordering::SeqCst);
+            return;
+        }
+    }
+
+    thread::spawn(move || {
+        let result = (|| -> Result<(), String> {
+            let path_env = enhanced_path();
+            let resolved = match resolve_existing_engine(state.port, &state.token, &path_env) {
+                Some(found) => found,
+                None => {
+                    bootstrap_engine(&state)?;
+                    let refreshed_path = enhanced_path();
+                    resolve_existing_engine(state.port, &state.token, &refreshed_path).ok_or_else(
+                        || {
+                            "Engine installed, but `nothingup` binary was not found on PATH."
+                                .to_string()
+                        },
+                    )?
+                }
+            };
+
+            let (program, args, extra_pp) = resolved;
+            spawn_resolved_engine(&state, program, args, extra_pp)
+        })();
+
+        if let Err(err) = result {
+            state.push_log(&err);
+            state.set_error("First-launch setup paused", err);
+        }
+        state.bootstrapping.store(false, Ordering::SeqCst);
+    });
 }
 
 #[tauri::command]
-fn engine_connection(state: tauri::State<'_, EngineState>) -> EngineConnection {
-    state.conn.clone()
+fn engine_connection(state: tauri::State<'_, Arc<EngineState>>) -> EngineConnection {
+    state.snapshot()
+}
+
+#[tauri::command]
+fn retry_engine_bootstrap(state: tauri::State<'_, Arc<EngineState>>) -> EngineConnection {
+    state.set_stage("installing", "Retrying local engine setup…", 10);
+    start_engine_lifecycle(Arc::clone(state.inner()));
+    state.snapshot()
 }
 
 #[tauri::command]
@@ -252,19 +579,53 @@ fn open_external_url(url: String) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let (conn, child) = spawn_local_engine();
+    let port = pick_free_port();
+    let token = generate_session_token();
+    let initial_api_base = env::var("NOTHINGUP_ENGINE_URL")
+        .ok()
+        .map(|s| s.trim().trim_end_matches('/').to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| format!("http://127.0.0.1:{port}"));
+    let initial_token = if env::var("NOTHINGUP_ENGINE_URL")
+        .map(|s| !s.trim().is_empty())
+        .unwrap_or(false)
+    {
+        env::var("NOTHINGUP_API_TOKEN").unwrap_or_default()
+    } else {
+        token.clone()
+    };
+
+    let state = Arc::new(EngineState {
+        port,
+        token: initial_token.clone(),
+        conn: Mutex::new(EngineConnection {
+            api_base: initial_api_base.clone(),
+            token: initial_token.clone(),
+            platform: env::consts::OS.to_string(),
+            arch: env::consts::ARCH.to_string(),
+            status: "starting".to_string(),
+            stage: "Checking local engine…".to_string(),
+            progress: 10,
+            logs: Vec::new(),
+            engine_spawned: false,
+            engine_command: String::new(),
+            engine_error: None,
+        }),
+        child: Mutex::new(None),
+        bootstrapping: AtomicBool::new(false),
+    });
+
+    start_engine_lifecycle(Arc::clone(&state));
+
     let init_script = format!(
         "window.__NOTHINGUP_DESKTOP__ = {{ apiBase: {}, token: {}, platform: {} }};",
-        serde_json::to_string(&conn.api_base).unwrap_or_else(|_| "\"\"".to_string()),
-        serde_json::to_string(&conn.token).unwrap_or_else(|_| "\"\"".to_string()),
-        serde_json::to_string(&conn.platform).unwrap_or_else(|_| "\"unknown\"".to_string()),
+        serde_json::to_string(&initial_api_base).unwrap_or_else(|_| "\"\"".to_string()),
+        serde_json::to_string(&initial_token).unwrap_or_else(|_| "\"\"".to_string()),
+        serde_json::to_string(env::consts::OS).unwrap_or_else(|_| "\"unknown\"".to_string()),
     );
 
     let app = tauri::Builder::default()
-        .manage(EngineState {
-            conn,
-            child: Mutex::new(child),
-        })
+        .manage(Arc::clone(&state))
         .setup(move |app| {
             let win_builder = tauri::WebviewWindowBuilder::new(
                 app,
@@ -281,6 +642,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             engine_connection,
+            retry_engine_bootstrap,
             open_external_url,
         ])
         .build(tauri::generate_context!())
@@ -288,8 +650,8 @@ pub fn run() {
 
     app.run(|app_handle, event| {
         if matches!(event, RunEvent::Exit | RunEvent::ExitRequested { .. }) {
-            if let Some(state) = app_handle.try_state::<EngineState>() {
-                if let Ok(mut guard) = state.child.lock() {
+            if let Some(st) = app_handle.try_state::<Arc<EngineState>>() {
+                if let Ok(mut guard) = st.child.lock() {
                     if let Some(mut c) = guard.take() {
                         let _ = c.kill();
                         let _ = c.wait();
