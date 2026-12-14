@@ -1,0 +1,216 @@
+/* The carving (19 November, Justin: "making the website as intricately carved and attention to detail on our UI
+   throughout ... think the Sistine chapel"). The kit every carved page is cut from; UI.md, "The carving", is its
+   rulebook and /carving its pattern sheet. Three sources, one job each:
+
+     Risso        the light      a near-black ground, one lit thing a page, clean silhouettes
+     Drake        the material   brass hairlines, graduated scales, the compass rose, strapwork corners
+     the Culture  the manners    things glow, they do not slide; nothing shouts
+
+   Ornament sits on the frame, never in the data: a table inside a bay stays a plain table. The site's own tokens
+   only (global.css :root); the marks below are masks, so each takes its colour from a token where it is used. */
+
+@import "@fontsource-variable/eb-garamond/wght.css";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
+
+/* The marks: small drawings used as masks (the black is only the mask's alpha; the colour is the element's own).
+   --corner-*: a strapwork corner, a flat band folded round the corner with a lozenge in its elbow.
+   --rose: a compass rose, eight points on a ring of thirty-two ticks.
+   --rhumbs: the sailing lines of a period chart, sixteen lines through one point. */
+:root {
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M.75 15V.75H15' stroke-width='1.5'/%3E%3Cpath d='M3.5 15V3.5H15'/%3E%3Cpath d='M0 15H4M15 0V4'/%3E%3Cpath d='M8.5 6.2 10.8 8.5 8.5 10.8 6.2 8.5Z' fill='black' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'%3E%3Cg transform='translate(24 0) scale(-1 1)'%3E%3Cpath d='M.75 15V.75H15' stroke-width='1.5'/%3E%3Cpath d='M3.5 15V3.5H15'/%3E%3Cpath d='M0 15H4M15 0V4'/%3E%3Cpath d='M8.5 6.2 10.8 8.5 8.5 10.8 6.2 8.5Z' fill='black' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'%3E%3Cg transform='translate(0 24) scale(1 -1)'%3E%3Cpath d='M.75 15V.75H15' stroke-width='1.5'/%3E%3Cpath d='M3.5 15V3.5H15'/%3E%3Cpath d='M0 15H4M15 0V4'/%3E%3Cpath d='M8.5 6.2 10.8 8.5 8.5 10.8 6.2 8.5Z' fill='black' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black'%3E%3Cg transform='translate(24 24) scale(-1 -1)'%3E%3Cpath d='M.75 15V.75H15' stroke-width='1.5'/%3E%3Cpath d='M3.5 15V3.5H15'/%3E%3Cpath d='M0 15H4M15 0V4'/%3E%3Cpath d='M8.5 6.2 10.8 8.5 8.5 10.8 6.2 8.5Z' fill='black' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
+  --rose: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black'%3E%3Ccircle cx='24' cy='24' r='22.5'/%3E%3Ccircle cx='24' cy='24' r='19.5' stroke-width='4' stroke-dasharray='.6 3.2288'/%3E%3Ccircle cx='24' cy='24' r='16.5' stroke-width='.6'/%3E%3Cg transform='rotate(45 24 24)'%3E%3Cpath d='M24 10.5 26 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 10.5 22 24H24Z' stroke-width='.6' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(135 24 24)'%3E%3Cpath d='M24 10.5 26 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 10.5 22 24H24Z' stroke-width='.6' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(225 24 24)'%3E%3Cpath d='M24 10.5 26 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 10.5 22 24H24Z' stroke-width='.6' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(315 24 24)'%3E%3Cpath d='M24 10.5 26 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 10.5 22 24H24Z' stroke-width='.6' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(0 24 24)'%3E%3Cpath d='M24 3 27.2 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 3 20.8 24H24Z' stroke-width='.7' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(90 24 24)'%3E%3Cpath d='M24 3 27.2 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 3 20.8 24H24Z' stroke-width='.7' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(180 24 24)'%3E%3Cpath d='M24 3 27.2 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 3 20.8 24H24Z' stroke-width='.7' stroke-linejoin='round'/%3E%3C/g%3E%3Cg transform='rotate(270 24 24)'%3E%3Cpath d='M24 3 27.2 24H24Z' fill='black' stroke='none'/%3E%3Cpath d='M24 3 20.8 24H24Z' stroke-width='.7' stroke-linejoin='round'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='1.6' fill='black' stroke='none'/%3E%3C/svg%3E");
+  --rhumbs: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' stroke='black' stroke-width='1'%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(0 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(11.25 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(22.5 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(33.75 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(45 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(56.25 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(67.5 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(78.75 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(90 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(101.25 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(112.5 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(123.75 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(135 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(146.25 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(157.5 50 50)'/%3E%3Cline x1='-100' y1='50' x2='200' y2='50' vector-effect='non-scaling-stroke' transform='rotate(168.75 50 50)'/%3E%3C/svg%3E");
+}
+
+/* ---- the scope: the ground, the metals and the corners of a carved page ----
+   A carved page puts .carved on its body (Layout's `carved` prop). The home is a view of an island, not a page of
+   its own, so it is named here. The base tokens are re-pointed at the console's wood, brass and parchment, which
+   is why every existing component inside the scope follows without a rule of its own. :where() keeps the scope's
+   specificity at nothing, so a component's own rule still wins. */
+:where(.carved, body:has(.homeview)) {
+  --bg: var(--wood-black); --panel: var(--wood-2); --raise: var(--wood-3); --line: var(--wood-8);
+  --text: var(--cream-4); --muted: var(--sand); --accent: var(--brass-hi);
+  /* brass and its own patina: verdigris for links and anything running, moss for finished, rust for failed */
+  --blue: var(--verdigris); --good: var(--moss); --bad: var(--rust-6);
+  /* a carved edge is crisp: one small radius for everything, a hair more for a dialog */
+  --r-sm: var(--r-carve); --r-md: var(--r-carve); --r-pill: var(--r-carve); --r-lg: var(--r-carve-lg);
+  scrollbar-color: var(--brass-dim) var(--wood-black);
+}
+:where(.carved, body:has(.homeview)) ::selection { background: color-mix(in srgb, var(--brass) 38%, transparent); color: var(--cream-6); }
+/* the focus ring is a field: a fine bright line with a soft glow round it */
+:where(.carved, body:has(.homeview)) :focus-visible {
+  outline: 1px solid var(--brass-glow); outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass) 22%, transparent);
+}
+/* the wordmark and a page's title are set in the display face, as an engraved title page is */
+:where(.carved, body:has(.homeview)) > header :is(h1, .brand) { font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); letter-spacing: .01em; line-height: 1; }
+:where(.carved) :is(main > h1, .section > h1, h1.pagetitle) {
+  margin-top: 22px; padding-bottom: 16px; border-bottom: 0;
+  font-family: var(--display); font-size: var(--fs-3xl); font-weight: var(--fw-medium); line-height: 1.1;
+  letter-spacing: .005em; text-transform: none; color: var(--text);
+  background: var(--scale);
+}
+:where(.carved) :is(main > h1, .section > h1, h1.pagetitle) .q { display: block; margin: 6px 0 0; font-size: var(--fs-lg); font-style: italic; color: var(--muted); }
+
+/* ---- the scale: a brass rule graduated like an instrument's limb, a long tick every fifth ----
+   --scale is the drawing (a baseline, long ticks, short ticks); .scalerule is the rule on its own, and anything
+   may lay --scale along its bottom edge (a title, a card's heading row). */
+:root {
+  --tick: color-mix(in srgb, var(--brass) 46%, transparent);
+  --scale:
+    linear-gradient(var(--tick), var(--tick)) 0 100% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 30px) 0 100% / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 6px) 0 100% / 100% 4px no-repeat;
+}
+.scalerule { display: block; height: 7px; margin: 0; border: 0; background: var(--scale); }
+/* the incised rule: a dark cut with a line of light on its lower lip. --incised is the drawing, laid along the top
+   edge of whatever takes it (a part of a bay that follows another); .incised is the rule on its own. */
+:root { --incised: linear-gradient(color-mix(in srgb, var(--black) 70%, transparent) 0 1px, color-mix(in srgb, var(--brass) 26%, transparent) 1px 2px) 0 0 / 100% 2px no-repeat; }
+.incised { display: block; height: 2px; margin: 0; border: 0; background: var(--incised); }
+
+/* ---- the bay: the frame a carved panel sits in ----
+   An outer hairline in dim brass, a second one cut 3px inside it, and a strapwork bracket in each corner in the
+   full metal. Both are drawn over the content and take no clicks, so a bay may clip its children (a picture).
+   .bay.fine is for a card a few hundred pixels across: its brackets are 14px, not 24. */
+.bay {
+  position: relative;
+  border: 1px solid var(--brass-dim);
+  border-radius: var(--r-carve);
+  background: var(--panel);
+}
+.bay.pad { padding: 18px 20px 20px; }
+.bay.fine { --bay-corner: 14px; }
+.bay::before, .bay::after { content: ""; position: absolute; pointer-events: none; z-index: 2; }
+.bay::before { inset: 3px; border: 1px solid color-mix(in srgb, var(--brass) 24%, transparent); }
+.bay::after {
+  inset: 0; background: var(--brass);
+  --c: var(--bay-corner, 24px);
+  -webkit-mask: var(--corner-tl) 0 0 / var(--c) var(--c) no-repeat, var(--corner-tr) 100% 0 / var(--c) var(--c) no-repeat,
+                var(--corner-bl) 0 100% / var(--c) var(--c) no-repeat, var(--corner-br) 100% 100% / var(--c) var(--c) no-repeat;
+          mask: var(--corner-tl) 0 0 / var(--c) var(--c) no-repeat, var(--corner-tr) 100% 0 / var(--c) var(--c) no-repeat,
+                var(--corner-bl) 0 100% / var(--c) var(--c) no-repeat, var(--corner-br) 100% 100% / var(--c) var(--c) no-repeat;
+}
+
+/* ---- the band: a heading that divides one page into parts (the shared .band, global.css) ----
+   Written .carved .band, a rule heavier than the shared one, on purpose: a band's look is the carving's to change.
+   Small capitals in the display face over an incised line; its question (.q) stays beside it, in italics. */
+.carved .band {
+  padding-bottom: 9px; border-bottom: 0;
+  font-family: var(--display); font-size: var(--fs-lg); font-weight: var(--fw-medium); font-variant-caps: all-small-caps; letter-spacing: .14em;
+  background: linear-gradient(color-mix(in srgb, var(--black) 70%, transparent) 0 1px, color-mix(in srgb, var(--brass) 26%, transparent) 1px 2px) 0 100% / 100% 2px no-repeat;
+}
+.carved .band .s { margin-inline-start: 10px; font-variant-caps: normal; letter-spacing: 0; font-family: var(--sans); }
+.carved .band .q { font-variant-caps: normal; letter-spacing: 0; font-size: var(--fs-md); font-style: italic; font-family: var(--display); color: var(--muted); }
+
+/* ---- the field: how a carved thing answers the hand. It lights; it does not move. ---- */
+.field { transition: border-color var(--t-field) var(--ease-field), box-shadow var(--t-field) var(--ease-field); }
+.field:hover, .field:focus-within {
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 28%, transparent), 0 0 30px -10px color-mix(in srgb, var(--brass-glow) 55%, transparent);
+}
+
+/* ---- the lettering ---- */
+/* a heading cut into the panel: the display face, with the cut's shadow above it */
+.inscribed { margin: 0; font-family: var(--display); font-weight: var(--fw-medium); letter-spacing: .005em; line-height: 1.12; color: var(--text);
+  text-transform: none; text-shadow: 0 -1px 0 color-mix(in srgb, var(--black) 85%, transparent); }
+/* a label in engraver's small capitals */
+.smallcaps { font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .14em; color: var(--brass); }
+/* a plate's number, as an engraved plate carries one: I, II, III */
+.platenum { flex: none; font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-semi); letter-spacing: .16em; color: var(--brass); }
+
+/* ---- the gauge: a reading on a graduated limb (role="meter" or "progressbar"; --v is the reading, 0 to 100) ---- */
+.gauge {
+  position: relative; height: 13px; min-width: 60px;
+  border-inline-end: 1px solid var(--tick);
+  background:
+    linear-gradient(var(--tick), var(--tick)) 0 100% / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 10%) 0 100% / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 2%) 0 100% / 100% 4px no-repeat;
+}
+/* the run: brass laid along the baseline as far as the reading */
+.gauge::before { content: ""; position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; width: calc(var(--v, 0) * 1%);
+  background: linear-gradient(90deg, var(--brass-dim), var(--brass-hi)); }
+[dir="rtl"] .gauge::before { background: linear-gradient(270deg, var(--brass-dim), var(--brass-hi)); }
+/* the index: the pointer standing at the reading */
+.gauge::after { content: ""; position: absolute; bottom: 3px; inset-inline-start: calc(var(--v, 0) * 1%); margin-inline-start: -4px;
+  border: 4px solid transparent; border-bottom: 0; border-top: 6px solid var(--brass-glow); }
+
+/* ---- the marks ---- */
+.rose { display: inline-block; flex: none; width: 1.4em; height: 1.4em; vertical-align: -.3em; background: currentColor;
+  -webkit-mask: var(--rose) center / contain no-repeat; mask: var(--rose) center / contain no-repeat; }
+/* the sailing lines behind a panel: put .rhumbs on a positioned box; --rx and --ry place the point they run through */
+.rhumbs { position: relative; isolation: isolate; }
+.rhumbs::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at var(--rx, 72%) var(--ry, 38%), color-mix(in srgb, var(--brass) 26%, transparent), color-mix(in srgb, var(--brass) 5%, transparent) 70%);
+  /* the drawing is three times the box, its centre moved to the point: the lines reach every edge from anywhere */
+  --rpos: calc((150% - var(--rx, 72%)) / 2) calc((150% - var(--ry, 38%)) / 2);
+  -webkit-mask: var(--rhumbs) var(--rpos) / 300% 300% no-repeat; mask: var(--rhumbs) var(--rpos) / 300% 300% no-repeat;
+}
+
+/* ---- the lunettes: the corners nobody designs. An empty list, a wait, a failure. ---- */
+.lull { display: grid; justify-items: center; gap: 6px; padding: 28px 20px 30px; text-align: center; color: var(--muted); font-size: var(--fs-md); }
+.lull .rose { width: 44px; height: 44px; margin-bottom: 6px; color: var(--sand-dim); }
+.lull b { font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium); color: var(--text); }
+/* a wait inside a lull: the seam keeps a width of its own under the line */
+.lull .seam { width: min(240px, 70%); margin-top: 10px; }
+/* a failure is said plainly, in the failed colour; the rose is put down */
+.lull.wreck .rose { color: var(--bad); transform: rotate(22.5deg); }
+.lull.wreck b { color: var(--bad); }
+/* the seam: a wait is a seam of soft light travelling a hairline (role="status") */
+.seam { position: relative; display: block; height: 1px; overflow-x: clip; background: color-mix(in srgb, var(--brass) 24%, transparent); }
+.seam::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 30%;
+  background: linear-gradient(90deg, transparent, var(--brass-glow), transparent);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--brass-glow) 45%, transparent);
+  animation: seam 2.8s var(--ease-field) infinite; }
+@keyframes seam { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+@media (prefers-reduced-motion: reduce) {
+  .seam::after { animation: none; inset-inline-start: 35%; }
+  .field { transition: none; }
+}
+
+/* ---- the dashboards (19 November, Ends of Invention): the shared panel, card, yard plate and model card ----
+   A dashboard's container is quietly framed (a dim brass hairline) and its label is cut in the display face; the
+   brackets stay for the plates and doors that ask for .bay. Written with :where(.carved) wherever a part has its own
+   border or colour for a status (a failed card, a running one), so the part's own rule still wins; a rule that
+   changes a part's look outright (the yard plate's name) is written .carved .x, a heavier rule, on purpose. */
+:where(.carved) .panel, :where(.carved) .card { border-color: var(--brass-dim); }
+:where(.carved) .panel h2 {
+  color: var(--brass); font-family: var(--display); font-size: var(--fs-lg); font-weight: var(--fw-medium);
+  font-variant-caps: all-small-caps; letter-spacing: .12em; text-transform: none;
+}
+:where(.carved) .panel h2 .note { color: var(--muted); font-family: var(--sans); font-size: var(--fs-sm); font-weight: var(--fw-normal); font-variant-caps: normal; letter-spacing: 0; }
+/* the yard's plates (the landing's cards, the shipyard's, the Liberty Machine's): a plate lights and does not lift */
+.carved .shipyardgrid .shipyardcard:hover { transform: none; }
+.carved .yardplate .nm { font-family: var(--display); font-size: clamp(1.45rem, 1.9vw, 2rem); font-weight: var(--fw-medium); letter-spacing: .005em; line-height: 1.08; }
+.carved .yardplate .job { color: var(--cream-2); font-family: var(--display); font-size: var(--fs-md); line-height: 1.45; }
+.carved .yardnum { font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-semi); letter-spacing: .16em; }
+.carved .yardopen { font-family: var(--display); font-size: var(--fs-md); text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .14em; }
+
+/* ---- the public pages (19 November): Join, Research, Press and Licensing ----
+   Their own stylesheets stay as they are; where one of their parts is a heading, a sentence or a card the carving cuts
+   differently, it is restated here as body.carved .x (a heavier rule than the page's own, on purpose). The cards that
+   were boxes take .bay or .bay.fine in their markup. Legal and press text keeps the plain sans for its body: it is
+   read to be relied on, not admired. */
+body.carved .factionhead h2 { font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: 1.1; }
+body.carved .factionbrings { color: var(--text); font-family: var(--display); font-size: var(--fs-lg); font-weight: var(--fw-medium); line-height: 1.25; }
+body.carved .factionabout { color: var(--cream-2); font-family: var(--display); font-size: var(--fs-md); line-height: 1.45; }
+body.carved .factionmark { border-radius: 50%; border: 1px solid var(--brass-dim); background: transparent; }
+body.carved .researchlead { color: var(--cream-2); font-family: var(--display); font-size: var(--fs-xl); line-height: 1.45; }
+body.carved .researchsize { background: var(--panel); border-color: var(--brass-dim); border-radius: var(--r-carve); }
+body.carved .researchsizehead b { color: var(--brass-pale); font-family: var(--display); font-size: var(--fs-3xl); font-weight: var(--fw-medium); line-height: 1; }
+body.carved .researchsizehead span { font-family: var(--display); font-size: var(--fs-md); text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .12em; }
+/* An Astro page's own <style> is scoped with attribute selectors, which outrank a plain class chain: the press and
+   licensing rules below name their page (main.press, main.licensing) so they are heavier than the page's own. */
+body.carved main.press .presskicker, body.carved main.licensing .licensingkicker { color: var(--brass); font-family: var(--display); font-size: var(--fs-md); text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .14em; }
+body.carved main.press .presssubject { color: var(--cream-2); font-family: var(--display); font-size: var(--fs-2xl); font-style: italic; line-height: 1.25; }
+body.carved main.press .presslead, body.carved main.licensing .licensinglead { color: var(--cream-2); font-family: var(--display); font-size: var(--fs-xl); line-height: 1.5; }
+body.carved main.press h2 { font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); border-bottom: 0; padding-bottom: 12px; background: var(--incised) 0 100% / 100% 2px no-repeat; }
+body.carved main.press .pressdoc { border-color: var(--brass-dim); border-radius: var(--r-carve); padding: 14px 16px; }
+body.carved main.press .pressdoc h3 { font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium); line-height: 1.15; }
+body.carved main.licensing .licensingside { border-top: 0; background: var(--incised); }
+body.carved main.licensing .licensingside h2 { font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: 1.12; }
+

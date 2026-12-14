@@ -3,18 +3,19 @@
 // TrainFromScratch, FineTuneStudio, PipelinesStudio) plus a live local Hardware & Runs view
 // backed by the unified `/api/factory/*` engine contract.
 
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import brandMarkUrl from '../assets/brand-mark.png?url';
-import InferenceStudio from './islands/InferenceStudio';
-import ExperimentsStudio from './islands/ExperimentsStudio';
-import TrainFromScratch from './islands/TrainFromScratch';
-import FineTuneStudio from './islands/FineTuneStudio';
-import PipelinesStudio from './islands/PipelinesStudio';
 import { api } from '../lib/api';
 import { factoryModes, type FactoryMode } from '../lib/factoryModes';
 import type { JsonSchema } from '../lib/runSchema';
 import type { HintKind } from '../lib/specYaml';
 import defaultRunSchema from '../data/run.schema.json';
+
+const InferenceStudio = lazy(() => import('./islands/InferenceStudio'));
+const ExperimentsStudio = lazy(() => import('./islands/ExperimentsStudio'));
+const TrainFromScratch = lazy(() => import('./islands/TrainFromScratch'));
+const FineTuneStudio = lazy(() => import('./islands/FineTuneStudio'));
+const PipelinesStudio = lazy(() => import('./islands/PipelinesStudio'));
 
 export type ShellTab = FactoryMode | 'hardware' | 'runs';
 
@@ -329,18 +330,20 @@ export default function FactoryShell({
             </div>
           </section>
         )}
-        {tab === 'experiments' && <ExperimentsStudio />}
-        {tab === 'scratch' && (
-          <TrainFromScratch
-            schema={liveSchema}
-            schemaVersion={liveSchemaVersion}
-            hints={EMPTY_HINTS}
-            examples={[]}
-          />
-        )}
-        {tab === 'finetune' && <FineTuneStudio />}
-        {tab === 'inference' && <InferenceStudio />}
-        {tab === 'pipelines' && <PipelinesStudio />}
+        <Suspense fallback={<div className="nu-shell-panel"><div className="nu-shell-card"><p className="nu-shell-muted">Loading studio…</p></div></div>}>
+          {tab === 'experiments' && <ExperimentsStudio />}
+          {tab === 'scratch' && (
+            <TrainFromScratch
+              schema={liveSchema}
+              schemaVersion={liveSchemaVersion}
+              hints={EMPTY_HINTS}
+              examples={[]}
+            />
+          )}
+          {tab === 'finetune' && <FineTuneStudio />}
+          {tab === 'inference' && <InferenceStudio />}
+          {tab === 'pipelines' && <PipelinesStudio />}
+        </Suspense>
 
         {(tab === 'local' || tab === 'hardware') && (
           <section className="nu-shell-panel">

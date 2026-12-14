@@ -13,8 +13,10 @@
     "./tool-cards.css": "./src/styles/tool-cards.css",
     "./global.css": "./src/styles/global.css",
     "./carving.css": "./src/styles/carving.css",
+    "./carving-base.css": "./src/styles/carving-base.css",
     "./components/IslandErrorBoundary": "./src/components/IslandErrorBoundary.tsx",
     "./components/PasskeyManager": "./src/components/PasskeyManager.tsx",
+    "./components/EnrollPasskeyCard": "./src/components/EnrollPasskeyCard.tsx",
     "./components/ui/classes": "./src/components/ui/classes.ts",
     "./components/ui/button-variants": "./src/components/ui/button-variants.ts",
     "./components/ui/badge-variants": "./src/components/ui/badge-variants.ts",
@@ -33,7 +35,8 @@
     "./lib/utils": "./src/lib/utils.ts",
     "./lib/ui": "./src/lib/ui.ts",
     "./lib/snapshot": "./src/lib/snapshot.ts",
-    "./lib/edition": "./src/lib/edition.ts"
+    "./lib/edition": "./src/lib/edition.ts",
+    "./lib/echarts": "./src/lib/echarts.ts"
   },
   "dependencies": {
     "@ui-sdk/react": "0.1.0-beta.24",
