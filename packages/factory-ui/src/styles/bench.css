@@ -881,3 +881,82 @@
 @media (max-width: 520px) {
   .exp-arm-row { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Inline copyable install command blocks on LocalFactory (/factory) */
+.try-cmd-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 2px;
+}
+.try-cmd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.try-cmd-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--bench-dim);
+}
+.try-cmd-tabs {
+  display: inline-flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.try-cmd-tab {
+  border: 1px solid var(--bench-line);
+  background: transparent;
+  color: var(--bench-sand);
+  padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+.try-cmd-tab[aria-pressed='true'] {
+  border-color: var(--bench-brass);
+  color: #fff8ec;
+  background: rgba(201, 162, 74, 0.14);
+}
+.try-cmd-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #080706;
+  border: 1px solid rgba(201, 162, 74, 0.25);
+  padding: 8px 10px;
+  min-width: 0;
+}
+.try-cmd-code {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  color: #fff8ec;
+  overflow-x: auto;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.try-cmd-copy {
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  background: rgba(201, 162, 74, 0.09);
+  color: var(--bench-brass);
+  padding: 4px 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.try-cmd-copy:hover {
+  border-color: var(--bench-brass);
+  color: #fff8ec;
+  background: rgba(201, 162, 74, 0.2);
+}

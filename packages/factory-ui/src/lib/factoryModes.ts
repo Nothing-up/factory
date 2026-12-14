@@ -1,5 +1,5 @@
 // The Factory's six intent-based surfaces (/factory):
-//   1. Run locally (/factory) — default landing: Mac (MLX), Windows (CUDA), and `nothingup tui` for $0 local compute.
+//   1. Run locally (/factory) — default landing: Mac (MLX), Windows (CUDA), and `nothingup-tui` for $0 local compute.
 //   2. Experiments (/factory/experiments) — $4–$25 hard-capped multi-arm bake-offs (Hull Screen, Tokeniser, Data Mix, LR).
 //   3. Train from scratch (/factory/scratch) — Simple | Advanced full sovereign pretrain over shared draft/spec.
 //   4. Fine-tune (/factory/finetune) — Simple | Advanced over Nothing Up bases + open Hugging Face models.
@@ -23,7 +23,7 @@ export function factoryModes(): FactoryModeInfo[] {
       id: 'local',
       label: 'Run locally',
       href: '/factory',
-      summary: 'Run the Factory locally on Apple Silicon (MLX), Windows PC (CUDA), or Linux/SSH with nothingup tui — $0 local compute.',
+      summary: 'Run the Factory locally on Apple Silicon (MLX), Windows PC (CUDA), or Linux/SSH with nothingup-tui — $0 local compute.',
       built: true,
     },
     {

@@ -38,13 +38,28 @@ pnpm dev:desktop
 pnpm build:desktop
 ```
 
-### Terminal UI (TUI)
+### Terminal UI (TUI) & Engine One-Line Install
+
+No git clone or manual Python setup required (`install.sh` / `install.ps1` auto-install `uv`, Python 3.12, and MLX/CUDA extras):
 
 ```bash
-uv tool install "nothingup-tui @ git+https://github.com/Nothing-up/factory.git#subdirectory=apps/tui"
-nothingup-tui                  # local standalone SQLite mode
-nothingup-tui --remote http://gpu-box:8787  # connect to a remote GPU box
-nothingup-tui --snapshot       # single non-interactive hardware & store frame
+# macOS / Linux / SSH (curl or wget)
+curl -fsSL https://nothingup.org/install.sh | sh
+# or: wget -qO- https://nothingup.org/install.sh | sh
+
+# Windows (PowerShell)
+# irm https://nothingup.org/install.ps1 | iex
+
+nothingup-tui                                # local standalone SQLite mode
+nothingup-tui --remote http://gpu-box:8787   # connect to a remote GPU box
+nothingup-tui --snapshot                     # single non-interactive hardware & store frame
+```
+
+Or install directly with `uv tool`:
+
+```bash
+uv tool install --python 3.12 --with mlx --with mlx-lm \
+  "nothingup-tui @ git+https://github.com/Nothing-up/factory.git#subdirectory=apps/tui"
 ```
 
 ### Consuming `@nothingup/factory-ui` from the website

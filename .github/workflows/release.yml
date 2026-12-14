@@ -47,7 +47,41 @@ jobs:
           projectPath: apps/desktop
           tagName: v__VERSION__
           releaseName: "Nothing Up Factory v__VERSION__"
-          releaseBody: "macOS (Apple Silicon), Windows, and Linux installers for Nothing Up Factory."
+          releaseBody: |
+            macOS (Apple Silicon), Windows, and Linux installers for Nothing Up Factory, plus the `nothingup-tui` Terminal UI wheel and one-line installer scripts (`install.sh` / `install.ps1`).
+
+            ### Quick install (macOS / Linux / SSH)
+            ```sh
+            curl -fsSL https://nothingup.org/install.sh | sh
+            ```
+
+            ### Quick install (Windows PowerShell)
+            ```powershell
+            irm https://nothingup.org/install.ps1 | iex
+            ```
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  release-tui:
+    needs: build-desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build nothingup-tui wheel & sdist
+        run: uv build apps/tui
+      - name: Upload TUI wheel and installer scripts to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then
+            TAG="v$(node -p "require('./apps/desktop/package.json').version")"
+          fi
+          gh release upload "$TAG" \
+            apps/tui/dist/*.whl \
+            apps/tui/dist/*.tar.gz \
+            install.sh \
+            install.ps1 \
+            --clobber
