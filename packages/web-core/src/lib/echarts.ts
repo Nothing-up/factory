@@ -17,8 +17,9 @@ export interface EChartsInstance {
   on(event: string, handler: (ev: { name?: string }) => void): void;
 }
 
-interface EChartsLib {
+export interface EChartsLib {
   init(el: HTMLElement, theme?: null, opts?: { renderer: 'canvas' }): EChartsInstance;
+  getInstanceByDom(el: HTMLElement): EChartsInstance | undefined;
   use(components: unknown[]): void;
 }
 
