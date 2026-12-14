@@ -126,3 +126,66 @@ def test_tui_shared_workflows_via_factory_client(client: FactoryClient) -> None:
     )
     assert ft["ok"] is True
     assert len(client.list_runs()) == 2
+
+
+def test_textual_tui_interactive_workflows(client: FactoryClient) -> None:
+    """Exercise hotkeys, form controls, non-blocking buttons, and Runs table in live Textual app."""
+    from textual.widgets import DataTable, Input, Static, TabbedContent
+
+    async def _run() -> None:
+        app = build_textual_app(client)
+        async with app.run_test(size=(120, 40)) as pilot:
+            tabs = app.query_one("#factory-tabs", TabbedContent)
+            assert tabs.active == "tab-local"
+
+            # 1. Switch to Experiments via hotkey `2`, adjust cap, save plan
+            await pilot.press("2")
+            await pilot.pause(0.1)
+            assert tabs.active == "tab-experiments"
+            app.query_one("#exp-cap-input", Input).value = "12"
+            await pilot.click("#btn-exp")
+            await pilot.pause(0.3)
+            exp_text = str(app.query_one("#exp-out", Static).render())
+            assert "$12.00" in exp_text
+            assert "Saved local job:" in exp_text
+
+            # 2. Switch to Scratch via hotkey `3` and inspect RunSpec
+            await pilot.press("3")
+            await pilot.pause(0.1)
+            assert tabs.active == "tab-scratch"
+            await pilot.click("#btn-scratch-inspect")
+            await pilot.pause(0.3)
+            assert "Validated RunSpec" in str(app.query_one("#scratch-out", Static).render())
+
+            # 3. Switch to Fine-tune via hotkey `4` and prepare local LoRA fine-tune
+            await pilot.press("4")
+            await pilot.pause(0.1)
+            assert tabs.active == "tab-finetune"
+            await pilot.click("#btn-ft-prepare")
+            await pilot.pause(0.3)
+            assert "Status: prepared" in str(app.query_one("#finetune-out", Static).render())
+
+            # 4. Switch to Inference via hotkey `5` and generate OpenShell policy
+            await pilot.press("5")
+            await pilot.pause(0.1)
+            assert tabs.active == "tab-inference"
+            await pilot.click("#btn-inf-policy")
+            await pilot.pause(0.1)
+            assert "openshell sandbox run" in str(app.query_one("#inference-out", Static).render())
+
+            # 5. Switch to Pipelines via hotkey `6` and lint & save starter YAML
+            await pilot.press("6")
+            await pilot.pause(0.1)
+            assert tabs.active == "tab-pipelines"
+            await pilot.click("#btn-pipe")
+            await pilot.pause(0.3)
+            assert "Zero-RCE & SPDX checks passed." in str(app.query_one("#pipe-out", Static).render())
+
+            # 6. Switch to Runs via hotkey `7` and confirm saved jobs populate DataTable
+            await pilot.press("7")
+            await pilot.pause(0.1)
+            assert tabs.active == "tab-runs"
+            table = app.query_one("#runs-table", DataTable)
+            assert table.row_count >= 2
+
+    asyncio.run(_run())
