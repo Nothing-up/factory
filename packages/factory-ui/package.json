@@ -11,7 +11,26 @@
   },
   "exports": {
     ".": "./index.ts",
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./lib/factoryGlossary": "./src/lib/factoryGlossary.ts",
+    "./lib/runtime/hull": "./src/lib/runtime/hull.ts",
+    "./lib/nedkelly/train": "./src/lib/nedkelly/train.ts",
+    "./lib/nedkelly/tokenizer": "./src/lib/nedkelly/tokenizer.ts",
+    "./lib/nedkelly/model": "./src/lib/nedkelly/model.ts",
+    "./lib/specYaml": "./src/lib/specYaml.ts",
+    "./lib/runSchema": "./src/lib/runSchema.ts",
+    "./lib/contextStages": "./src/lib/contextStages.ts",
+    "./lib/sources": "./src/lib/sources.ts",
+    "./lib/analysis": "./src/lib/analysis.ts",
+    "./lib/reach": "./src/lib/reach.ts",
+    "./lib/deck": "./src/lib/deck.ts",
+    "./lib/metrics": "./src/lib/metrics.ts",
+    "./components/Passport": "./src/components/Passport.tsx",
+    "./components/islands/SizeMakeup": "./src/components/islands/SizeMakeup.tsx",
+    "./components/islands/HelpTip": "./src/components/islands/HelpTip.tsx",
+    "./styles/training.css": "./src/styles/training.css",
+    "./styles/wings.css": "./src/styles/wings.css",
+    "./styles/passport.css": "./src/styles/passport.css"
   },
   "files": [
     "index.ts",

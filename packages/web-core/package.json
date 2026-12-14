@@ -10,7 +10,9 @@
     ".": "./index.ts",
     "./tokens.css": "./src/styles/tokens.css",
     "./ui.css": "./src/styles/ui.css",
+    "./tool-cards.css": "./src/styles/tool-cards.css",
     "./components/IslandErrorBoundary": "./src/components/IslandErrorBoundary.tsx",
+    "./components/PasskeyManager": "./src/components/PasskeyManager.tsx",
     "./components/ui/classes": "./src/components/ui/classes.ts",
     "./components/ui/button-variants": "./src/components/ui/button-variants.ts",
     "./components/ui/badge-variants": "./src/components/ui/badge-variants.ts",
@@ -27,6 +29,7 @@
     "./lib/tokens": "./src/lib/tokens.ts",
     "./lib/ask": "./src/lib/ask.ts",
     "./lib/utils": "./src/lib/utils.ts",
+    "./lib/ui": "./src/lib/ui.ts",
     "./lib/snapshot": "./src/lib/snapshot.ts",
     "./lib/edition": "./src/lib/edition.ts"
   },
