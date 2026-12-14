@@ -3,7 +3,6 @@
 
 import { useApi } from '../../lib/useApi';
 import { cardCls, pillCls } from '../../lib/ui';
-import type { ClassChartersData } from '../../lib/apiTypes';
 
 type Field = { key: string; name?: string; value: unknown; group?: string };
 type PipelineStage = { name?: string; passes?: number };
@@ -17,7 +16,7 @@ function stages(fields: Field[]): PipelineStage[] {
 }
 
 export default function TrainingPipeline({ preset, version, fields: given, pretraining, posttraining }: { preset: string; version?: number | null; fields?: Field[]; pretraining?: React.ReactNode; posttraining?: React.ReactNode }) {
-  const api = useApi<ClassChartersData>(given ? null : `/api/class_charters?preset=${encodeURIComponent(preset)}${version ? `&version=${version}` : ''}`, 60000, !given);
+  const api = useApi<{ base_fields?: Field[] }>(given ? null : `/api/class_charters?preset=${encodeURIComponent(preset)}${version ? `&version=${version}` : ''}`, 60000, !given);
   const fields = given || (api.data?.base_fields || []);
   const st = stages(fields);
   const field = (k: string) => { const v = val(fields, k); return Array.isArray(v) ? v.join(', ') : String(v); };
