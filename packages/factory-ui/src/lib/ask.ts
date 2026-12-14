@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/lib/ask';
+export * from '@nothingup/web-core/lib/ask';

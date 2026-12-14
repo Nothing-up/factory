@@ -1,1 +1,1 @@
-export * from '../../../../web-core/src/components/ui/tooltip';
+export * from '@nothingup/web-core/components/ui/tooltip';

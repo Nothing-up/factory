@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/lib/passkey';
+export * from '@nothingup/web-core/lib/passkey';

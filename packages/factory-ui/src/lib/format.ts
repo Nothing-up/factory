@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/lib/format';
+export * from '@nothingup/web-core/lib/format';

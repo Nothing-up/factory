@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/lib/utils';
+export * from '@nothingup/web-core/lib/utils';

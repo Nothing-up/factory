@@ -1,1 +1,1 @@
-export * from '../../../../web-core/src/components/ui/toggle-variants';
+export * from '@nothingup/web-core/components/ui/toggle-variants';

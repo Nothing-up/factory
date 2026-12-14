@@ -1,1 +1,1 @@
-export * from '../../../../web-core/src/components/ui/classes';
+export * from '@nothingup/web-core/components/ui/classes';

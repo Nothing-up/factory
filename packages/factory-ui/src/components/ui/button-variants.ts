@@ -1,1 +1,1 @@
-export * from '../../../../web-core/src/components/ui/button-variants';
+export * from '@nothingup/web-core/components/ui/button-variants';

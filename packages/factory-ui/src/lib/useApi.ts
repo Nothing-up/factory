@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/lib/useApi';
+export * from '@nothingup/web-core/lib/useApi';

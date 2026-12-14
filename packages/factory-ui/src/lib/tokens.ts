@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/lib/tokens';
+export * from '@nothingup/web-core/lib/tokens';

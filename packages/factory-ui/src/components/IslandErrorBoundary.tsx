@@ -1,1 +1,1 @@
-export * from '../../../web-core/src/components/IslandErrorBoundary';
+export * from '@nothingup/web-core/components/IslandErrorBoundary';
