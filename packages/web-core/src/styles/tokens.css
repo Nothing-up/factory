@@ -1,0 +1,14 @@
+/* Single source of truth for Nothing Up design tokens (dark gold/charcoal house palette). */
+:root {
+  --nu-bg: #0b0a09;
+  --nu-bg-deep: #080706;
+  --nu-surface: #12100d;
+  --nu-surface-2: #171411;
+  --nu-border: #2a241c;
+  --nu-accent: #c9a24a;
+  --nu-ink: #e8dcc4;
+  --nu-muted: #a8977a;
+  --nu-good: #8fb573;
+  --nu-warn: #e2b857;
+  --nu-bad: #e28d79;
+}

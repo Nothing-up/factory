@@ -1,0 +1,25 @@
+{
+  "name": "@nothingup/web-core",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Shared UI primitives, unified auth/passkey/API client, error boundaries, and design tokens for Nothing Up web apps (site, factory-ui, liberty-machine).",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./tokens.css": "./src/styles/tokens.css",
+    "./ui.css": "./src/styles/ui.css",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@ui-sdk/react": "0.1.0-beta.24",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.4.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

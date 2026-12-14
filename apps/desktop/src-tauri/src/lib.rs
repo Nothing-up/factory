@@ -19,7 +19,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 use tauri::{Manager, RunEvent};
 
 #[cfg(windows)]
@@ -127,14 +127,15 @@ fn pick_free_port() -> u16 {
 }
 
 fn generate_session_token() -> String {
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
-    let pid = std::process::id() as u128;
-    let ptr_bits = (&nanos as *const u128 as usize) as u128;
-    let mixed = nanos ^ (pid.wrapping_mul(0x9E37_79B9_7F4A_7C15)) ^ (ptr_bits << 17);
-    format!("nup-{:032x}", mixed)
+    let mut bytes = [0u8; 16];
+    getrandom::fill(&mut bytes).expect("OS CSPRNG failed to generate session token");
+    let mut hex = String::with_capacity(4 + 32);
+    hex.push_str("nup-");
+    for b in bytes {
+        use std::fmt::Write;
+        let _ = write!(&mut hex, "{:02x}", b);
+    }
+    hex
 }
 
 fn enhanced_path() -> String {

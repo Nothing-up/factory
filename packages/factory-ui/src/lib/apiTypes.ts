@@ -12,27 +12,6 @@
 import type { components } from '../types/api.gen';
 import type { ShapeValue } from '../components/islands/ShapeFields';
 import type { Release } from '../components/islands/SizeRelease';
-import type { CompetitorStar } from '../scripts/views/competitor';
-import type {
-  FacesInput,
-  ForecastBand,
-  LeaderboardBoardEntry,
-  LeaderboardCandidate,
-  LeaderboardReference,
-  LeaderboardShip,
-  LeaderboardTableRow,
-  ReasoningInput,
-  SmokingPoint,
-  SmokingReferenceItem,
-} from '../scripts/views/leaderboard-main';
-import type {
-  ArcAi2Row,
-  ArcBandReasoningInput,
-  IfevalRow,
-  StepsConfig,
-  StepsTableRow,
-  TenTimesRow,
-} from '../scripts/views/leaderboard-steps';
 
 type S = components['schemas'];
 /** T with every field it does not name left open (`unknown`). */
@@ -100,18 +79,18 @@ export interface ExpeditionRow {
 export interface LeaderboardData {
   threshold?: number;
   noise?: number;
-  table: (LeaderboardTableRow & StepsTableRow & Record<string, unknown>)[];
-  ships?: LeaderboardShip[];
-  board?: LeaderboardBoardEntry[];
-  reference?: LeaderboardReference[];
-  candidates?: Record<string, LeaderboardCandidate[]>;
+  table: Record<string, unknown>[];
+  ships?: Record<string, unknown>[];
+  board?: Record<string, unknown>[];
+  reference?: Record<string, unknown>[];
+  candidates?: Record<string, Record<string, unknown>[]>;
   size_classes?: unknown;
-  faces?: FacesInput & { [key: string]: unknown };
-  reasoning?: ReasoningInput & ArcBandReasoningInput & { name?: string; about?: string; [key: string]: unknown };
-  arc_ai2?: { chance?: number; rows?: ArcAi2Row[] };
-  ifeval?: { prompts?: number; rows?: IfevalRow[] };
-  steps?: StepsConfig;
-  ten_times?: TenTimesRow[];
+  faces?: Record<string, unknown>;
+  reasoning?: { name?: string; about?: string; [key: string]: unknown };
+  arc_ai2?: { chance?: number; rows?: Record<string, unknown>[] };
+  ifeval?: { prompts?: number; rows?: Record<string, unknown>[] };
+  steps?: Record<string, unknown>;
+  ten_times?: Record<string, unknown>[];
   tests?: { key: string; name: string }[];
   logic?: unknown;
   [key: string]: unknown;
@@ -121,21 +100,21 @@ export interface LeaderboardData {
 export interface SmokingQwenData {
   target: { model: string; params: number; chaining_lift: number | null; [key: string]: unknown };
   thorp?: {
-    points?: SmokingPoint[];
-    linear?: ForecastBand | null;
-    bending?: ForecastBand | null;
+    points?: Record<string, unknown>[];
+    linear?: Record<string, unknown> | null;
+    bending?: Record<string, unknown> | null;
   } | null;
   smoke_at: number;
   classes_above_noise: unknown[];
   forecastable: boolean;
-  backtest?: { test: string; actual: number; linear?: ForecastBand; bending?: ForecastBand }[];
+  backtest?: { test: string; actual: number; linear?: Record<string, unknown>; bending?: Record<string, unknown> }[];
   noise?: number;
   threshold?: number;
   hardest?: string | null;
   p_range_linear?: number | null;
   p_range_bending?: number | null;
-  reference?: SmokingReferenceItem[];
-  range?: { model: string; label: string; params: number; scored: boolean; chaining_lift?: number; smoke_at?: number; linear?: ForecastBand | null; bending?: ForecastBand | null }[];
+  reference?: Record<string, unknown>[];
+  range?: { model: string; label: string; params: number; scored: boolean; chaining_lift?: number; smoke_at?: number; linear?: Record<string, unknown> | null; bending?: Record<string, unknown> | null }[];
   [key: string]: unknown;
 }
 
@@ -206,7 +185,7 @@ export interface DiscoveriesData {
   waypoints?: unknown[];
   known_tricks?: unknown[];
   known_heads?: unknown[];
-  stars?: (CompetitorStar & Record<string, unknown>)[];
+  stars?: Record<string, unknown>[];
   [key: string]: unknown;
 }
 

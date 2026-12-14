@@ -7,6 +7,6 @@
     "dev:desktop": "pnpm --filter @nothingup/factory-desktop dev",
     "build:desktop": "pnpm --filter @nothingup/factory-desktop build",
     "build:ui": "pnpm --filter @nothingup/factory-desktop build:ui",
-    "typecheck": "pnpm --filter @nothingup/factory-ui exec tsc --noEmit"
+    "typecheck": "pnpm --filter @nothingup/factory-desktop exec tsc --noEmit"
   }
 }
