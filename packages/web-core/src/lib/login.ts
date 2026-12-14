@@ -12,8 +12,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import { createPasskeyCredential, getPasskeyCredential } from './passkey';
 
-import type { components } from '../../../factory-ui/src/types/api.gen';
-
 export type OrgRole = 'admin' | 'ops' | 'viewer';
 export type OrgKind = 'datacentre' | 'startup' | 'university' | 'operator';
 
@@ -26,15 +24,34 @@ export interface OrgMembership {
   provider_id?: string | null;
 }
 
+export interface LoginStatus {
+  logged_in: boolean;
+  username: string | null;
+  configured: boolean;
+  has_passkey: boolean;
+  role?: string | null;
+  role_label?: string | null;
+  monthly_credit_usd: number;
+  passkey?: PasskeyInfo | null;
+}
+
 /** The server's shape from OpenAPI plus optional unified email/org fields supported by the auth contract. */
-export type LoginState = components['schemas']['LoginStatus'] & {
+export type LoginState = LoginStatus & {
   email?: string | null;
   orgs?: OrgMembership[];
   active_org_id?: string | null;
   needs_passkey_prompt?: boolean;
 };
 
-export type PasskeyInfo = components['schemas']['PasskeyInfo'];
+export interface PasskeyInfo {
+  id: string;
+  label: string;
+  created_at: string | null;
+  last_used_at: string | null;
+  backup_eligible: boolean;
+  backup_state: boolean;
+  transports: string[];
+}
 
 export interface EmailCodeRequestResult {
   sent: boolean;

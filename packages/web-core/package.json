@@ -10,7 +10,25 @@
     ".": "./index.ts",
     "./tokens.css": "./src/styles/tokens.css",
     "./ui.css": "./src/styles/ui.css",
-    "./*": "./src/*"
+    "./components/IslandErrorBoundary": "./src/components/IslandErrorBoundary.tsx",
+    "./components/ui/classes": "./src/components/ui/classes.ts",
+    "./components/ui/button-variants": "./src/components/ui/button-variants.ts",
+    "./components/ui/badge-variants": "./src/components/ui/badge-variants.ts",
+    "./components/ui/toggle-variants": "./src/components/ui/toggle-variants.ts",
+    "./components/ui/tabs-variants": "./src/components/ui/tabs-variants.ts",
+    "./components/ui/select": "./src/components/ui/select.tsx",
+    "./components/ui/tooltip": "./src/components/ui/tooltip.tsx",
+    "./components/ui/modal": "./src/components/ui/modal.tsx",
+    "./lib/api": "./src/lib/api.ts",
+    "./lib/useApi": "./src/lib/useApi.ts",
+    "./lib/login": "./src/lib/login.ts",
+    "./lib/passkey": "./src/lib/passkey.ts",
+    "./lib/format": "./src/lib/format.ts",
+    "./lib/tokens": "./src/lib/tokens.ts",
+    "./lib/ask": "./src/lib/ask.ts",
+    "./lib/utils": "./src/lib/utils.ts",
+    "./lib/snapshot": "./src/lib/snapshot.ts",
+    "./lib/edition": "./src/lib/edition.ts"
   },
   "dependencies": {
     "@ui-sdk/react": "0.1.0-beta.24",
@@ -19,7 +37,7 @@
     "tailwind-merge": "^3.4.0"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react": ">=18.3 || >=19",
+    "react-dom": ">=18.3 || >=19"
   }
 }
