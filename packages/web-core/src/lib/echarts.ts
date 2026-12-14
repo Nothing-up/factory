@@ -11,6 +11,7 @@ export interface EChartsOptionSnapshot {
 export interface EChartsInstance {
   setOption(option: Record<string, unknown>, opts?: { notMerge?: boolean }): void;
   getOption(): EChartsOptionSnapshot;
+  clear(): void;
   resize(): void;
   dispose(): void;
   on(event: string, handler: (ev: { name?: string }) => void): void;
@@ -31,7 +32,7 @@ export function setChartOptionHook(hook: ChartOptionHook | null): void {
 const charts = new WeakMap<HTMLElement, EChartsInstance>();
 let ready: Promise<EChartsLib> | undefined;
 
-const loadEcharts = (): Promise<EChartsLib> => (ready ??= Promise.all([
+export const loadEcharts = (): Promise<EChartsLib> => (ready ??= Promise.all([
   // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
   import('echarts/core'),
   // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
