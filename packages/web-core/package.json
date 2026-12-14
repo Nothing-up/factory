@@ -11,6 +11,8 @@
     "./tokens.css": "./src/styles/tokens.css",
     "./ui.css": "./src/styles/ui.css",
     "./tool-cards.css": "./src/styles/tool-cards.css",
+    "./global.css": "./src/styles/global.css",
+    "./carving.css": "./src/styles/carving.css",
     "./components/IslandErrorBoundary": "./src/components/IslandErrorBoundary.tsx",
     "./components/PasskeyManager": "./src/components/PasskeyManager.tsx",
     "./components/ui/classes": "./src/components/ui/classes.ts",
