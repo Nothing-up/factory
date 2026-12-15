@@ -1,7 +1,9 @@
 // Pure domain models, presets, and helpers extracted from components/islands/PipelinesStudio.tsx.
 
+export type PipelineModality = 'text' | 'image' | 'audio';
+
 export interface PipelineSource {
-  kind: 'openfda' | 'clinical_trials' | 'pubmed_oa' | 'hf_dataset' | 'github_docs' | 'url_feed' | 'upload';
+  kind: 'openfda' | 'clinical_trials' | 'pubmed_oa' | 'hf_dataset' | 'github_docs' | 'url_feed' | 'upload' | 'media_upload';
   label: string;
   rights: string;
   endpoint?: string;
@@ -13,6 +15,9 @@ export interface PipelineSource {
   config?: string;
   split?: string;
   text_field?: string;
+  image_field?: string;
+  audio_field?: string;
+  modalities?: string;
   repo?: string;
   branch?: string;
   path_prefix?: string;
@@ -51,6 +56,7 @@ export interface ContentPipelineRecord {
   commercial_allowed: boolean;
   visibility: 'private' | 'shared';
   target_sizes: string[];
+  modalities?: PipelineModality[];
   custom_hf_uri?: string | null;
   sources: PipelineSource[];
   status: 'draft' | 'running' | 'sharded' | 'failed';
@@ -78,6 +84,7 @@ export interface PipelineTemplate {
   region: string;
   wing: 'english' | 'knowledge' | 'skills' | 'conversation' | 'character';
   licence_id: string;
+  modalities?: PipelineModality[];
   about: string;
   sources: PipelineSource[];
 }
@@ -204,6 +211,14 @@ export function defaultConnectorInstance(kind: PipelineSource['kind'], defaultRi
         label: 'Uploaded Document',
         rights: defaultRights,
         upload_id: '',
+      };
+    case 'media_upload':
+      return {
+        kind: 'media_upload',
+        label: 'Multimodal Media + JSONL Bundle',
+        rights: defaultRights,
+        upload_id: '',
+        modalities: 'text,image',
       };
   }
 }

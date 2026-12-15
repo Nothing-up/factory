@@ -13,6 +13,7 @@ import {
   formatTokens,
   defaultConnectorInstance,
   type PipelineSource,
+  type PipelineModality,
   type ShardManifestSummary,
   type ContentPipelineRecord,
   type PipelineTemplate,
@@ -43,6 +44,7 @@ export default function PipelinesStudio() {
   const [licenceId, setLicenceId] = useState('cc-by-4.0');
   const [visibility, setVisibility] = useState<'private' | 'shared'>('private');
   const [targetSizes, setTargetSizes] = useState<string[]>(['70m', '32k-byte-bpe']);
+  const [modalities, setModalities] = useState<PipelineModality[]>(['text']);
   const [bucketMode, setBucketMode] = useState<'managed' | 'byo'>('managed');
   const [customHfUri, setCustomHfUri] = useState('');
   const [hfToken, setHfToken] = useState('');
@@ -50,6 +52,7 @@ export default function PipelinesStudio() {
 
   // File upload staging
   const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPreviewUrl, setUploadPreviewUrl] = useState<string | null>(null);
   const [uploadRights, setUploadRights] = useState('own');
   const [busy, setBusy] = useState<'' | 'save' | 'upload' | 'run'>('');
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
@@ -116,6 +119,7 @@ export default function PipelinesStudio() {
     setWing(tpl.wing);
     setLicenceId(tpl.licence_id);
     setVisibility('private');
+    setModalities(tpl.modalities?.length ? tpl.modalities : ['text']);
     setSources(tpl.sources.map((s) => ({ ...s })));
     setNotice(null);
   }, []);
@@ -130,6 +134,7 @@ export default function PipelinesStudio() {
     setLicenceId(rec.licence_id);
     setVisibility(rec.visibility);
     setTargetSizes(rec.target_sizes?.length ? rec.target_sizes : ['70m']);
+    setModalities(rec.modalities?.length ? rec.modalities : ['text']);
     if (rec.custom_hf_uri) {
       setBucketMode('byo');
       setCustomHfUri(rec.custom_hf_uri);
@@ -144,6 +149,21 @@ export default function PipelinesStudio() {
   const toggleTargetSize = useCallback((sz: string) => {
     setTargetSizes((prev) => (prev.includes(sz) ? (prev.length > 1 ? prev.filter((x) => x !== sz) : prev) : [...prev, sz]));
   }, []);
+
+  const toggleModality = useCallback((m: PipelineModality) => {
+    if (m === 'text') return;
+    setModalities((prev) => (prev.includes(m) ? prev.filter((x) => x !== m) : [...prev, m]));
+  }, []);
+
+  useEffect(() => {
+    if (!uploadFile || (!uploadFile.type.startsWith('image/') && !uploadFile.type.startsWith('audio/'))) {
+      setUploadPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(uploadFile);
+    setUploadPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [uploadFile]);
 
   const addConnector = useCallback(
     (kind: PipelineSource['kind']) => {
@@ -186,6 +206,7 @@ export default function PipelinesStudio() {
           licence_id: licenceId,
           visibility,
           target_sizes: targetSizes,
+          modalities,
           custom_hf_uri: bucketMode === 'byo' ? customHfUri.trim() : null,
           sources: sources.filter((s) => s.kind !== 'upload' || Boolean(s.upload_id)),
         }),
@@ -418,12 +439,22 @@ export default function PipelinesStudio() {
       github_docs: 'nothingup/github-docs@v1',
       url_feed: 'nothingup/url-feed@v1',
       upload: 'nothingup/uploads@v1',
+      media_upload: 'nothingup/media-uploads@v1',
     };
     const srcLines = (sources.length ? sources : [{ kind: 'upload', label: 'my-docs', rights: 'own-private' }]).map((s) => {
       const uses = kindToUses[s.kind] || 'nothingup/uploads@v1';
       return `  - uses: ${uses}\n    name: ${s.label || s.kind}\n    with:\n      rights: ${s.rights || licenceId || 'apache-2.0'}`;
     });
     const tokList = targetSizes.length ? targetSizes.join(', ') : 'auto';
+    const isMultimodal = modalities.some((m) => m !== 'text');
+    const stepLines = [
+      `  - uses: nothingup/decontaminate-8gram@v1`,
+      ...(modalities.includes('image') ? [`  - uses: nothingup/image-normalise@v1`, `    with:`, `      max_pixels: 262144`] : []),
+      ...(modalities.includes('audio') ? [`  - uses: nothingup/audio-normalise@v1`, `    with:`, `      sample_rate: 16000`] : []),
+      `  - uses: nothingup/shard@v1`,
+      `    with:`,
+      `      tokenisers: [${tokList}]`,
+    ];
     return [
       `name: ${name || 'custom-domain-pack'}`,
       `region: ${region || 'GLOBAL'}`,
@@ -432,17 +463,15 @@ export default function PipelinesStudio() {
       `licence_posture: commercial_clean`,
       `visibility: ${visibility}`,
       `destination: ${bucketMode === 'byo' && customHfUri ? customHfUri : 'managed'}`,
+      ...(isMultimodal ? [`modalities: [${modalities.join(', ')}]`] : []),
       ``,
       `sources:`,
       ...srcLines,
       ``,
       `steps:`,
-      `  - uses: nothingup/decontaminate-8gram@v1`,
-      `  - uses: nothingup/shard@v1`,
-      `    with:`,
-      `      tokenisers: [${tokList}]`,
+      ...stepLines,
     ].join('\n');
-  }, [name, region, vertical, wing, visibility, bucketMode, customHfUri, sources, licenceId, targetSizes]);
+  }, [name, region, vertical, wing, visibility, bucketMode, customHfUri, sources, licenceId, targetSizes, modalities]);
 
   const openYamlMode = useCallback(() => {
     setYamlText(buildLocalYaml());
@@ -789,6 +818,22 @@ export default function PipelinesStudio() {
           before tokenisation.
         </p>
 
+        <div className="bench-tools" style={{ marginBottom: 12 }}>
+          <span style={{ fontSize: 12, color: '#a8977a', alignSelf: 'center', marginRight: 6 }}>Modalities:</span>
+          {(['text', 'image', 'audio'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              className="bench-tool"
+              aria-pressed={modalities.includes(m)}
+              disabled={m === 'text'}
+              onClick={() => toggleModality(m)}
+            >
+              {m === 'text' ? 'Text (Always on)' : m === 'image' ? '+ Vision (Images)' : '+ Audio (WAV/FLAC)'}
+            </button>
+          ))}
+        </div>
+
         <div className="bench-tools" style={{ marginBottom: 16 }}>
           {connectorDefs.map((conn) => (
             <button
@@ -873,8 +918,11 @@ export default function PipelinesStudio() {
         <div className="bench-teach-box" style={{ marginTop: 18, marginBottom: 0 }}>
           <div className="bench-teach-head">
             <span>
-              <b>Upload your own documents</b> (<code>.txt</code>, <code>.md</code>, <code>.jsonl</code>,{' '}
-              <code>.csv</code>, <code>.json</code> / OpenAPI)
+              <b>Upload your own documents{modalities.length > 1 ? ' or media assets' : ''}</b> (<code>.txt</code>, <code>.md</code>, <code>.jsonl</code>,{' '}
+              <code>.csv</code>, <code>.json</code>
+              {modalities.includes('image') ? <>, <code>.png/.jpg/.webp</code></> : null}
+              {modalities.includes('audio') ? <>, <code>.wav/.flac/.mp3</code></> : null}
+              {modalities.length > 1 ? <>, <code>.zip</code></> : null})
             </span>
           </div>
           <div className="bench-grid2" style={{ alignItems: 'end' }}>
@@ -883,7 +931,11 @@ export default function PipelinesStudio() {
               <input
                 id="pipe-upload-file"
                 type="file"
-                accept=".txt,.md,.markdown,.jsonl,.csv,.json,.yaml,.yml"
+                accept={
+                  modalities.length > 1
+                    ? '.txt,.md,.markdown,.jsonl,.csv,.json,.yaml,.yml,.zip,.png,.jpg,.jpeg,.webp,.wav,.flac,.mp3'
+                    : '.txt,.md,.markdown,.jsonl,.csv,.json,.yaml,.yml'
+                }
                 onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
               />
             </div>
@@ -912,6 +964,23 @@ export default function PipelinesStudio() {
               </button>
             </div>
           </div>
+          {uploadFile && uploadPreviewUrl && (
+            <div style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              {uploadFile.type.startsWith('image/') ? (
+                <img
+                  src={uploadPreviewUrl}
+                  alt={uploadFile.name}
+                  style={{ maxHeight: 72, maxWidth: 120, objectFit: 'cover', border: '1px solid rgba(201,162,74,0.35)' }}
+                />
+              ) : (
+                <audio controls src={uploadPreviewUrl} style={{ height: 34 }} />
+              )}
+              <span className="bench-note" style={{ margin: 0 }}>
+                {uploadFile.name} ({Math.max(1, Math.round(uploadFile.size / 1024)).toLocaleString()} KB) · EXIF/metadata
+                stripped &amp; content-addressed by SHA-256 on stage.
+              </span>
+            </div>
+          )}
         </div>
       </section>
 

@@ -143,9 +143,11 @@ def handle_finetune(console: Console, client: FactoryClient) -> None:
     res = client.preflight_hf(repo)
     tier = res.get("commercial_tier", "red")
     color = GREEN if tier == "green" else AMBER if tier == "amber" else RED
+    mods = res.get("modalities") or ["text"]
     console.print(
         Panel(
             f"[bold {color}]{res.get('commercial_badge', res.get('error', 'Preflight'))}[/bold {color}]\n"
+            f"Modalities: {' + '.join(str(m) for m in mods)}\n"
             f"{res.get('summary', res.get('error', ''))}\n"
             f"[dim]{res.get('commercial_guidance', '')}[/dim]",
             title=f"HF Preflight · {repo}",
@@ -157,6 +159,15 @@ def handle_finetune(console: Console, client: FactoryClient) -> None:
 
     posture = Prompt.ask("Run posture", choices=["commercial", "research"], default="commercial")
     method = Prompt.ask("Fine-tune method", choices=["lora", "full_sft"], default="lora")
+    train_scope = (
+        Prompt.ask(
+            "Multimodal train scope",
+            choices=["decoder_and_projector", "decoder_only", "all_towers"],
+            default=str(res.get("default_train_scope") or "decoder_and_projector"),
+        )
+        if res.get("multimodal")
+        else "decoder_only"
+    )
     action = Prompt.ask("Action", choices=["prepare", "run", "back"], default="prepare")
     if action == "back":
         return
@@ -165,6 +176,8 @@ def handle_finetune(console: Console, client: FactoryClient) -> None:
         license_tag=str(res.get("license_tag") or "unknown"),
         posture=posture,
         method=method,
+        modalities=[str(m) for m in mods],
+        train_scope=train_scope,
         execute=(action == "run"),
     )
     if not out.get("ok"):

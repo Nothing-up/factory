@@ -150,6 +150,7 @@ def build_textual_app(client: FactoryClient) -> Any:
             super().__init__()
             self._runs_cache: list[dict[str, Any]] = []
             self._last_hf_license: str = "apache-2.0"
+            self._last_hf_modalities: list[str] = ["text"]
 
         def _compose_surface(self, surface_id: str, surface: dict[str, Any]) -> ComposeResult:
             summary = str(surface.get("summary") or "")
@@ -245,7 +246,22 @@ def build_textual_app(client: FactoryClient) -> Any:
                     f"{m['label']} ({'local' if m['local_supported'] else 'cloud'})"
                     for m in caps.get("finetune_methods", [])
                 )
-                yield Static(f"{summary}\nMethods: {meth_text}", classes="card")
+                mod_text = ", ".join(
+                    f"{m['label']} ({'/'.join(m.get('backends', []))})"
+                    for m in caps.get("modalities", [])
+                )
+                scope_options = [
+                    (str(s["label"]), str(s["id"]))
+                    for s in caps.get("multimodal_train_scopes", [])
+                ] or [
+                    ("Decoder + Projector", "decoder_and_projector"),
+                    ("Text Decoder Only", "decoder_only"),
+                    ("All Towers", "all_towers"),
+                ]
+                yield Static(
+                    f"{summary}\nMethods: {meth_text}" + (f"\nModalities: {mod_text}" if mod_text else ""),
+                    classes="card",
+                )
                 with Horizontal(classes="controls-row"):
                     yield Input(value="Qwen/Qwen2.5-0.5B", placeholder="Hugging Face org/model", id="hf-repo-input", classes="wide-input")
                     yield Select(
@@ -259,6 +275,12 @@ def build_textual_app(client: FactoryClient) -> Any:
                         value="lora",
                         allow_blank=False,
                         id="ft-method-select",
+                    )
+                    yield Select(
+                        scope_options,
+                        value=scope_options[0][1],
+                        allow_blank=False,
+                        id="ft-scope-select",
                     )
                 yield Static("Training corpus text (used for local prepare / run):", classes="hint")
                 yield TextArea(DEFAULT_FINETUNE_CORPUS, id="ft-corpus-area")
@@ -521,9 +543,15 @@ def build_textual_app(client: FactoryClient) -> Any:
                     res = client.preflight_hf(repo)
                     if res.get("license_tag"):
                         self._last_hf_license = str(res["license_tag"])
+                    mods = res.get("modalities")
+                    if isinstance(mods, list) and mods:
+                        self._last_hf_modalities = [str(m) for m in mods]
+                    else:
+                        self._last_hf_modalities = ["text"]
+                    mod_line = f"Modalities: {' + '.join(self._last_hf_modalities)}"
                     return (
                         f"{res.get('commercial_badge', res.get('status', 'Preflight'))} · {repo}\n"
-                        f"License: {res.get('license_tag', 'unknown')}\n"
+                        f"License: {res.get('license_tag', 'unknown')} · {mod_line}\n"
                         f"{res.get('summary', res.get('error', ''))}\n"
                         f"{res.get('commercial_guidance', '')}"
                     )
@@ -539,6 +567,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                 repo = self.query_one("#hf-repo-input", Input).value.strip() or "Qwen/Qwen2.5-0.5B"
                 posture = str(self.query_one("#ft-posture-select", Select).value or "commercial")
                 method = str(self.query_one("#ft-method-select", Select).value or "lora")
+                train_scope = str(self.query_one("#ft-scope-select", Select).value or "decoder_and_projector")
                 corpus = self.query_one("#ft-corpus-area", TextArea).text.strip() or DEFAULT_FINETUNE_CORPUS
                 execute = bid == "btn-ft-run"
 
@@ -548,6 +577,8 @@ def build_textual_app(client: FactoryClient) -> Any:
                         license_tag=self._last_hf_license,
                         posture=posture,
                         method=method,
+                        modalities=self._last_hf_modalities,
+                        train_scope=train_scope,
                         corpus_text=corpus,
                         execute=execute,
                     )
@@ -556,7 +587,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                     cmd = " ".join(out.get("command") or [])
                     return (
                         f"Job {out['job']['job_id']} · Status: {out['job']['status']}\n"
-                        f"Repo: {repo} ({method} · {posture})\n\n"
+                        f"Repo: {repo} ({method} · {posture} · {'+'.join(self._last_hf_modalities)} · {train_scope})\n\n"
                         f"Command:\n{cmd}"
                     )
 

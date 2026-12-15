@@ -558,6 +558,91 @@
       "title": "AlignSpec",
       "type": "object"
     },
+    "AudioEncoderSpec": {
+      "additionalProperties": false,
+      "description": "Optional audio encoder & projector (or discrete codec) grafted onto a sovereign Nothing Up hull.",
+      "properties": {
+        "encoder": {
+          "default": "openai/whisper-small",
+          "description": "Permissive audio encoder ID or discrete neural audio codec (e.g. 'mimi-8cb').",
+          "minLength": 1,
+          "title": "Encoder",
+          "type": "string",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "freeze_encoder": {
+          "default": true,
+          "title": "Freeze Encoder",
+          "type": "boolean",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "hidden_size": {
+          "default": 768,
+          "minimum": 64,
+          "title": "Hidden Size",
+          "type": "integer",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "projector": {
+          "default": "mlp2x_gelu",
+          "enum": [
+            "mlp2x_gelu",
+            "linear",
+            "discrete_codec"
+          ],
+          "title": "Projector",
+          "type": "string",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "sample_rate": {
+          "default": 16000,
+          "maximum": 48000,
+          "minimum": 8000,
+          "title": "Sample Rate",
+          "type": "integer",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "sentinel_token": {
+          "default": "<audio>",
+          "minLength": 1,
+          "title": "Sentinel Token",
+          "type": "string",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "advanced"
+        }
+      },
+      "title": "AudioEncoderSpec",
+      "type": "object"
+    },
     "CharteredRef": {
       "additionalProperties": false,
       "description": "Charter attribution: Model (ship class) -> Base (A/B) -> Arm / Hull Experiment on the current charter version.",
@@ -2691,6 +2776,23 @@
           "x-hashed": true,
           "x-tier": "advanced"
         },
+        "audio": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AudioEncoderSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional audio encoder + projector (or discrete codec) attached to this hull.",
+          "x-backends": [
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
         "backend": {
           "anyOf": [
             {
@@ -3373,6 +3475,23 @@
           ],
           "x-hashed": true,
           "x-tier": "advanced"
+        },
+        "vision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VisionEncoderSpec"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional vision encoder + projector grafted onto this hull for multimodal training.",
+          "x-backends": [
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
         },
         "width": {
           "anyOf": [
@@ -4161,6 +4280,24 @@
           "x-hashed": true,
           "x-tier": "advanced"
         },
+        "freeze_backbone": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Freeze text hull weights during this phase (e.g. Stage 1 multimodal projector alignment).",
+          "title": "Freeze Backbone",
+          "x-backends": [
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
         "loss_mask": {
           "anyOf": [
             {
@@ -4489,6 +4626,24 @@
           ],
           "x-hashed": true,
           "x-tier": "advanced"
+        },
+        "train_projectors": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Enable gradient updates on multimodal vision/audio projectors during this phase.",
+          "title": "Train Projectors",
+          "x-backends": [
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
         },
         "until_frac": {
           "anyOf": [
@@ -7003,6 +7158,104 @@
         }
       },
       "title": "TransplantSpec",
+      "type": "object"
+    },
+    "VisionEncoderSpec": {
+      "additionalProperties": false,
+      "description": "Optional vision encoder & multimodal projector grafted onto a sovereign Nothing Up hull.",
+      "properties": {
+        "encoder": {
+          "default": "google/siglip2-base-patch16-224",
+          "description": "Permissive pretrained vision encoder ID (e.g. SigLIP-2) or 'patch_embed' for native early fusion.",
+          "minLength": 1,
+          "title": "Encoder",
+          "type": "string",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "freeze_encoder": {
+          "default": true,
+          "title": "Freeze Encoder",
+          "type": "boolean",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "hidden_size": {
+          "default": 768,
+          "minimum": 64,
+          "title": "Hidden Size",
+          "type": "integer",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "image_size": {
+          "default": 224,
+          "minimum": 32,
+          "title": "Image Size",
+          "type": "integer",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "patch_size": {
+          "default": 16,
+          "minimum": 4,
+          "title": "Patch Size",
+          "type": "integer",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "projector": {
+          "default": "mlp2x_gelu",
+          "description": "Connector architecture projecting vision features into the hull's embedding width.",
+          "enum": [
+            "mlp2x_gelu",
+            "mlp2x_swiglu",
+            "linear",
+            "perceiver"
+          ],
+          "title": "Projector",
+          "type": "string",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "intermediate"
+        },
+        "sentinel_token": {
+          "default": "<image>",
+          "minLength": 1,
+          "title": "Sentinel Token",
+          "type": "string",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "advanced"
+        }
+      },
+      "title": "VisionEncoderSpec",
       "type": "object"
     }
   },
