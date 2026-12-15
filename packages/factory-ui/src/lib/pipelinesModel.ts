@@ -3,7 +3,7 @@
 export type PipelineModality = 'text' | 'image' | 'audio';
 
 export interface PipelineSource {
-  kind: 'openfda' | 'clinical_trials' | 'pubmed_oa' | 'hf_dataset' | 'github_docs' | 'url_feed' | 'upload' | 'media_upload';
+  kind: 'openfda' | 'clinical_trials' | 'pubmed_oa' | 'hf_dataset' | 'github_docs' | 'url_feed' | 'upload' | 'media_upload' | 'azure_blob';
   label: string;
   rights: string;
   endpoint?: string;
@@ -18,6 +18,8 @@ export interface PipelineSource {
   image_field?: string;
   audio_field?: string;
   modalities?: string;
+  uri?: string;
+  prefix?: string;
   repo?: string;
   branch?: string;
   path_prefix?: string;
@@ -219,6 +221,15 @@ export function defaultConnectorInstance(kind: PipelineSource['kind'], defaultRi
         rights: defaultRights,
         upload_id: '',
         modalities: 'text,image',
+      };
+    case 'azure_blob':
+      return {
+        kind: 'azure_blob',
+        label: 'Azure Blob Storage Pack',
+        rights: defaultRights,
+        uri: 'az://nothingup-data/datasets/my-pack',
+        prefix: '',
+        max_records: 500,
       };
   }
 }

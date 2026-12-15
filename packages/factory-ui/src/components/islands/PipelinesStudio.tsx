@@ -262,16 +262,38 @@ export default function PipelinesStudio() {
     setBusy('upload');
     setNotice(null);
     try {
-      const textBody = await uploadFile.text();
-      const res = await fetch('/api/factory/pipelines/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const low = uploadFile.name.toLowerCase();
+      const isBinaryMedia =
+        uploadFile.type.startsWith('image/') ||
+        uploadFile.type.startsWith('audio/') ||
+        /\.(zip|png|jpe?g|webp|gif|wav|flac|mp3|ogg|m4a)$/.test(low);
+      let payload: Record<string, unknown>;
+      if (isBinaryMedia) {
+        const buf = await uploadFile.arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        }
+        payload = {
+          pipeline_id: pid,
+          filename: uploadFile.name,
+          content_b64: btoa(bin),
+          rights: uploadRights,
+        };
+      } else {
+        const textBody = await uploadFile.text();
+        payload = {
           pipeline_id: pid,
           filename: uploadFile.name,
           content: textBody,
           rights: uploadRights,
-        }),
+        };
+      }
+      const res = await fetch('/api/factory/pipelines/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       });
       const data = (await res.json()) as MutationReply;
       if (!data.ok || !data.pipeline) {
@@ -280,7 +302,12 @@ export default function PipelinesStudio() {
       }
       setSources(data.pipeline.sources);
       setUploadFile(null);
-      setNotice({ ok: true, text: `Attached ${uploadFile.name} (${textBody.length.toLocaleString()} chars) to "${data.pipeline.name}".` });
+      setNotice({
+        ok: true,
+        text: isBinaryMedia
+          ? `Attached multimodal bundle ${uploadFile.name} (${Math.max(1, Math.round(uploadFile.size / 1024)).toLocaleString()} KB) to "${data.pipeline.name}".`
+          : `Attached ${uploadFile.name} (${String(payload.content || '').length.toLocaleString()} chars) to "${data.pipeline.name}".`,
+      });
       await loadAll();
     } catch (err: unknown) {
       setNotice({ ok: false, text: String(err) });
@@ -440,6 +467,7 @@ export default function PipelinesStudio() {
       url_feed: 'nothingup/url-feed@v1',
       upload: 'nothingup/uploads@v1',
       media_upload: 'nothingup/media-uploads@v1',
+      azure_blob: 'nothingup/azure-blob@v1',
     };
     const srcLines = (sources.length ? sources : [{ kind: 'upload', label: 'my-docs', rights: 'own-private' }]).map((s) => {
       const uses = kindToUses[s.kind] || 'nothingup/uploads@v1';
