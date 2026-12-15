@@ -113,7 +113,7 @@ export const VERTICAL_CARDS: readonly VerticalCard[] = [
 // Exact client-side mirror of `thorp.viable.bench_quotes` so Step 5 quotes render in 0ms and update instantly on click.
 export const CLASS_TOKENS: Record<string, [number, number]> = {
   'edith-cowan': [1_200_000_000, 80_000_000_000],
-  'fred-emery': [6_000_000_000, 300_000_000_000],
+  'fred-emery': [6_000_000_000, 500_000_000_000],
   'on-premise-1b': [15_000_000_000, 1_000_000_000_000],
   'cloud-3b': [40_000_000_000, 3_000_000_000_000],
 };
@@ -191,15 +191,15 @@ export interface TokeniserPresetCard {
 }
 
 export const DEFAULT_TOKENISER_BY_CLASS: Record<string, TokeniserPresetKey> = {
-  'edith-cowan': 'spm-bpe-16k',
-  'fred-emery': 'spm-bpe-32k',
+  'edith-cowan': 'byte-bpe-32k',
+  'fred-emery': 'byte-bpe-32k',
   'on-premise-1b': 'byte-bpe-49k',
   'cloud-3b': 'byte-bpe-65k',
 };
 
 export const CLASS_HULL_GEOM: Record<string, readonly [nonEmbed: number, width: number, mtp: number]> = {
   'edith-cowan': [61_774_978, 576, 1],
-  'fred-emery': [317_226_240, 1024, 1],
+  'fred-emery': [464_640_000, 1152, 1],
   'on-premise-1b': [1_045_752_624, 1792, 0],
   'cloud-3b': [2_653_816_768, 2560, 0],
 };

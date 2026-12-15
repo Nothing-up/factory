@@ -15,6 +15,16 @@ export { default as HfModelCatalogue } from './src/components/islands/HfModelCat
 export { default as LibraryPicker, type LibrarySelection } from './src/components/islands/LibraryPicker';
 export { default as BrowserTrainer } from './src/components/islands/BrowserTrainer';
 export { default as BeginnerBench, computeTokeniserStats } from './src/components/islands/BeginnerBench';
+export { default as SimpleScratchBench } from './src/components/islands/SimpleScratchBench';
+export {
+  allocateLibrary,
+  buildSimpleScratchSpec,
+  CAPABILITY_PURPOSES,
+  competitiveTokenBudgets,
+  computeContinuousScratchQuotes,
+  DOMAIN_TAGS,
+  synthesizeHull,
+} from './src/lib/scratchPlannerModel';
 
 export { factoryModes, type FactoryMode, type FactoryModeInfo } from './src/lib/factoryModes';
 export {

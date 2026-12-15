@@ -1297,6 +1297,90 @@
           "x-hashed": true,
           "x-tier": "advanced"
         },
+        "target_tokens": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Total pretraining token budget chosen for this run.",
+          "title": "Target Tokens",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "beginner"
+        },
+        "purposes": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Selected capability purpose keys guiding Library mix weights.",
+          "title": "Purposes",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "beginner"
+        },
+        "domain_tags": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional domain tags mapped onto canonical Postgres Library bookcases.",
+          "title": "Domain Tags",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "beginner"
+        },
+        "library_plan": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Resolved Wing -> Room -> Bookcase allocation plan (tokens, passes, sampling fractions).",
+          "title": "Library Plan",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "beginner"
+        },
         "user_packs": {
           "anyOf": [
             {

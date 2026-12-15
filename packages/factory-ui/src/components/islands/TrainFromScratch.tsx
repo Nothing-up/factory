@@ -1,7 +1,7 @@
 // Train From Scratch (/ends-of-invention/factory/scratch):
 // One unified intent surface with a Simple | Advanced segmented toggle backed by shared FactoryDraft state.
 import { useEffect, useState } from 'react';
-import BeginnerBench from './BeginnerBench';
+import SimpleScratchBench from './SimpleScratchBench';
 import Factory from './Factory';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { JsonSchema } from '../../lib/runSchema';
@@ -131,7 +131,7 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
       </div>
 
       {mode === 'simple' ? (
-        <BeginnerBench mode="intermediate" scratchOnly />
+        <SimpleScratchBench onSwitchToAdvanced={() => chooseMode('advanced')} />
       ) : (
         <Factory schema={schema} schemaVersion={schemaVersion} hints={hints} examples={examples} scratchOnly />
       )}

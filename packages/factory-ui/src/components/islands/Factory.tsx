@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { withErrorBoundary } from '../IslandErrorBoundary';
+import { readFactoryDraft } from '../../lib/factoryDraft';
 import { useLogin } from '../../lib/login';
 import { useApi } from '../../lib/useApi';
 import {
@@ -83,10 +84,25 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
   const [shipClassId, setShipClassId] = useState<ShipClassId>('edith-70m');
   const [baseId, setBaseId] = useState<BaseId>('base-b');
   const [fitoutId, setFitoutId] = useState<FitoutId>('pretrain');
-  const [spec, setSpec] = useState<Record<string, unknown>>(() => composeShipSpec('base-b', 'pretrain', 'edith-70m'));
+  const [spec, setSpec] = useState<Record<string, unknown>>(() => {
+    if (scratchOnly) {
+      const draft = readFactoryDraft();
+      if (draft.scratchSpec && typeof draft.scratchSpec === 'object') {
+        return JSON.parse(JSON.stringify(draft.scratchSpec)) as Record<string, unknown>;
+      }
+    }
+    return composeShipSpec('base-b', 'pretrain', 'edith-70m');
+  });
   const [preflight, setPreflight] = useState<PreflightResult | null>(null);
   const [clientRunId, setClientRunId] = useState<string>('');
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(() => {
+    if (scratchOnly) {
+      const draft = readFactoryDraft();
+      if (draft.scratchOverrideNote) return draft.scratchOverrideNote;
+      if (draft.scratchSpec) return 'Loaded hull, tokeniser, and Library plan from Simple mode for customisation.';
+    }
+    return '';
+  });
   const [showCompare, setShowCompare] = useState(true);
   const [showJson, setShowJson] = useState(true);
   const [openWings, setOpenWings] = useState<Set<string>>(() => new Set());
@@ -99,7 +115,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
   const [sailConfirmOpen, setSailConfirmOpen] = useState(false);
   const [registering, setRegistering] = useState(false);
   const [registerResult, setRegisterResult] = useState<RegisterResult | null>(null);
-  const userTouchedSpec = useRef(false);
+  const userTouchedSpec = useRef(Boolean(scratchOnly && readFactoryDraft().scratchSpec));
   const login = useLogin();
   const founderQuotaUsd = login?.monthly_credit_usd && login.monthly_credit_usd > 0 ? login.monthly_credit_usd : 500;
   const libraryApi = useApi<LibraryPlanData>('/api/wings/library', 300000);

@@ -18,6 +18,14 @@ export interface FactoryDraft {
   promotedTokeniserId?: string;
   attachedPipelineIds: string[];
   hfRepoId: string;
+  // Continuous 100M -> 7B Simple Scratch state & Advanced handoff spec
+  scratchTargetParams?: number;
+  scratchTargetTokens?: number;
+  scratchTokenRegime?: 'chinchilla' | 'competitive' | 'frontier' | 'custom';
+  scratchPurposes?: string[];
+  scratchDomainTags?: string[];
+  scratchSpec?: Record<string, unknown>;
+  scratchOverrideNote?: string;
 }
 
 const KEY = 'nu.factory.draft.v1';
