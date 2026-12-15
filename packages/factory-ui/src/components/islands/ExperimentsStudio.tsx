@@ -38,6 +38,12 @@ export default function ExperimentsStudio() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [launchedScreen, setLaunchedScreen] = useState<{
+    screen_id: string;
+    ship: string;
+    hard_cap_usd: number;
+    arms: Array<{ hull_id: string; label: string; run_id: string; queue_line: string; target_tokens?: number }>;
+  } | null>(null);
   const [copiedCli, setCopiedCli] = useState(false);
 
   const activeGoal = useMemo(() => GOALS.find((g) => g.id === goalId) ?? GOALS[0], [goalId]);
@@ -246,7 +252,18 @@ export default function ExperimentsStudio() {
         body: JSON.stringify(body),
       });
       const txt = await res.text();
-      let data: { launched?: boolean; registered?: boolean; screen_id?: string; error?: string; login?: boolean } = {};
+      let data: {
+        launched?: boolean;
+        registered?: boolean;
+        screen_id?: string;
+        error?: string;
+        login?: boolean;
+        status?: {
+          ship?: string;
+          hard_cap_usd?: number;
+          arms?: Array<{ hull_id: string; label: string; run_id: string; queue_line: string; target_tokens?: number }>;
+        };
+      } = {};
       if (txt) {
         try {
           data = JSON.parse(txt);
@@ -255,6 +272,7 @@ export default function ExperimentsStudio() {
         }
       }
       if (!res.ok) {
+        setLaunchedScreen(null);
         setNotice({
           ok: false,
           text:
@@ -266,11 +284,26 @@ export default function ExperimentsStudio() {
         return;
       }
       if (data.launched || data.registered) {
+        const sid = data.screen_id || goalId;
+        setLaunchedScreen({
+          screen_id: sid,
+          ship: data.status?.ship || cloudClassId,
+          hard_cap_usd: data.status?.hard_cap_usd ?? hardCapUsd,
+          arms:
+            data.status?.arms ||
+            arms.map((a, i) => ({
+              hull_id: armSlugs[i] || `arm-${i + 1}`,
+              label: `Arm ${String.fromCharCode(65 + i)} (${armSummary(goalId, a)})`,
+              run_id: '',
+              queue_line: `vast: ${sid}/arm-${i + 1}`,
+            })),
+        });
         setNotice({
           ok: true,
-          text: `${arms.length}-arm Cloud GPU experiment queued (${data.screen_id || goalId}) under a $${hardCapUsd} hard cap.`,
+          text: `✓ Queued ${arms.length}-arm Cloud GPU experiment (${sid}) under a $${hardCapUsd}.00 hard cap.`,
         });
       } else {
+        setLaunchedScreen(null);
         setNotice({ ok: false, text: data.error || 'Launch declined by Cloud Queue API.' });
       }
     } catch (err) {
@@ -935,12 +968,80 @@ export default function ExperimentsStudio() {
         </div>
       </section>
 
+      {/* PROMINENT QUEUED EXPERIMENT CONFIRMATION CARD */}
+      {launchedScreen && (
+        <section
+          role="status"
+          aria-live="polite"
+          style={{
+            marginTop: 14,
+            padding: '16px 18px',
+            border: '1px solid rgba(52, 211, 153, 0.65)',
+            borderRadius: 10,
+            background: 'rgba(16, 185, 129, 0.12)',
+            color: '#ecfdf5',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+            <div>
+              <strong style={{ fontSize: 15, color: '#6ee7b7' }}>
+                ✓ Experiment Queued on Vast.ai Lane — {launchedScreen.screen_id}
+              </strong>
+              <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 2 }}>
+                {launchedScreen.arms.length} arms persisted to Postgres <code>fleet.run_specs</code> &amp; queued at top of S2 Vast lane (hard cap ${launchedScreen.hard_cap_usd}.00).
+              </div>
+            </div>
+            <button type="button" className="bench-tool" onClick={() => setLaunchedScreen(null)}>
+              Dismiss
+            </button>
+          </div>
+          <div style={{ display: 'grid', gap: 6 }}>
+            {launchedScreen.arms.map((a, idx) => (
+              <div
+                key={a.hull_id || idx}
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '7px 10px',
+                  borderRadius: 6,
+                  background: 'rgba(6, 78, 59, 0.35)',
+                  border: '1px solid rgba(52, 211, 153, 0.28)',
+                  fontSize: 12.5,
+                }}
+              >
+                <span>
+                  <b style={{ color: '#a7f3d0' }}>#{idx + 1}</b> · {a.label}
+                </span>
+                <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 11.5, opacity: 0.9 }}>
+                  {a.run_id ? `run ${a.run_id.slice(0, 12)} · ` : ''}
+                  {a.queue_line}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* COMPACT STICKY READOUT (includes inline confirmation & live status notice so feedback is always visible) */}
       <div className="bench-readout" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
         {notice && (
-          <p className={notice.ok ? 'bench-ok' : 'bench-error'} style={{ margin: 0 }}>
+          <div
+            role="status"
+            style={{
+              padding: '8px 12px',
+              borderRadius: 8,
+              fontSize: 13,
+              fontWeight: 600,
+              border: notice.ok ? '1px solid rgba(52, 211, 153, 0.65)' : '1px solid rgba(248, 113, 113, 0.65)',
+              background: notice.ok ? 'rgba(16, 185, 129, 0.18)' : 'rgba(239, 68, 68, 0.16)',
+              color: notice.ok ? '#6ee7b7' : '#fca5a5',
+            }}
+          >
             {notice.text}
-          </p>
+          </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <div className="bench-facts">
