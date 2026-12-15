@@ -1381,6 +1381,44 @@
           "x-hashed": true,
           "x-tier": "beginner"
         },
+        "tool_calling": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether to train structured tool-calling traces and declare tool-calling control tokens.",
+          "title": "Tool Calling",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "beginner"
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Whether to train explicit chain-of-thought reasoning traces and declare reasoning control tokens.",
+          "title": "Reasoning",
+          "x-backends": [
+            "mlx",
+            "torch"
+          ],
+          "x-hashed": true,
+          "x-tier": "beginner"
+        },
         "user_packs": {
           "anyOf": [
             {

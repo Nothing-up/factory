@@ -4,6 +4,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { withErrorBoundary } from '../IslandErrorBoundary';
+import {
+  CONTROL_TOKEN_STANDARDS,
+  controlTokensFor,
+  detectControlTokenStandard,
+  type ControlTokenStandardKey,
+} from '../../lib/scratchPlannerModel';
 import { readFactoryDraft } from '../../lib/factoryDraft';
 import { useLogin } from '../../lib/login';
 import { useApi } from '../../lib/useApi';
@@ -970,7 +976,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                 borderTop: '1px dashed rgba(201, 162, 74, 0.2)',
               }}
             >
-              <label className="ff-field" style={{ minWidth: 280, flex: '1 1 280px' }}>
+              <label className="ff-field" style={{ minWidth: 260, flex: '1 1 260px' }}>
                 <span className="ff-lbl">Tokeniser (Vocab &amp; Encoding)</span>
                 <Select
                   value={`${String(asObj(spec.tokeniser).kind ?? 'byte-bpe')}:${vocabSize}`}
@@ -991,6 +997,47 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                   <option value="byte-bpe:65536">Frontier 65k Byte-BPE (65,536 · Cloud &gt;1B)</option>
                 </Select>
               </label>
+
+              {(() => {
+                const tokObj = asObj(spec.tokeniser);
+                const dataObj = asObj(spec.data);
+                const curSymbols = Array.isArray(tokObj.symbols)
+                  ? (tokObj.symbols as string[])
+                  : controlTokensFor('nothingup-qwen3', { toolCalling: true, reasoning: true });
+                const curStd = detectControlTokenStandard(curSymbols);
+                const curTool = dataObj.tool_calling === undefined ? true : Boolean(dataObj.tool_calling);
+                const curReas = dataObj.reasoning === undefined ? true : Boolean(dataObj.reasoning);
+                const applyStandard = (stdId: ControlTokenStandardKey, tc: boolean, re: boolean) => {
+                  const nextSymbols = controlTokensFor(stdId, { toolCalling: tc, reasoning: re });
+                  setSpec((prev) => ({
+                    ...prev,
+                    tokeniser: { ...asObj(prev.tokeniser), symbols: nextSymbols },
+                    data: { ...asObj(prev.data), tool_calling: tc, reasoning: re },
+                  }));
+                };
+                return (
+                  <label className="ff-field" style={{ minWidth: 260, flex: '1 1 260px' }} data-testid="advanced-control-token-standard">
+                    <span className="ff-lbl">Control Token Standard</span>
+                    <Select
+                      value={curStd}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val !== 'custom') {
+                          applyStandard(val as ControlTokenStandardKey, curTool, curReas);
+                        }
+                      }}
+                    >
+                      {CONTROL_TOKEN_STANDARDS.map((std) => (
+                        <option key={std.id} value={std.id}>
+                          {std.label}
+                        </option>
+                      ))}
+                      {curStd === 'custom' && <option value="custom">Custom symbols ({curSymbols.length} pieces)</option>}
+                    </Select>
+                  </label>
+                );
+              })()}
+
               <a
                 href="/factory/experiments"
                 className="ff-btn"
@@ -999,6 +1046,90 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                 Compare hulls or tokenisers in Experiments →
               </a>
             </div>
+
+            {(() => {
+              const tokObj = asObj(spec.tokeniser);
+              const dataObj = asObj(spec.data);
+              const curSymbols = Array.isArray(tokObj.symbols)
+                ? (tokObj.symbols as string[])
+                : controlTokensFor('nothingup-qwen3', { toolCalling: true, reasoning: true });
+              const curStd = detectControlTokenStandard(curSymbols);
+              const activeStdId: ControlTokenStandardKey = curStd === 'custom' ? 'nothingup-qwen3' : curStd;
+              const curTool = dataObj.tool_calling === undefined ? true : Boolean(dataObj.tool_calling);
+              const curReas = dataObj.reasoning === undefined ? true : Boolean(dataObj.reasoning);
+              const applyStandard = (stdId: ControlTokenStandardKey, tc: boolean, re: boolean) => {
+                const nextSymbols = controlTokensFor(stdId, { toolCalling: tc, reasoning: re });
+                setSpec((prev) => ({
+                  ...prev,
+                  tokeniser: { ...asObj(prev.tokeniser), symbols: nextSymbols },
+                  data: { ...asObj(prev.data), tool_calling: tc, reasoning: re },
+                }));
+              };
+              return (
+                <div
+                  style={{
+                    marginTop: 10,
+                    padding: '10px 12px',
+                    border: '1px solid rgba(201, 162, 74, 0.18)',
+                    background: 'rgba(11, 10, 9, 0.45)',
+                    display: 'grid',
+                    gap: 8,
+                  }}
+                >
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span style={{ fontSize: 11.5, color: '#a8977a' }}>
+                      Active special control tokens ({curSymbols.length}):
+                    </span>
+                    <div style={{ display: 'flex', gap: 6 }}>
+                      <button
+                        type="button"
+                        className="ff-btn"
+                        aria-pressed={curTool}
+                        style={{
+                          padding: '3px 9px',
+                          fontSize: 11,
+                          borderColor: curTool ? '#c9a24a' : undefined,
+                          color: curTool ? '#fff8ec' : undefined,
+                        }}
+                        onClick={() => applyStandard(activeStdId, !curTool, curReas)}
+                      >
+                        {curTool ? '✓ ' : ''}Tool Calling
+                      </button>
+                      <button
+                        type="button"
+                        className="ff-btn"
+                        aria-pressed={curReas}
+                        style={{
+                          padding: '3px 9px',
+                          fontSize: 11,
+                          borderColor: curReas ? '#c9a24a' : undefined,
+                          color: curReas ? '#fff8ec' : undefined,
+                        }}
+                        onClick={() => applyStandard(activeStdId, curTool, !curReas)}
+                      >
+                        {curReas ? '✓ ' : ''}Reasoning
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                    {curSymbols.map((tok) => (
+                      <code
+                        key={tok}
+                        style={{
+                          fontSize: 10.5,
+                          padding: '2px 6px',
+                          border: '1px solid rgba(201, 162, 74, 0.25)',
+                          background: 'rgba(201, 162, 74, 0.06)',
+                          color: '#e8dcc4',
+                        }}
+                      >
+                        {tok}
+                      </code>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* 3-Arm Fixed-Cost Hull Screen (Edith 70M Base B only — Base A is already built & signed off) */}
             {shipClass.hullScreen && baseId !== 'base-a' ? (

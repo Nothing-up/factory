@@ -24,6 +24,8 @@ export interface FactoryDraft {
   scratchTokenRegime?: 'chinchilla' | 'competitive' | 'frontier' | 'custom';
   scratchPurposes?: string[];
   scratchDomainTags?: string[];
+  scratchToolCalling?: boolean;
+  scratchReasoning?: boolean;
   scratchSpec?: Record<string, unknown>;
   scratchOverrideNote?: string;
 }

@@ -35,6 +35,7 @@ import {
   CAPABILITY_PURPOSES,
   competitiveTokenBudgets,
   computeContinuousScratchQuotes,
+  controlTokensFor,
   DOMAIN_TAGS,
   formatParamSize,
   OFFLINE_LIBRARY_TREE,
@@ -96,6 +97,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
   const [licence, setLicence] = useState<LicenceKey>('commercial');
   const [purposes, setPurposes] = useState<string[]>(['general-assistant']);
   const [domainTags, setDomainTags] = useState<string[]>([]);
+  const [enableToolCalling, setEnableToolCalling] = useState<boolean>(true);
+  const [enableReasoning, setEnableReasoning] = useState<boolean>(true);
   const [tokenRegime, setTokenRegime] = useState<TokenRegimeKey>('competitive');
   const [customTpp, setCustomTpp] = useState<number>(200);
   const [selectedWings, setSelectedWings] = useState<WingKey[]>([...WING_KEYS]);
@@ -145,6 +148,12 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     }
     if (draft.scratchDomainTags) {
       setDomainTags(draft.scratchDomainTags);
+    }
+    if (typeof draft.scratchToolCalling === 'boolean') {
+      setEnableToolCalling(draft.scratchToolCalling);
+    }
+    if (typeof draft.scratchReasoning === 'boolean') {
+      setEnableReasoning(draft.scratchReasoning);
     }
     if (draft.scratchTokenRegime) {
       setTokenRegime(draft.scratchTokenRegime);
@@ -277,6 +286,10 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
 
   // Dynamic hierarchical Library allocation over Postgres 5x5xbookcase tree
   const activeTree = liveTree ?? OFFLINE_LIBRARY_TREE;
+  const activeControlTokens = useMemo(
+    () => controlTokensFor('nothingup-qwen3', { toolCalling: enableToolCalling, reasoning: enableReasoning }),
+    [enableReasoning, enableToolCalling],
+  );
   const plan = useMemo(
     () =>
       allocateLibrary(activeTree, {
@@ -287,8 +300,10 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         selectedWings,
         pinnedBookcases,
         excludedBookcases,
+        toolCalling: enableToolCalling,
+        reasoning: enableReasoning,
       }),
-    [activeTree, domainTags, excludedBookcases, licence, pinnedBookcases, purposes, selectedWings, targetTokens],
+    [activeTree, domainTags, enableReasoning, enableToolCalling, excludedBookcases, licence, pinnedBookcases, purposes, selectedWings, targetTokens],
   );
 
   // Continuous compute quotes
@@ -320,11 +335,13 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         licence,
         purposes,
         domainTags,
+        toolCalling: enableToolCalling,
+        reasoning: enableReasoning,
         plan,
         selectedQuote,
         userPacks: shardedSelectedUserPacks,
       }),
-    [domainTags, hull, licence, name, plan, purposes, selectedQuote, shardedSelectedUserPacks, targetTokens],
+    [domainTags, enableReasoning, enableToolCalling, hull, licence, name, plan, purposes, selectedQuote, shardedSelectedUserPacks, targetTokens],
   );
 
   // Keep FactoryDraft synchronized so flipping Simple -> Advanced preserves everything
@@ -337,9 +354,11 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
       scratchTokenRegime: tokenRegime,
       scratchPurposes: purposes,
       scratchDomainTags: domainTags,
+      scratchToolCalling: enableToolCalling,
+      scratchReasoning: enableReasoning,
       scratchSpec: builtSpec,
     });
-  }, [builtSpec, domainTags, licence, name, purposes, targetParams, targetTokens, tokenRegime]);
+  }, [builtSpec, domainTags, enableReasoning, enableToolCalling, licence, name, purposes, targetParams, targetTokens, tokenRegime]);
 
   // Debounced server preflight compose (gracefully falls back to local quotes if remote server predates continuous params)
   const composePayload = useMemo(
@@ -349,6 +368,9 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
       token_regime: tokenRegime,
       purposes,
       domain_tags: domainTags,
+      tool_calling: enableToolCalling,
+      reasoning: enableReasoning,
+      control_token_standard: 'nothingup-qwen3',
       licence,
       compute_tier: computeTier,
       from_scratch: true,
@@ -363,7 +385,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
       ...(shardedSelectedUserPacks.length > 0 ? { user_packs: shardedSelectedUserPacks } : {}),
       mode: 'intermediate',
     }),
-    [computeTier, domainTags, hull.model.preset, licence, name, plan.allocatedTokens, plan.bookcases, plan.shares, purposes, shardedSelectedUserPacks, targetParams, targetTokens, tokenRegime],
+    [computeTier, domainTags, enableReasoning, enableToolCalling, hull.model.preset, licence, name, plan.allocatedTokens, plan.bookcases, plan.shares, purposes, shardedSelectedUserPacks, targetParams, targetTokens, tokenRegime],
   );
 
   useEffect(() => {
@@ -800,6 +822,77 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
             </CollapsiblePanel>
           </Collapsible>
         )}
+
+        {/* Core Model Capabilities: Tool Calling & Reasoning */}
+        <div className="ss-sublabel">Core model capabilities (toggle on or off)</div>
+        <div className="bench-classes bench-classes-2" role="group" aria-label="Tool calling and reasoning options" style={{ marginBottom: 12 }}>
+          <button
+            type="button"
+            className="bench-class"
+            aria-pressed={enableToolCalling}
+            onClick={() => setEnableToolCalling((v) => !v)}
+          >
+            <div className="bench-class-top">
+              <strong>Tool Calling</strong>
+              <b className="bench-badge">{enableToolCalling ? 'Enabled · ✓' : 'Off'}</b>
+            </div>
+            <span>&lt;tools&gt; · &lt;tool_call&gt; · &lt;tool_response&gt;</span>
+            <em>
+              Trains structured function calling and argument schemas, declaring tool control tokens and prioritising{' '}
+              <code>Skills → Tools and the web</code> shelves.
+            </em>
+          </button>
+
+          <button
+            type="button"
+            className="bench-class"
+            aria-pressed={enableReasoning}
+            onClick={() => setEnableReasoning((v) => !v)}
+          >
+            <div className="bench-class-top">
+              <strong>Reasoning</strong>
+              <b className="bench-badge">{enableReasoning ? 'Enabled · ✓' : 'Off'}</b>
+            </div>
+            <span>&lt;think&gt; … &lt;/think&gt;</span>
+            <em>
+              Trains explicit step-by-step chain-of-thought reasoning traces, declaring reasoning control tokens and
+              prioritising <code>Skills → Logic and reasoning</code> &amp; <code>Mathematics</code> shelves.
+            </em>
+          </button>
+        </div>
+
+        <div className="ss-ctrl-strip" data-testid="scratch-control-tokens-note">
+          <div className="ss-ctrl-top">
+            <span>
+              <b>Control tokens (Nothing Up / Qwen 3 default):</b> {activeControlTokens.length} special pieces
+            </span>
+            {onSwitchToAdvanced && (
+              <button
+                type="button"
+                className="bench-link-btn"
+                onClick={() =>
+                  handleOverrideInAdvanced(
+                    `Carried ${formatWeightCount(hull.actualParams)} (${enableToolCalling ? 'Tool Calling' : 'No Tools'}, ${enableReasoning ? 'Reasoning' : 'No Reasoning'}) — select ChatML, Harmony, Llama 3, Gemma, DeepSeek, or custom control tokens below.`,
+                  )
+                }
+              >
+                Choose specific control token standard in Advanced →
+              </button>
+            )}
+          </div>
+          <div className="ss-ctrl-chips">
+            {activeControlTokens.map((tok) => (
+              <code key={tok} className="ss-ctrl-chip">
+                {tok}
+              </code>
+            ))}
+          </div>
+          <p className="ss-ctrl-hint">
+            Simple mode uses Nothing Up / Qwen 3 control tokens automatically based on your Tool Calling and Reasoning
+            switches. To pick ChatML, OpenAI Harmony, Llama 3, Gemma, DeepSeek, or custom control token standards, use
+            the <b>Advanced</b> tab.
+          </p>
+        </div>
 
         {/* Capability Purposes */}
         <div className="ss-sublabel">Capability purposes (select one or more)</div>

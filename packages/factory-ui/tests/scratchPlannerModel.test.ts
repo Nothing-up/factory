@@ -4,6 +4,8 @@ import {
   buildSimpleScratchSpec,
   competitiveTokenBudgets,
   computeContinuousScratchQuotes,
+  controlTokensFor,
+  detectControlTokenStandard,
   OFFLINE_LIBRARY_TREE,
   paramsToSlider,
   sliderToParams,
@@ -89,5 +91,21 @@ describe('Simple Scratch planner (100M -> 7B)', () => {
     });
     expect((spec.phases as unknown[]).length).toBe(3);
     expect((spec.model as { layers: number }).layers).toBe(40);
+  });
+
+  it('generates and detects control token standards based on toolCalling and reasoning toggles', () => {
+    const both = controlTokensFor('nothingup-qwen3', { toolCalling: true, reasoning: true });
+    expect(both).toContain('<tool_call>');
+    expect(both).toContain('<think>');
+    expect(detectControlTokenStandard(both)).toBe('nothingup-qwen3');
+
+    const noTools = controlTokensFor('nothingup-qwen3', { toolCalling: false, reasoning: true });
+    expect(noTools).not.toContain('<tool_call>');
+    expect(noTools).toContain('<think>');
+
+    const harmony = controlTokensFor('harmony', { toolCalling: true, reasoning: true });
+    expect(harmony).toContain('<|call|>');
+    expect(harmony).toContain('<|channel|>analysis');
+    expect(detectControlTokenStandard(harmony)).toBe('harmony');
   });
 });

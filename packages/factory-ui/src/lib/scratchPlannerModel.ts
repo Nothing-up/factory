@@ -18,6 +18,133 @@ export const MAX_PASSES_CAP = 4.0;
 
 export type WingKey = 'english' | 'knowledge' | 'skills' | 'conversation' | 'character';
 export type TokenRegimeKey = 'chinchilla' | 'competitive' | 'frontier' | 'custom';
+export type ControlTokenStandardKey =
+  | 'nothingup-qwen3'
+  | 'chatml'
+  | 'harmony'
+  | 'llama3'
+  | 'gemma'
+  | 'deepseek'
+  | 'minimal';
+
+export interface ControlTokenStandardDef {
+  id: ControlTokenStandardKey;
+  label: string;
+  shortLabel: string;
+  about: string;
+  base: readonly string[];
+  toolCalling: readonly string[];
+  reasoning: readonly string[];
+}
+
+export const CONTROL_TOKEN_STANDARDS: readonly ControlTokenStandardDef[] = [
+  {
+    id: 'nothingup-qwen3',
+    label: 'Nothing Up / Qwen 3 (Default)',
+    shortLabel: 'Nothing Up / Qwen 3',
+    about: 'Canonical Nothing Up dialect aligned with Qwen 3 (<tools>, <tool_call>, <tool_response>, <think>).',
+    base: ['<bos>', '<eos>', '<question>', '<answer>', '<end>'],
+    toolCalling: ['<tools>', '</tools>', '<tool_call>', '</tool_call>', '<tool_response>', '</tool_response>'],
+    reasoning: ['<think>', '</think>'],
+  },
+  {
+    id: 'chatml',
+    label: 'ChatML (OpenAI / Qwen)',
+    shortLabel: 'ChatML',
+    about: 'Standard <|im_start|>/<|im_end|> role framing with XML tool and <think> spans.',
+    base: ['<|endoftext|>', '<|im_start|>', '<|im_end|>'],
+    toolCalling: ['<tool_call>', '</tool_call>', '<tool_response>', '</tool_response>'],
+    reasoning: ['<think>', '</think>'],
+  },
+  {
+    id: 'harmony',
+    label: 'OpenAI Harmony (gpt-oss)',
+    shortLabel: 'OpenAI Harmony',
+    about: 'Channel-based OpenAI Harmony wire format (<|start|>, <|channel|>, <|message|>, <|call|>).',
+    base: ['<|start|>', '<|end|>', '<|message|>', '<|channel|>', '<|return|>'],
+    toolCalling: ['<|call|>', '<|constrain|>'],
+    reasoning: ['<|channel|>analysis', '<|channel|>final'],
+  },
+  {
+    id: 'llama3',
+    label: 'Meta Llama 3 / 3.2',
+    shortLabel: 'Llama 3',
+    about: 'Llama 3 header framing (<|start_header_id|>, <|eot_id|>) with <|python_tag|> tool calls.',
+    base: ['<|begin_of_text|>', '<|end_of_text|>', '<|start_header_id|>', '<|end_header_id|>', '<|eot_id|>'],
+    toolCalling: ['<|python_tag|>', '<|eom_id|>'],
+    reasoning: ['<think>', '</think>'],
+  },
+  {
+    id: 'gemma',
+    label: 'Google Gemma 2 / 3',
+    shortLabel: 'Gemma 2/3',
+    about: 'Gemma turn framing (<start_of_turn>/<end_of_turn>) with <start_function_call> and <thought>.',
+    base: ['<bos>', '<eos>', '<start_of_turn>', '<end_of_turn>'],
+    toolCalling: ['<start_function_call>', '<end_function_call>', '<start_function_response>', '<end_function_response>'],
+    reasoning: ['<thought>', '</thought>'],
+  },
+  {
+    id: 'deepseek',
+    label: 'DeepSeek R1 / V3',
+    shortLabel: 'DeepSeek R1/V3',
+    about: 'Full-width sentence/role delimiters with DeepSeek structured tool blocks and <think>.',
+    base: ['<｜begin▁of▁sentence｜>', '<｜end▁of▁sentence｜>', '<｜User｜>', '<｜Assistant｜>'],
+    toolCalling: [
+      '<｜tool▁calls▁begin｜>',
+      '<｜tool▁calls▁end｜>',
+      '<｜tool▁call▁begin｜>',
+      '<｜tool▁call▁end｜>',
+      '<｜tool▁outputs▁begin｜>',
+      '<｜tool▁outputs▁end｜>',
+    ],
+    reasoning: ['<think>', '</think>'],
+  },
+  {
+    id: 'minimal',
+    label: 'Minimal (Base Pretraining Only)',
+    shortLabel: 'Minimal',
+    about: 'Bare <bos>/<eos> document boundaries only — no chat, tool-calling, or reasoning tokens.',
+    base: ['<bos>', '<eos>'],
+    toolCalling: [],
+    reasoning: [],
+  },
+];
+
+export const CONTROL_TOKEN_STANDARD_MAP: Record<ControlTokenStandardKey, ControlTokenStandardDef> = Object.fromEntries(
+  CONTROL_TOKEN_STANDARDS.map((s) => [s.id, s]),
+) as Record<ControlTokenStandardKey, ControlTokenStandardDef>;
+
+export function controlTokensFor(
+  standard: ControlTokenStandardKey = 'nothingup-qwen3',
+  opts: { toolCalling?: boolean; reasoning?: boolean } = {},
+): string[] {
+  const std = CONTROL_TOKEN_STANDARD_MAP[standard] ?? CONTROL_TOKEN_STANDARD_MAP['nothingup-qwen3'];
+  const toolCalling = opts.toolCalling ?? true;
+  const reasoning = opts.reasoning ?? true;
+  const out = [...std.base];
+  if (toolCalling) {
+    for (const t of std.toolCalling) if (!out.includes(t)) out.push(t);
+  }
+  if (reasoning) {
+    for (const t of std.reasoning) if (!out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
+export function detectControlTokenStandard(symbols: readonly string[] | undefined): ControlTokenStandardKey | 'custom' {
+  if (!symbols || symbols.length === 0) return 'nothingup-qwen3';
+  const target = symbols.join('\0');
+  for (const std of CONTROL_TOKEN_STANDARDS) {
+    for (const tc of [true, false]) {
+      for (const re of [true, false]) {
+        if (controlTokensFor(std.id, { toolCalling: tc, reasoning: re }).join('\0') === target) {
+          return std.id;
+        }
+      }
+    }
+  }
+  return 'custom';
+}
 
 export const WING_KEYS: readonly WingKey[] = ['english', 'knowledge', 'skills', 'conversation', 'character'];
 
@@ -754,6 +881,7 @@ export function computeTargetWingShares(
   purposes: string[],
   domainTags: string[],
   selectedWings: WingKey[],
+  opts: { toolCalling?: boolean; reasoning?: boolean } = {},
 ): Record<string, number> {
   const pMap = new Map(CAPABILITY_PURPOSES.map((p) => [p.id, p]));
   const dMap = new Map(DOMAIN_TAGS.map((d) => [d.id, d]));
@@ -771,6 +899,8 @@ export function computeTargetWingShares(
       if (boost) acc[w as WingKey] += boost;
     }
   }
+  if (opts.toolCalling ?? true) acc.skills += 0.06;
+  if (opts.reasoning ?? true) acc.skills += 0.06;
   const allowed = new Set(selectedWings);
   let total = 0;
   for (const w of WING_KEYS) {
@@ -796,16 +926,25 @@ export function allocateLibrary(
     selectedWings: WingKey[];
     pinnedBookcases: string[];
     excludedBookcases: string[];
+    toolCalling?: boolean;
+    reasoning?: boolean;
   },
 ): LibraryAllocationPlan {
   const tree = normalizeLibraryTree(rawTree);
   const pMap = new Map(CAPABILITY_PURPOSES.map((p) => [p.id, p]));
   const dMap = new Map(DOMAIN_TAGS.map((d) => [d.id, d]));
+  const toolCalling = opts.toolCalling ?? true;
+  const reasoning = opts.reasoning ?? true;
 
   const priorityRooms = new Set<string>();
   for (const pid of opts.purposes) {
     const p = pMap.get(pid);
     if (p) for (const rk of p.priorityRooms) priorityRooms.add(rk);
+  }
+  if (toolCalling) priorityRooms.add('skills/tools-and-the-web');
+  if (reasoning) {
+    priorityRooms.add('skills/logic-and-reasoning');
+    priorityRooms.add('skills/mathematics');
   }
   const priorityBookcases = new Set<string>();
   for (const did of opts.domainTags) {
@@ -816,7 +955,10 @@ export function allocateLibrary(
   const pinned = new Set(opts.pinnedBookcases);
   const excluded = new Set(opts.excludedBookcases);
   const activeWings = new Set(opts.selectedWings);
-  const shares = computeTargetWingShares(opts.purposes, opts.domainTags, opts.selectedWings);
+  const shares = computeTargetWingShares(opts.purposes, opts.domainTags, opts.selectedWings, {
+    toolCalling,
+    reasoning,
+  });
 
   const wingsOut: WingAllocation[] = [];
   const flatPlan: LibraryAllocationPlan['bookcases'] = [];
@@ -1116,6 +1258,9 @@ export function buildSimpleScratchSpec(opts: {
   licence: LicenceKey;
   purposes: string[];
   domainTags: string[];
+  toolCalling?: boolean;
+  reasoning?: boolean;
+  controlTokenStandard?: ControlTokenStandardKey;
   plan: LibraryAllocationPlan;
   selectedQuote: ComputeTierQuote;
   userPacks?: string[];
@@ -1123,6 +1268,12 @@ export function buildSimpleScratchSpec(opts: {
   const t1 = Math.round(opts.targetTokens * 0.8);
   const t2 = Math.round(opts.targetTokens * 0.9);
   const t3 = Math.round(opts.targetTokens);
+  const toolCalling = opts.toolCalling ?? true;
+  const reasoning = opts.reasoning ?? true;
+  const symbols = controlTokensFor(opts.controlTokenStandard ?? 'nothingup-qwen3', {
+    toolCalling,
+    reasoning,
+  });
   return {
     name: opts.name.trim() || `${opts.hull.model.preset}-scratch`,
     seed: 42,
@@ -1137,6 +1288,7 @@ export function buildSimpleScratchSpec(opts: {
       vocab: opts.hull.vocab,
       byte_fallback: opts.hull.vocab <= 32768,
       split_digits: true,
+      symbols,
     },
     optim: { ...opts.hull.optim },
     data: {
@@ -1145,6 +1297,8 @@ export function buildSimpleScratchSpec(opts: {
       licence: opts.licence,
       target_tokens: t3,
       purposes: opts.purposes,
+      tool_calling: toolCalling,
+      reasoning,
       ...(opts.domainTags.length > 0 ? { domain_tags: opts.domainTags } : {}),
       shares: opts.plan.shares,
       library_plan: {
