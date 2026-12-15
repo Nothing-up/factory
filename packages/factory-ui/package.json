@@ -20,6 +20,8 @@
     "./lib/nedkelly/lora": "./src/lib/nedkelly/lora.ts",
     "./lib/nedkelly/gpu/webgpu": "./src/lib/nedkelly/gpu/webgpu.ts",
     "./lib/nedkelly/gpu/kernels": "./src/lib/nedkelly/gpu/kernels.ts",
+    "./lib/nedkelly/gpu/gdn_kernels": "./src/lib/nedkelly/gpu/gdn_kernels.ts",
+    "./lib/nedkelly/gpu/gdn_runtime": "./src/lib/nedkelly/gpu/gdn_runtime.ts",
     "./lib/specYaml": "./src/lib/specYaml.ts",
     "./lib/runSchema": "./src/lib/runSchema.ts",
     "./lib/contextStages": "./src/lib/contextStages.ts",

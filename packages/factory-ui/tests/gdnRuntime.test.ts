@@ -1,0 +1,224 @@
+import { describe, expect, it } from "vitest";
+import {
+  GDN_KERNELS,
+  NothingUpGDNCPU,
+  matvecQ4_0,
+  softplusGateScalar,
+  unpackQ4_0,
+  type GDNBundleManifest,
+  type LoadedQ4Tensor,
+} from "../src/lib/nedkelly/gpu/gdn_runtime";
+
+function packQ4_0JS(mat: Float32Array, rows: number, cols: number, groupSize = 32): LoadedQ4Tensor {
+  const wordsPerRow = cols / 8;
+  const groupsPerRow = cols / groupSize;
+  const packed = new Uint32Array(rows * wordsPerRow);
+  const scales = new Float32Array(rows * groupsPerRow);
+
+  for (let r = 0; r < rows; r++) {
+    for (let g = 0; g < groupsPerRow; g++) {
+      let maxAbs = 0;
+      const base = r * cols + g * groupSize;
+      for (let k = 0; k < groupSize; k++) {
+        const a = Math.abs(mat[base + k]);
+        if (a > maxAbs) maxAbs = a;
+      }
+      const scale = maxAbs / 7.0;
+      scales[r * groupsPerRow + g] = scale;
+      const inv = scale > 0 ? 1.0 / scale : 0.0;
+      for (let k = 0; k < groupSize; k += 8) {
+        let word = 0;
+        for (let j = 0; j < 8; j++) {
+          const q = Math.max(-8, Math.min(7, Math.round(mat[base + k + j] * inv)));
+          const u = (q + 8) & 0xf;
+          word |= u << (4 * j);
+        }
+        packed[r * wordsPerRow + (g * groupSize + k) / 8] = word >>> 0;
+      }
+    }
+  }
+  return { dtype: "q4_0", rows, cols, groupSize, packed, scales };
+}
+
+describe("Option C Q4_0 & Gated DeltaNet browser runtime", () => {
+  it("matches f32 matvec against dequantised Q4_0 weights to float32 precision", () => {
+    const rows = 16;
+    const cols = 64;
+    const w = new Float32Array(rows * cols);
+    for (let i = 0; i < w.length; i++) w[i] = Math.sin(i * 0.37) * 0.5;
+    const x = new Float32Array(cols);
+    for (let i = 0; i < cols; i++) x[i] = Math.cos(i * 0.19);
+
+    const q4 = packQ4_0JS(w, rows, cols, 32);
+    const deq = unpackQ4_0(q4);
+    const yQ4 = matvecQ4_0(q4, x);
+
+    for (let r = 0; r < rows; r++) {
+      let expected = 0;
+      for (let c = 0; c < cols; c++) expected += deq[r * cols + c] * x[c];
+      expect(Math.abs(yQ4[r] - expected)).toBeLessThan(1e-4);
+    }
+  });
+
+  it("computes softplus gate = 1.0 at x=0 and matches log2(1 + 2^x)", () => {
+    expect(softplusGateScalar(0)).toBeCloseTo(1.0, 6);
+    expect(softplusGateScalar(1)).toBeCloseTo(Math.log2(3), 6);
+    expect(softplusGateScalar(-2)).toBeCloseTo(Math.log2(1.25), 6);
+  });
+
+  it("exposes all required Option C WGSL shader entry points", () => {
+    for (const fn of [
+      "fn matvec_q4",
+      "fn embed_q4",
+      "fn rmsnorm",
+      "fn attn_gqa_nope_step",
+      "fn deltanet_step",
+      "fn swiglu",
+      "fn residual_add",
+    ]) {
+      expect(GDN_KERNELS).toContain(fn);
+    }
+  });
+
+  it("runs a multi-token autoregressive forward pass on a Q4_0 Option C hybrid (GDN + NoPE GQA) bundle", () => {
+    const V = 64;
+    const W = 32;
+    const F = 64;
+    const H = 2;
+    const KV = 1;
+    const hd = 16;
+    const D = 16;
+    const K = 4;
+    const layerTypes: Array<"linear_attention" | "full_attention"> = [
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "full_attention",
+    ];
+
+    const chunks: Uint8Array[] = [];
+    const tensors: GDNBundleManifest["tensors"] = {};
+    let offset = 0;
+
+    const pushAligned = (bytes: Uint8Array): number => {
+      const pad = (16 - (offset % 16)) % 16;
+      if (pad > 0) {
+        chunks.push(new Uint8Array(pad));
+        offset += pad;
+      }
+      const start = offset;
+      chunks.push(bytes);
+      offset += bytes.byteLength;
+      return start;
+    };
+
+    const addF32 = (name: string, shape: number[], fill: (i: number) => number) => {
+      const size = shape.reduce((a, b) => a * b, 1);
+      const arr = new Float32Array(size);
+      for (let i = 0; i < size; i++) arr[i] = fill(i);
+      const off = pushAligned(new Uint8Array(arr.buffer));
+      tensors[name] = { dtype: "f32", shape, offset: off, bytes: arr.byteLength };
+    };
+
+    const addQ4 = (name: string, rows: number, cols: number, seed: number) => {
+      const mat = new Float32Array(rows * cols);
+      for (let i = 0; i < mat.length; i++) mat[i] = Math.sin((i + 1) * 0.13 + seed) * 0.12;
+      const q4 = packQ4_0JS(mat, rows, cols, 32);
+      const pOff = pushAligned(new Uint8Array(q4.packed.buffer));
+      const sOff = pushAligned(new Uint8Array(q4.scales.buffer));
+      tensors[name] = {
+        dtype: "q4_0",
+        shape: [rows, cols],
+        group_size: 32,
+        offset: pOff,
+        bytes: q4.packed.byteLength,
+        scales_offset: sOff,
+        scales_bytes: q4.scales.byteLength,
+      };
+    };
+
+    addQ4("tok.weight", V, W, 1);
+    addF32("ln_f.weight", [W], () => 1.0);
+
+    layerTypes.forEach((kind, i) => {
+      addF32(`layers.${i}.ln1.weight`, [W], () => 1.0);
+      addF32(`layers.${i}.ln2.weight`, [W], () => 1.0);
+      addQ4(`layers.${i}.mlp.gate.weight`, F, W, 10 + i);
+      addQ4(`layers.${i}.mlp.up.weight`, F, W, 20 + i);
+      addQ4(`layers.${i}.mlp.down.weight`, W, F, 30 + i);
+      if (kind === "linear_attention") {
+        const inner = H * D;
+        addQ4(`layers.${i}.delta.qkv.weight`, 3 * inner, W, 40 + i);
+        addQ4(`layers.${i}.delta.b_proj.weight`, H, W, 50 + i);
+        addQ4(`layers.${i}.delta.a_proj.weight`, H, W, 60 + i);
+        addQ4(`layers.${i}.delta.z_proj.weight`, inner, W, 70 + i);
+        addQ4(`layers.${i}.delta.out_proj.weight`, W, inner, 80 + i);
+        addF32(`layers.${i}.delta.conv_w`, [3 * inner, K, 1], (k) => (k % K === K - 1 ? 0.5 : 0.1));
+        addF32(`layers.${i}.delta.conv_b`, [3 * inner], () => 0.0);
+        addF32(`layers.${i}.delta.A_log`, [H], () => 0.2);
+        addF32(`layers.${i}.delta.dt_bias`, [H], () => -1.5);
+        addF32(`layers.${i}.delta.norm.weight`, [D], () => 1.0);
+      } else {
+        addQ4(`layers.${i}.attn.q_proj.weight`, H * hd, W, 90 + i);
+        addQ4(`layers.${i}.attn.k_proj.weight`, KV * hd, W, 100 + i);
+        addQ4(`layers.${i}.attn.v_proj.weight`, KV * hd, W, 110 + i);
+        addQ4(`layers.${i}.attn.proj.weight`, W, H * hd, 120 + i);
+        addQ4(`layers.${i}.attn.gate_proj.weight`, H * hd, W, 130 + i);
+        addF32(`layers.${i}.attn.q_norm.weight`, [hd], () => 1.0);
+        addF32(`layers.${i}.attn.k_norm.weight`, [hd], () => 1.0);
+        addF32(`layers.${i}.attn.vmix`, [1], () => 0.4);
+      }
+    });
+
+    const buf = new ArrayBuffer(offset);
+    const view = new Uint8Array(buf);
+    let pos = 0;
+    for (const c of chunks) {
+      view.set(c, pos);
+      pos += c.byteLength;
+    }
+
+    const manifest: GDNBundleManifest = {
+      format: "nothingup-gdn-q4-v1",
+      group_size: 32,
+      total_bytes: offset,
+      model: {
+        vocab_size: V,
+        hidden_size: W,
+        intermediate_size: F,
+        num_hidden_layers: layerTypes.length,
+        layer_types: layerTypes,
+        num_attention_heads: H,
+        num_key_value_heads: KV,
+        head_dim: hd,
+        max_position_embeddings: 256,
+        rms_norm_eps: 1e-5,
+        positions: "nope",
+        rope_theta: 10000,
+        qk_norm: true,
+        value_residual: true,
+        attn_gate: "softplus",
+        feed_forward: "swiglu",
+        tie_word_embeddings: true,
+        deltanet_heads: H,
+        deltanet_head_dim: D,
+        deltanet_conv: K,
+        allow_neg_eigval: true,
+      },
+      tensors,
+    };
+
+    const rt = new NothingUpGDNCPU(manifest, buf);
+    const l0 = rt.step(1);
+    const l1 = rt.step(7);
+    const l2 = rt.step(19);
+    expect(l0.length).toBe(V);
+    expect(Array.from(l2).every((v) => Number.isFinite(v))).toBe(true);
+    // Statefulness: stepping token 7 after 1 should differ from stepping 7 from clean reset
+    rt.reset();
+    const lFresh7 = rt.step(7);
+    let diff = 0;
+    for (let i = 0; i < V; i++) diff += Math.abs(l1[i] - lFresh7[i]);
+    expect(diff).toBeGreaterThan(1e-3);
+  });
+});

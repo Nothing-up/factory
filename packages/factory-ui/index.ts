@@ -45,3 +45,14 @@ export { fetchLogin, useLogin, LOGIN_EVENT, type LoginState } from './src/lib/lo
 export type { JsonSchema, Problem } from './src/lib/runSchema';
 export type { HintKind } from './src/lib/specYaml';
 export { default as defaultRunSchema } from './src/data/run.schema.json';
+export {
+  GDN_KERNELS,
+  NothingUpGDNCPU,
+  matvecQ4_0,
+  softplusGateScalar,
+  unpackQ4_0,
+  type GDNBundleManifest,
+  type GDNModelConfig,
+  type GDNTensorEntry,
+  type LoadedQ4Tensor,
+} from './src/lib/nedkelly/gpu/gdn_runtime';
