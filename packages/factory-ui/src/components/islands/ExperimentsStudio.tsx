@@ -27,6 +27,88 @@ import {
   type CustomArm,
 } from '../../lib/experimentsModel';
 
+type LiveQueueJob = {
+  job_id: string;
+  position: number;
+  text: string;
+  kind?: string;
+  payload?: string | null;
+  lane: string;
+  ship?: string | null;
+  added_at?: string | null;
+  spec_id?: string | null;
+  visibility?: string;
+};
+
+type LiveAtSeaJob = {
+  id: number;
+  text: string;
+  lane: string;
+  seat?: number;
+  kind?: string;
+  name?: string | null;
+  run_id?: string | null;
+  started?: string | null;
+  ship?: string | null;
+  run_status?: string | null;
+  tokens_seen?: number | null;
+  wall_minutes?: number | null;
+  hardware?: string | null;
+};
+
+type LiveHistoryRow = {
+  id: number;
+  text: string;
+  lane?: string | null;
+  started?: string | null;
+  status?: string | null;
+  run?: string | null;
+  ship?: string | null;
+};
+
+type CoordinatorState = {
+  active: boolean;
+  last_heartbeat: string | null;
+  age_s: number | null;
+  stale_after_s?: number;
+  lanes?: Array<{
+    lane: string;
+    kind: string;
+    enabled: boolean;
+    seats: number;
+    line: string | null;
+    since: string | null;
+    updated_at: string | null;
+  }>;
+};
+
+type LiveJobsPayload = {
+  jobs?: LiveQueueJob[];
+  at_sea?: LiveAtSeaJob[];
+  recent?: LiveHistoryRow[];
+  queue?: { queued?: number; at_sea?: number };
+  coordinator?: CoordinatorState;
+  username?: string;
+  login?: boolean;
+  error?: string;
+};
+
+function fmtTokensShort(n?: number | null): string {
+  if (!n || n <= 0) return '0 tok';
+  if (n >= 1e9) return `${(n / 1e9).toFixed(2)}B tok`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M tok`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}k tok`;
+  return `${n} tok`;
+}
+
+function fmtAgeShort(ageS?: number | null): string {
+  if (ageS == null) return 'never';
+  if (ageS < 60) return `${ageS}s ago`;
+  if (ageS < 3600) return `${Math.floor(ageS / 60)}m ago`;
+  if (ageS < 86400) return `${Math.floor(ageS / 3600)}h ago`;
+  return `${Math.floor(ageS / 86400)}d ago`;
+}
+
 export default function ExperimentsStudio() {
   const [goalId, setGoalId] = useState<GoalId>('hull');
   const [cloudClassId, setCloudClassId] = useState<CloudClassId>('edith-70m');
@@ -45,6 +127,80 @@ export default function ExperimentsStudio() {
     arms: Array<{ hull_id: string; label: string; run_id: string; queue_line: string; target_tokens?: number }>;
   } | null>(null);
   const [copiedCli, setCopiedCli] = useState(false);
+
+  // Live S2 queue + running jobs + coordinator heartbeat
+  const [liveJobs, setLiveJobs] = useState<LiveQueueJob[]>([]);
+  const [liveAtSea, setLiveAtSea] = useState<LiveAtSeaJob[]>([]);
+  const [liveRecent, setLiveRecent] = useState<LiveHistoryRow[]>([]);
+  const [liveCoordinator, setLiveCoordinator] = useState<CoordinatorState | null>(null);
+  const [liveQueueTotals, setLiveQueueTotals] = useState<{ queued: number; at_sea: number } | null>(null);
+  const [liveSignedIn, setLiveSignedIn] = useState<boolean | null>(null);
+  const [queueLoading, setQueueLoading] = useState(false);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [showRecent, setShowRecent] = useState(false);
+
+  const loadLiveQueue = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setQueueLoading(true);
+    try {
+      const res = await fetch('/api/factory/jobs', { credentials: 'same-origin', cache: 'no-store' });
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) setLiveSignedIn(false);
+        return;
+      }
+      const data = (await res.json()) as LiveJobsPayload;
+      if (data.login) {
+        setLiveSignedIn(false);
+        return;
+      }
+      setLiveSignedIn(true);
+      setLiveJobs(data.jobs ?? []);
+      setLiveAtSea(data.at_sea ?? []);
+      setLiveRecent(data.recent ?? []);
+      setLiveCoordinator(data.coordinator ?? null);
+      setLiveQueueTotals({
+        queued: data.queue?.queued ?? (data.jobs?.length ?? 0),
+        at_sea: data.queue?.at_sea ?? (data.at_sea?.length ?? 0),
+      });
+    } catch {
+      // backend offline / static preview
+    } finally {
+      if (showSpinner) setQueueLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadLiveQueue(true);
+    const id = window.setInterval(() => {
+      void loadLiveQueue(false);
+    }, 10000);
+    return () => window.clearInterval(id);
+  }, [loadLiveQueue]);
+
+  const cancelQueuedJob = useCallback(
+    async (jobId: string) => {
+      setCancellingId(jobId);
+      try {
+        const res = await fetch('/api/factory/jobs/cancel', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ job_id: jobId }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { cancelled?: boolean; error?: string };
+        if (!res.ok || !data.cancelled) {
+          setNotice({ ok: false, text: data.error || `Could not cancel job ${jobId}.` });
+        } else {
+          setNotice({ ok: true, text: `Cancelled queued job ${jobId.slice(0, 10)}.` });
+          await loadLiveQueue(false);
+        }
+      } catch {
+        setNotice({ ok: false, text: 'Could not reach backend to cancel job.' });
+      } finally {
+        setCancellingId(null);
+      }
+    },
+    [loadLiveQueue],
+  );
 
   const activeGoal = useMemo(() => GOALS.find((g) => g.id === goalId) ?? GOALS[0], [goalId]);
   const cloudClass = useMemo(
@@ -302,6 +458,7 @@ export default function ExperimentsStudio() {
           ok: true,
           text: `✓ Queued ${arms.length}-arm Cloud GPU experiment (${sid}) under a $${hardCapUsd}.00 hard cap.`,
         });
+        void loadLiveQueue(false);
       } else {
         setLaunchedScreen(null);
         setNotice({ ok: false, text: data.error || 'Launch declined by Cloud Queue API.' });
@@ -314,7 +471,7 @@ export default function ExperimentsStudio() {
     } finally {
       setLaunching(false);
     }
-  }, [goalId, cloudClassId, estTotalUsd, hardCapUsd, arms, tokensPerArm, seed, armSlugs]);
+  }, [goalId, cloudClassId, estTotalUsd, hardCapUsd, arms, tokensPerArm, seed, armSlugs, loadLiveQueue]);
 
   const promoteArm = (arm: CustomArm, idx: number) => {
     const label = `Arm ${String.fromCharCode(65 + idx)}: ${armSummary(goalId, arm)}`;
@@ -345,6 +502,245 @@ export default function ExperimentsStudio() {
           </span>
         </p>
       </header>
+
+      {/* LIVE EXPERIMENT QUEUE & S2 COORDINATOR PROGRESS */}
+      {liveSignedIn && (
+        <section
+          className="bench-step"
+          aria-label="Live Experiment Queue and Progress"
+          style={{
+            borderColor:
+              liveAtSea.length > 0
+                ? 'rgba(52, 211, 153, 0.45)'
+                : liveJobs.length > 0 && liveCoordinator && !liveCoordinator.active
+                  ? 'rgba(251, 191, 36, 0.5)'
+                  : 'rgba(201, 162, 74, 0.28)',
+          }}
+        >
+          <div
+            className="bench-step-head"
+            style={{ marginBottom: liveAtSea.length > 0 || liveJobs.length > 0 || (liveCoordinator && !liveCoordinator.active) ? 10 : 0 }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0 }}>Live Experiment Queue &amp; Progress</h2>
+              {liveCoordinator && (
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '3px 9px',
+                    borderRadius: 999,
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    background: liveCoordinator.active ? 'rgba(16, 185, 129, 0.16)' : 'rgba(245, 158, 11, 0.16)',
+                    border: liveCoordinator.active
+                      ? '1px solid rgba(52, 211, 153, 0.5)'
+                      : '1px solid rgba(251, 191, 36, 0.5)',
+                    color: liveCoordinator.active ? '#6ee7b7' : '#fcd34d',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: '50%',
+                      background: liveCoordinator.active ? '#34d399' : '#f59e0b',
+                    }}
+                  />
+                  {liveCoordinator.active
+                    ? `S2 Coordinator Online · ${fmtAgeShort(liveCoordinator.age_s)}`
+                    : `S2 Coordinator Offline${liveCoordinator.last_heartbeat ? ` · last seen ${fmtAgeShort(liveCoordinator.age_s)}` : ''}`}
+                </span>
+              )}
+              <span style={{ fontSize: 12, color: '#a89a84' }}>
+                {liveQueueTotals?.at_sea ?? liveAtSea.length} running · {liveQueueTotals?.queued ?? liveJobs.length} queued
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              {liveRecent.length > 0 && (
+                <button type="button" className="bench-tool" onClick={() => setShowRecent((v) => !v)}>
+                  {showRecent ? 'Hide History' : `Recent (${liveRecent.length})`}
+                </button>
+              )}
+              <button type="button" className="bench-tool" disabled={queueLoading} onClick={() => void loadLiveQueue(true)}>
+                {queueLoading ? 'Refreshing…' : 'Refresh'}
+              </button>
+            </div>
+          </div>
+
+          {liveJobs.length > 0 && liveCoordinator && !liveCoordinator.active && (
+            <div
+              role="status"
+              style={{
+                marginBottom: 10,
+                padding: '9px 12px',
+                borderRadius: 8,
+                background: 'rgba(245, 158, 11, 0.12)',
+                border: '1px solid rgba(251, 191, 36, 0.42)',
+                color: '#fde68a',
+                fontSize: 12.5,
+              }}
+            >
+              <strong>Waiting for S2 Coordinator:</strong> {liveJobs.length} arm{liveJobs.length === 1 ? '' : 's'} are
+              saved in Postgres and ready to sail, but no S2 coordinator heartbeat has been received in the last 3
+              minutes. Start <code>thorp-coordinator</code> (or run <code>nothingup coordinator --keep</code>) with{' '}
+              <code>VAST_API_KEY</code> to begin hiring Vast.ai GPUs.
+            </div>
+          )}
+
+          {liveAtSea.length > 0 && (
+            <div style={{ display: 'grid', gap: 6, marginBottom: liveJobs.length > 0 ? 10 : 0 }}>
+              {liveAtSea.map((r) => (
+                <div
+                  key={`sea-${r.id}`}
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    background: 'rgba(16, 185, 129, 0.1)',
+                    border: '1px solid rgba(52, 211, 153, 0.35)',
+                    fontSize: 12.5,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        padding: '2px 7px',
+                        borderRadius: 999,
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                        background: 'rgba(16, 185, 129, 0.25)',
+                        color: '#6ee7b7',
+                      }}
+                    >
+                      RUNNING · {r.lane.toUpperCase()}
+                    </span>
+                    <strong style={{ color: '#ecfdf5' }}>{r.name || r.text}</strong>
+                    {r.hardware && <span style={{ color: '#a7f3d0', fontSize: 11.5 }}>{r.hardware}</span>}
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                      fontSize: 11.5,
+                      color: '#d1fae5',
+                    }}
+                  >
+                    {r.tokens_seen != null && <span>{fmtTokensShort(r.tokens_seen)}</span>}
+                    {r.wall_minutes != null && <span>{r.wall_minutes.toFixed(1)} min</span>}
+                    {r.run_id && <span style={{ opacity: 0.75 }}>{r.run_id.slice(0, 10)}</span>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {liveJobs.length > 0 ? (
+            <div style={{ display: 'grid', gap: 6 }}>
+              {liveJobs.map((j, idx) => (
+                <div
+                  key={j.job_id}
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    background: 'rgba(201, 162, 74, 0.06)',
+                    border: '1px solid rgba(201, 162, 74, 0.22)',
+                    fontSize: 12.5,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span
+                      style={{
+                        padding: '2px 7px',
+                        borderRadius: 999,
+                        fontSize: 10.5,
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
+                        background:
+                          liveCoordinator && !liveCoordinator.active
+                            ? 'rgba(245, 158, 11, 0.2)'
+                            : 'rgba(201, 162, 74, 0.2)',
+                        color: liveCoordinator && !liveCoordinator.active ? '#fcd34d' : '#f3d48a',
+                      }}
+                    >
+                      #{idx + 1} · {liveCoordinator && !liveCoordinator.active ? 'WAITING' : 'QUEUED'} ·{' '}
+                      {j.lane.toUpperCase()}
+                    </span>
+                    <code style={{ color: '#fff8ec', fontSize: 12 }}>{j.payload || j.text}</code>
+                    {j.ship && <span style={{ color: '#a89a84', fontSize: 11.5 }}>{j.ship}</span>}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    {j.spec_id && (
+                      <span
+                        style={{
+                          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                          fontSize: 11,
+                          color: '#a89a84',
+                        }}
+                      >
+                        spec {j.spec_id.slice(0, 10)}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="bench-tool"
+                      disabled={cancellingId === j.job_id}
+                      onClick={() => void cancelQueuedJob(j.job_id)}
+                      style={{ padding: '3px 9px', fontSize: 11.5 }}
+                    >
+                      {cancellingId === j.job_id ? 'Cancelling…' : 'Cancel'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : liveAtSea.length === 0 ? (
+            <p style={{ margin: '8px 0 0', fontSize: 12.5, color: '#8b7a5e' }}>
+              No experiments currently queued or running. Configure arms below and click <b>Run Experiment</b> to queue a
+              Vast.ai bake-off.
+            </p>
+          ) : null}
+
+          {showRecent && liveRecent.length > 0 && (
+            <div style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(201,162,74,0.16)', display: 'grid', gap: 5 }}>
+              <div style={{ fontSize: 11.5, color: '#a89a84', fontWeight: 600 }}>Recent Completed / Ended Queue Lines</div>
+              {liveRecent.map((h) => (
+                <div
+                  key={`hist-${h.id}`}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 8,
+                    fontSize: 11.5,
+                    color: '#a89a84',
+                    padding: '4px 8px',
+                    background: 'rgba(255,255,255,0.02)',
+                    borderRadius: 6,
+                  }}
+                >
+                  <code style={{ color: '#d4c8b4' }}>{h.text}</code>
+                  <span>
+                    {h.status ?? 'done'} {h.started ? `· ${h.started}` : ''}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* STEP 1: GOAL-FIRST EXPERIMENT PICKER */}
       <section className="bench-step">
