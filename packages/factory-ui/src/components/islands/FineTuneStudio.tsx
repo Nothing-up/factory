@@ -30,10 +30,13 @@ import {
   COMMERCIAL_TERMS_CLIENT_LICENSES,
   REVENUE_CAPPED_CLIENT_LICENSES,
   fallbackBrowserHfPreflight,
+  TRAIN_SCOPES,
   type BaseLane,
   type PostureKey,
   type MethodKey,
   type ComputeTierKey,
+  type Modality,
+  type TrainScope,
   type NothingUpBaseCard,
   type LaneStatus,
   type FineTuneMethod,
@@ -69,6 +72,7 @@ export default function FineTuneStudio() {
   // Advanced post-training controls (migrated from Advanced Yard Sections 4 & 5)
   const [loraRank, setLoraRank] = useState(16);
   const [loraAlpha, setLoraAlpha] = useState(32);
+  const [trainScope, setTrainScope] = useState<TrainScope>('decoder_and_projector');
   const [enableDecaySoup, setEnableDecaySoup] = useState(false);
   const [lrScale, setLrScale] = useState('0.1');
   const [assistantMask, setAssistantMask] = useState(true);
@@ -158,6 +162,18 @@ export default function FineTuneStudio() {
       void inspectHfRepo(hfInput);
     }
   }, [baseLane, hfData, hfInput, inspectHfRepo]);
+
+  useEffect(() => {
+    if (hfData?.default_train_scope) {
+      setTrainScope(hfData.default_train_scope);
+    }
+  }, [hfData?.repo_id, hfData?.default_train_scope]);
+
+  const activeModalities: Modality[] = useMemo(() => {
+    if (baseLane === 'huggingface' && hfData?.modalities?.length) return hfData.modalities;
+    return ['text'];
+  }, [baseLane, hfData]);
+  const isMultimodalBase = activeModalities.length > 1;
 
   const activeNuBase = useMemo(
     () => NOTHINGUP_BASES.find((b) => b.id === nuBaseId) || NOTHINGUP_BASES[1],
@@ -275,9 +291,14 @@ export default function FineTuneStudio() {
                 model_type: hfData.model_type,
                 license: hfData.license_tag,
                 method,
+                modalities: activeModalities,
+                train_scope: isMultimodalBase ? trainScope : 'decoder_only',
                 lora: method === 'lora' ? { rank: loraRank, alpha: loraAlpha } : undefined,
               }
             : undefined,
+        modalities: isMultimodalBase
+          ? { inputs: activeModalities, train_scope: trainScope }
+          : undefined,
         licence: posture,
         repair: { target: repairTarget, method: activeMethod.repair },
         method_id: activeMethod.id,
@@ -537,7 +558,9 @@ export default function FineTuneStudio() {
                   </strong>
                   <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 11.5, color: '#e8dcc4' }}>
                     {hfData.params_label ? `${hfData.params_label} · ` : ''}
-                    {hfData.model_type || 'unknown'} · licence: {hfData.license_tag || 'unknown'}
+                    {hfData.model_type || 'unknown'}
+                    {hfData.modalities?.length ? ` · ${hfData.modalities.join(' + ')}` : ''} · licence:{' '}
+                    {hfData.license_tag || 'unknown'}
                   </span>
                 </div>
                 <p style={{ margin: 0, fontSize: 13, color: '#fff8ec' }}>{hfData.summary || hfData.error}</p>
@@ -623,16 +646,20 @@ export default function FineTuneStudio() {
 
         <div className="bench-grid2">
           <div className="bench-field">
-            <label htmlFor="ft-upload">Quick-attach your own training file (.jsonl, .md, .txt, .csv)</label>
+            <label htmlFor="ft-upload">
+              {isMultimodalBase
+                ? 'Quick-attach your training file or media bundle (.jsonl, .zip, images, audio, .md, .txt, .csv)'
+                : 'Quick-attach your own training file (.jsonl, .md, .txt, .csv)'}
+            </label>
             <input
               id="ft-upload"
               type="file"
-              accept=".jsonl,.json,.md,.txt,.csv"
+              accept={isMultimodalBase ? '.jsonl,.json,.zip,.png,.jpg,.jpeg,.webp,.wav,.flac,.mp3,.md,.txt,.csv' : '.jsonl,.json,.md,.txt,.csv'}
               onChange={(e) => setInlineFileName(e.target.files?.[0]?.name || '')}
             />
             {inlineFileName && (
               <span className="bench-ok" style={{ margin: 0 }}>
-                Staged `{inlineFileName}` — auto-sharded via <code>tokenisers: [auto]</code>.
+                Staged `{inlineFileName}` — {isMultimodalBase ? 'canonical multimodal JSONL + AutoProcessor collation.' : <>auto-sharded via <code>tokenisers: [auto]</code>.</>}
               </span>
             )}
           </div>
@@ -682,9 +709,35 @@ export default function FineTuneStudio() {
       <section className="bench-step">
         <h2>3 · Fine-tuning method {mode === 'advanced' ? '& advanced post-training' : ''}</h2>
         <p className="said">
-          Every method the kernel supports. Hugging Face models run LoRA and full SFT today (through mlx_lm); the
-          reinforcement, preference and distillation methods run on Nothing Up bases.
+          Every method the kernel supports. Hugging Face models run LoRA and full SFT today (through mlx_lm / mlx_vlm
+          and PyTorch/PEFT); the reinforcement, preference and distillation methods run on Nothing Up bases.
         </p>
+        {isMultimodalBase && (
+          <div className="bench-wing-card" style={{ marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 8 }}>
+              <strong style={{ color: '#fff8ec' }}>
+                Multimodal Training Scope ({activeModalities.join(' + ')})
+              </strong>
+              <span style={{ fontSize: 12, color: '#a8977a' }}>
+                Controls which towers unfreeze and receive LoRA / gradient updates
+              </span>
+            </div>
+            <div className="bench-classes">
+              {TRAIN_SCOPES.map((sc) => (
+                <button
+                  key={sc.id}
+                  type="button"
+                  className="bench-class"
+                  aria-pressed={trainScope === sc.id}
+                  onClick={() => setTrainScope(sc.id)}
+                >
+                  <strong>{sc.label}</strong>
+                  <em>{sc.about}</em>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="ftm-groups">
           {METHOD_GROUPS.map((g) => (
             <div key={g.id} className="ftm-group">

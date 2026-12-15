@@ -7,6 +7,7 @@
 
 import { useMemo, useState } from 'react';
 import catalogue from '../../data/hf-finetune-catalogue.json';
+import { inferVariantModalities } from '../../lib/fineTuneModel';
 import '../../styles/hfcat.css';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 
@@ -63,6 +64,7 @@ export default function HfModelCatalogue({ selectedRepo, onPick }: { selectedRep
   const [band, setBand] = useState<Band>('all');
   const [commercialOnly, setCommercialOnly] = useState(false);
   const [readyOnly, setReadyOnly] = useState(false);
+  const [multimodalOnly, setMultimodalOnly] = useState(false);
   const [openId, setOpenId] = useState<string>(FAMILIES[0]?.id ?? '');
 
   const families = useMemo(() => {
@@ -73,10 +75,11 @@ export default function HfModelCatalogue({ selectedRepo, onPick }: { selectedRep
         (v) =>
           test(v.params_b) &&
           (!commercialOnly || v.commercial === 'yes' || v.commercial === 'limited') &&
-          (!readyOnly || v.kernel === 'ready'),
+          (!readyOnly || v.kernel === 'ready') &&
+          (!multimodalOnly || inferVariantModalities(v.arch, v.repo).length > 1),
       ),
     }));
-  }, [band, commercialOnly, readyOnly]);
+  }, [band, commercialOnly, readyOnly, multimodalOnly]);
 
   const totalShown = families.reduce((n, f) => n + f.shown.length, 0);
 
@@ -100,6 +103,9 @@ export default function HfModelCatalogue({ selectedRepo, onPick }: { selectedRep
         <button type="button" className="bench-tool" aria-pressed={readyOnly} onClick={() => setReadyOnly((x) => !x)}>
           Kernel ready only
         </button>
+        <button type="button" className="bench-tool" aria-pressed={multimodalOnly} onClick={() => setMultimodalOnly((x) => !x)}>
+          Multimodal only
+        </button>
         <span className="hfcat-count">{totalShown} variants</span>
       </div>
 
@@ -120,6 +126,7 @@ export default function HfModelCatalogue({ selectedRepo, onPick }: { selectedRep
                   {f.shown.map((v) => {
                     const c = commercialTag(v);
                     const k = kernelTag(v);
+                    const mods = inferVariantModalities(v.arch, v.repo);
                     const blocked = v.kernel === 'gated';
                     const greyed = blocked || v.commercial === 'no';
                     return (
@@ -140,6 +147,8 @@ export default function HfModelCatalogue({ selectedRepo, onPick }: { selectedRep
                         <div className="hfcat-tags">
                           <span className={`hfcat-tag ${c.cls}`} title={v.licence}>{c.text}</span>
                           <span className={`hfcat-tag ${k.cls}`} title={v.arch}>{k.text}</span>
+                          {mods.includes('image') && <span className="hfcat-tag ok" title="Vision + Text">Vision</span>}
+                          {mods.includes('audio') && <span className="hfcat-tag ok" title="Audio + Text">Audio</span>}
                           <span className="hfcat-tag">{fmtCtx(v.context)}</span>
                           {multiNode(v) && <span className="hfcat-tag warn">Multi-node</span>}
                         </div>

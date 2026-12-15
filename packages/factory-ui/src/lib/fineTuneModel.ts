@@ -6,6 +6,49 @@ export type BaseLane = 'nothingup' | 'huggingface';
 export type PostureKey = 'commercial' | 'research';
 export type MethodKey = 'lora' | 'full_sft' | 'rlvr';
 export type ComputeTierKey = 'economy' | 'balanced' | 'fast';
+export type Modality = 'text' | 'image' | 'audio';
+export type TrainScope = 'decoder_only' | 'decoder_and_projector' | 'all_towers';
+
+export const TRAIN_SCOPES: readonly { id: TrainScope; label: string; about: string }[] = [
+  {
+    id: 'decoder_and_projector',
+    label: 'Decoder + Multimodal Projector (Recommended)',
+    about: 'Freezes vision/audio encoders while adapting the multimodal projector and text decoder.',
+  },
+  {
+    id: 'decoder_only',
+    label: 'Text Decoder Only',
+    about: 'Freezes encoders and projectors; lowest VRAM for text-focused adaptation on a multimodal checkpoint.',
+  },
+  {
+    id: 'all_towers',
+    label: 'All Towers (Encoders + Projector + Decoder)',
+    about: 'Unfreezes vision/audio encoders alongside the decoder for specialized imagery or acoustic domains.',
+  },
+];
+
+const VISION_MODEL_TYPES = new Set([
+  'qwen3_5', 'qwen3_5_moe', 'gemma4', 'gemma3', 'mistral3', 'ministral3',
+  'qwen2_vl', 'qwen2_5_vl', 'smolvlm', 'pixtral', 'llava', 'idefics3',
+]);
+const AUDIO_MODEL_TYPES = new Set(['qwen2_audio', 'voxtral', 'ultravox']);
+
+export function inferVariantModalities(arch: string, repo = ''): Modality[] {
+  const mods: Modality[] = ['text'];
+  const a = arch || '';
+  const r = repo.toLowerCase();
+  if (
+    a.endsWith('ForConditionalGeneration') ||
+    /vision|vl|vlm|pixtral|llava/i.test(a) ||
+    /smolvlm|qwen2(\.5)?-vl|pixtral/i.test(r)
+  ) {
+    mods.push('image');
+  }
+  if (/audio|voxtral|ultravox/i.test(a) || /gemma-4-e[24]b|audio|voxtral/i.test(r)) {
+    mods.push('audio');
+  }
+  return mods;
+}
 
 export interface NothingUpBaseCard {
   id: string;
@@ -127,6 +170,9 @@ export interface HfPreflightData {
   gated?: boolean;
   architectures?: string[];
   model_type?: string;
+  modalities?: Modality[];
+  multimodal?: boolean;
+  default_train_scope?: TrainScope;
   params_label?: string;
   context_length?: number;
   vocab_size?: number;
@@ -151,6 +197,8 @@ export const SUPPORTED_CLIENT_TYPES = new Set([
   // 8 Dec 2026: proven on mlx_lm 0.32.2 by a 10-step LoRA smoke test (mirrors backend hf_preflight)
   'qwen3_5', 'qwen3_5_moe', 'gemma4', 'mistral3', 'ministral3', 'smollm3', 'granite', 'granitemoehybrid', 'nemotron_h',
   'lfm2', 'olmo3', 'glm4_moe_lite', 'gpt_oss',
+  // Multimodal vision-language & audio-language model types
+  'gemma3', 'qwen2_vl', 'qwen2_5_vl', 'smolvlm', 'pixtral', 'llava', 'idefics3', 'qwen2_audio', 'voxtral',
 ]);
 export const PERMISSIVE_CLIENT_LICENSES = new Set([
   'apache-2.0', 'mit', 'bsd-2-clause', 'bsd-3-clause', 'cc0-1.0', 'odc-by', 'cc-by-4.0', 'unlicense', 'isc',
@@ -215,6 +263,23 @@ export async function fallbackBrowserHfPreflight(repoId: string): Promise<HfPref
   const revenueCap = REVENUE_CAPPED_CLIENT_LICENSES[licTag];
   const permissive = PERMISSIVE_CLIENT_LICENSES.has(licTag) || COMMERCIAL_TERMS_CLIENT_LICENSES.has(licTag) || Boolean(revenueCap);
   const supported = SUPPORTED_CLIENT_TYPES.has(modelType);
+  const pipelineTag = String(meta.pipeline_tag || '').toLowerCase();
+  const modalities: Modality[] = ['text'];
+  const hasVision =
+    Boolean(cfg.vision_config) ||
+    VISION_MODEL_TYPES.has(modelType) ||
+    pipelineTag === 'image-text-to-text' ||
+    pipelineTag === 'any-to-any' ||
+    archs.some((a) => /Vision|VL|VLM/.test(a));
+  const hasAudio =
+    Boolean(cfg.audio_config) ||
+    AUDIO_MODEL_TYPES.has(modelType) ||
+    pipelineTag === 'audio-text-to-text' ||
+    pipelineTag === 'any-to-any';
+  if (hasVision) modalities.push('image');
+  if (hasAudio) modalities.push('audio');
+  const isMultimodal = modalities.length > 1;
+  const defaultTrainScope: TrainScope = isMultimodal ? 'decoder_and_projector' : 'decoder_only';
   const archDisplay = archs.length ? archs.join(', ') : modelType;
   const issueQs = new URLSearchParams({
     title: `Support HF architecture: ${archDisplay} (${cleaned})`,
@@ -229,6 +294,9 @@ export async function fallbackBrowserHfPreflight(repoId: string): Promise<HfPref
     gated: false,
     architectures: archs,
     model_type: modelType,
+    modalities,
+    multimodal: isMultimodal,
+    default_train_scope: defaultTrainScope,
     params_label: paramsLabel,
     license_tag: licTag,
     commercial_tier: permissive ? 'amber' : 'red',
