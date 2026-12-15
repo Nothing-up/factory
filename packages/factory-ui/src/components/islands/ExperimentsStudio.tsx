@@ -190,7 +190,7 @@ export default function ExperimentsStudio() {
 
   const cliCommand = useMemo(
     () =>
-      `uv run --project backend thorp experiment --goal ${goalId} --ship ${cloudClassId} --tokens ${
+      `nothingup experiment --axis ${goalId} --ship ${cloudClassId} --tokens ${
         goalId === 'post-train' ? '50M-ft' : tokensPerArm
       } --seed ${seed} --cap-usd ${hardCapUsd} --arms ${armSlugs.join(',')}`,
     [goalId, cloudClassId, tokensPerArm, seed, hardCapUsd, armSlugs],
@@ -206,6 +206,8 @@ export default function ExperimentsStudio() {
         goalId === 'hull'
           ? {
               ship: cloudClassId,
+              tokens_per_arm: tokensPerArm,
+              seed,
               quote_usd: estTotalUsd,
               hard_cap_usd: hardCapUsd,
               confirmed: true,
@@ -244,26 +246,37 @@ export default function ExperimentsStudio() {
         body: JSON.stringify(body),
       });
       const txt = await res.text();
-      if (!res.ok || !txt) {
+      let data: { launched?: boolean; registered?: boolean; screen_id?: string; error?: string; login?: boolean } = {};
+      if (txt) {
+        try {
+          data = JSON.parse(txt);
+        } catch {
+          data = { error: txt.slice(0, 220) };
+        }
+      }
+      if (!res.ok) {
         setNotice({
           ok: false,
-          text: `Live Cloud Queue API (:8787) is offline — your ${arms.length}-arm Cloud GPU command is ready to copy below.`,
+          text:
+            data.error ||
+            (res.status === 401 || res.status === 403 || data.login
+              ? 'Sign in as operator/founder first (/login) to launch Cloud GPU experiments.'
+              : `Cloud Queue API returned HTTP ${res.status} — copy the CLI command above to run directly.`),
         });
         return;
       }
-      const data = JSON.parse(txt) as { launched?: boolean; registered?: boolean; screen_id?: string; error?: string };
       if (data.launched || data.registered) {
         setNotice({
           ok: true,
           text: `${arms.length}-arm Cloud GPU experiment queued (${data.screen_id || goalId}) under a $${hardCapUsd} hard cap.`,
         });
       } else {
-        setNotice({ ok: false, text: data.error || 'Sign in as founder/operator to launch cloud experiments.' });
+        setNotice({ ok: false, text: data.error || 'Launch declined by Cloud Queue API.' });
       }
-    } catch {
+    } catch (err) {
       setNotice({
         ok: false,
-        text: 'Cloud Queue API unreachable — copy the reproducible CLI command below to run on Vast.ai.',
+        text: `Cloud Queue API request failed (${err instanceof Error ? err.message : 'network error'}) — copy the CLI command above.`,
       });
     } finally {
       setLaunching(false);
@@ -922,67 +935,57 @@ export default function ExperimentsStudio() {
         </div>
       </section>
 
-      {confirmOpen && (
-        <div
-          style={{
-            marginTop: 14,
-            padding: '14px 16px',
-            border: '1px solid #c9a24a',
-            background: 'rgba(201,162,74,0.08)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-          }}
-        >
-          <span style={{ fontSize: 13, color: '#fff8ec' }}>
-            Confirm launching <b>{arms.length} Cloud GPU arms</b> ({activeGoal.experimentType}) on{' '}
-            <b>{cloudClass.label}</b> — est. <b>${estTotalUsd.toFixed(2)}</b> (hard cap <b>${hardCapUsd}.00</b>)?
-          </span>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="bench-sail" disabled={launching} onClick={() => void launchCloudExperiment()}>
-              {launching ? 'Launching…' : 'Confirm Cloud Launch'}
+      {/* COMPACT STICKY READOUT (includes inline confirmation & live status notice so feedback is always visible) */}
+      <div className="bench-readout" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+        {notice && (
+          <p className={notice.ok ? 'bench-ok' : 'bench-error'} style={{ margin: 0 }}>
+            {notice.text}
+          </p>
+        )}
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div className="bench-facts">
+            <div className="bench-fact">
+              <b>{activeGoal.experimentType}</b>
+              <span>Experiment</span>
+            </div>
+            <div className="bench-fact">
+              <b>{arms.length} arms · {cloudClass.gpu.replace(' (Cloud)', '')}</b>
+              <span>Cloud GPUs</span>
+            </div>
+            <div className="bench-fact">
+              <b>~${estTotalUsd.toFixed(2)}</b>
+              <span>Est. Cost</span>
+            </div>
+            <div className="bench-fact">
+              <b>${hardCapUsd}.00 cap</b>
+              <span>Hard Stop</span>
+            </div>
+          </div>
+          {confirmOpen ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12.5, color: '#fff8ec' }}>
+                Launch <b>{arms.length} arms</b> (~${estTotalUsd.toFixed(2)}, cap ${hardCapUsd})?
+              </span>
+              <button type="button" className="bench-sail" disabled={launching} onClick={() => void launchCloudExperiment()}>
+                {launching ? 'Launching…' : 'Confirm Cloud Launch'}
+              </button>
+              <button type="button" className="bench-tool" onClick={() => setConfirmOpen(false)}>
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="bench-sail"
+              style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
+              disabled={launching}
+              onClick={() => setConfirmOpen(true)}
+            >
+              {launching ? 'Launching…' : `Run Experiment · ~$${estTotalUsd.toFixed(2)}`}
             </button>
-            <button type="button" className="bench-tool" onClick={() => setConfirmOpen(false)}>
-              Cancel
-            </button>
-          </div>
+          )}
         </div>
-      )}
-
-      {/* COMPACT STICKY READOUT */}
-      <div className="bench-readout">
-        <div className="bench-facts">
-          <div className="bench-fact">
-            <b>{activeGoal.experimentType}</b>
-            <span>Experiment</span>
-          </div>
-          <div className="bench-fact">
-            <b>{arms.length} arms · {cloudClass.gpu.replace(' (Cloud)', '')}</b>
-            <span>Cloud GPUs</span>
-          </div>
-          <div className="bench-fact">
-            <b>~${estTotalUsd.toFixed(2)}</b>
-            <span>Est. Cost</span>
-          </div>
-          <div className="bench-fact">
-            <b>${hardCapUsd}.00 cap</b>
-            <span>Hard Stop</span>
-          </div>
-        </div>
-        <button
-          type="button"
-          className="bench-sail"
-          style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
-          disabled={launching}
-          onClick={() => setConfirmOpen(true)}
-        >
-          Run Experiment · ~${estTotalUsd.toFixed(2)}
-        </button>
       </div>
-
-      {notice && <p className={notice.ok ? 'bench-ok' : 'bench-error'}>{notice.text}</p>}
     </div>
   );
 }
