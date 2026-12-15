@@ -19,16 +19,27 @@ describe('Simple Scratch planner (100M -> 7B)', () => {
     expect(sliderToParams(paramsToSlider(1_000_000_000))).toBe(1_000_000_000);
   });
 
-  it('synthesizes FP8-aligned 4:1 GDN+NoPE hulls with auto tokenisers across 100M-7B', () => {
+  it('synthesizes FP8-aligned deep-and-thin 4:1 GDN+NoPE hulls (Option C at 100M) with AdamW+Muon across 100M-7B', () => {
     for (const target of [100e6, 250e6, 500e6, 1e9, 2e9, 3e9, 4e9, 7e9]) {
       const hull = synthesizeHull(target);
       expect(hull.model.width % 128).toBe(0);
+      expect(hull.model.layers).toBeGreaterThanOrEqual(25);
       expect(hull.model.layers % 5).toBe(0);
+      expect(hull.model.head_dim).toBe(128);
+      expect(hull.model.attn_gate).toBe('softplus');
+      expect(hull.model.value_residual).toBe(true);
+      expect(hull.optim.name).toBe('adamw+muon');
       expect(hull.ffnHidden % 128).toBe(0);
       expect(hull.model.positions).toBe('nope');
       expect(hull.model.pattern).toContain('deltanet:neg_eigval');
     }
-    expect(synthesizeHull(100e6).tokeniserPreset).toBe('byte-bpe-32k');
+    const h100 = synthesizeHull(100e6);
+    expect(h100.model.layers).toBe(25);
+    expect(h100.model.width).toBe(512);
+    expect(h100.model.heads).toBe(4);
+    expect(h100.model.kv_heads).toBe(2);
+    expect(h100.ffnHidden).toBe(1408);
+    expect(h100.tokeniserPreset).toBe('byte-bpe-32k');
     expect(synthesizeHull(1e9).tokeniserPreset).toBe('byte-bpe-49k');
     expect(synthesizeHull(7e9).tokeniserPreset).toBe('byte-bpe-65k');
   });

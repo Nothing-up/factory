@@ -689,23 +689,23 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
           <div className="ss-arch-grid">
             <div className="ss-arch-metric">
               <span>Backbone pattern</span>
-              <b>4× GDN + 1× NoPE</b>
-              <small>hd={hull.model.head_dim} · {hull.model.heads}Q / {hull.model.kv_heads}KV GQA</small>
+              <b>4× GDN + 1× Gated NoPE</b>
+              <small>hd={hull.model.head_dim} · {hull.model.heads}Q / {hull.model.kv_heads}KV GQA · {hull.model.layers / 5} NoPE layers</small>
             </div>
             <div className="ss-arch-metric">
-              <span>Feed-forward &amp; norm</span>
+              <span>Feed-forward &amp; stability</span>
               <b>SwiGLU ({hull.ffnHidden.toLocaleString()})</b>
-              <small>RMSNorm · QK-Norm{hull.model.mtp ? ' · MTP-1' : ''} · FP8 %128</small>
+              <small>RMSNorm · QK-Norm · Softplus Gate · ValRes{hull.model.mtp ? ' · MTP-1' : ''}</small>
             </div>
             <div className="ss-arch-metric">
               <span>Auto tokeniser</span>
               <b>{hull.tokeniserLabel}</b>
-              <small>{hull.vocab.toLocaleString()} vocab · {hull.embedSharePct}% embed share</small>
+              <small>{hull.vocab.toLocaleString()} vocab · {hull.embedSharePct}% embed ({formatWeightCount(hull.nonEmbedParams)} body)</small>
             </div>
             <div className="ss-arch-metric">
               <span>Optimiser &amp; context</span>
-              <b>WSD-Slope · 8,192 ctx</b>
-              <small>LR {hull.optim.lr} · {(hull.optim.batch_tokens / 1024).toFixed(0)}k batch tok</small>
+              <b>AdamW + Muon · 8,192 ctx</b>
+              <small>Muon {hull.optim.muon.lr} / AdamW {hull.optim.lr} · WSD-Slope · {(hull.optim.batch_tokens / 1024).toFixed(0)}k batch</small>
             </div>
           </div>
 

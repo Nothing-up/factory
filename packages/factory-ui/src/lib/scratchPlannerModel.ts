@@ -88,6 +88,8 @@ export interface SynthesizedHull {
     ffn_ratio: number;
     context: number;
     pattern: string;
+    attn_gate: 'softplus';
+    value_residual: true;
     feed_forward: 'swiglu';
     norm: 'rmsnorm';
     positions: 'nope';
@@ -96,12 +98,20 @@ export interface SynthesizedHull {
     mtp?: number;
   };
   optim: {
+    name: 'adamw+muon';
     lr: number;
     betas: [number, number];
     weight_decay: number;
     grad_clip: number;
     batch_tokens: number;
     schedule: 'wsd-slope';
+    muon: {
+      lr: number;
+      momentum: number;
+      weight_decay: number;
+      rms_match: true;
+      decoupled_wd: true;
+    };
   };
 }
 
@@ -118,18 +128,19 @@ interface HullAnchor {
   vocab: number;
   mtp: number;
   lr: number;
+  muonLr: number;
   batchTokens: number;
 }
 
 const HULL_ANCHORS: readonly HullAnchor[] = [
-  { targetParams: 100_000_000, preset: '100m', layers: 15, width: 640, heads: 8, kvHeads: 2, headDim: 64, ffnRatio: 3.0, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 8e-4, batchTokens: 131072 },
-  { targetParams: 250_000_000, preset: '250m', layers: 20, width: 896, heads: 8, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 6e-4, batchTokens: 131072 },
-  { targetParams: 500_000_000, preset: '500m', layers: 25, width: 1152, heads: 10, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 5e-4, batchTokens: 262144 },
-  { targetParams: 1_000_000_000, preset: '1b', layers: 25, width: 1664, heads: 14, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 1, lr: 4e-4, batchTokens: 262144 },
-  { targetParams: 2_000_000_000, preset: '1b', layers: 30, width: 2176, heads: 17, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 0, lr: 3.5e-4, batchTokens: 524288 },
-  { targetParams: 3_000_000_000, preset: '3b', layers: 30, width: 2560, heads: 20, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 3e-4, batchTokens: 524288 },
-  { targetParams: 4_000_000_000, preset: '3b', layers: 35, width: 2816, heads: 22, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2.5e-4, batchTokens: 524288 },
-  { targetParams: 7_000_000_000, preset: '7b', layers: 40, width: 3584, heads: 28, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2e-4, batchTokens: 1048576 },
+  { targetParams: 100_000_000, preset: '100m', layers: 25, width: 512, heads: 4, kvHeads: 2, headDim: 128, ffnRatio: 2.75, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 2e-3, muonLr: 2e-2, batchTokens: 131072 },
+  { targetParams: 250_000_000, preset: '250m', layers: 25, width: 768, heads: 6, kvHeads: 2, headDim: 128, ffnRatio: 3.5, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 1.2e-3, muonLr: 1.5e-2, batchTokens: 262144 },
+  { targetParams: 500_000_000, preset: '500m', layers: 25, width: 1152, heads: 10, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 8e-4, muonLr: 1.2e-2, batchTokens: 262144 },
+  { targetParams: 1_000_000_000, preset: '1b', layers: 25, width: 1664, heads: 14, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 1, lr: 5e-4, muonLr: 1e-2, batchTokens: 262144 },
+  { targetParams: 2_000_000_000, preset: '1b', layers: 30, width: 2176, heads: 17, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 0, lr: 4e-4, muonLr: 8e-3, batchTokens: 524288 },
+  { targetParams: 3_000_000_000, preset: '3b', layers: 30, width: 2560, heads: 20, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 3e-4, muonLr: 6e-3, batchTokens: 524288 },
+  { targetParams: 4_000_000_000, preset: '3b', layers: 35, width: 2816, heads: 22, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2.5e-4, muonLr: 5e-3, batchTokens: 524288 },
+  { targetParams: 7_000_000_000, preset: '7b', layers: 40, width: 3584, heads: 28, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2e-4, muonLr: 4e-3, batchTokens: 1048576 },
 ];
 
 export function countGdnNopeParams(
@@ -190,6 +201,7 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
   let vocab: number;
   let mtp: number;
   let lr: number;
+  let muonLr: number;
   let batchTokens: number;
 
   const exactAnchor = HULL_ANCHORS.find((a) => Math.abs(clamped - a.targetParams) / a.targetParams <= 0.03);
@@ -204,6 +216,7 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     vocab = exactAnchor.vocab;
     mtp = exactAnchor.mtp;
     lr = exactAnchor.lr;
+    muonLr = exactAnchor.muonLr;
     batchTokens = exactAnchor.batchTokens;
   } else {
     let lo = HULL_ANCHORS[0];
@@ -221,22 +234,23 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     const tok = tokeniserForParams(clamped);
     tokId = tok.id;
     vocab = tok.vocab;
-    layers = roundMult(lo.layers + t * (hi.layers - lo.layers), 5, 15);
-    width = roundMult(lo.width + t * (hi.width - lo.width), 128, 640);
-    headDim = clamped < 175_000_000 ? 64 : 128;
-    heads = Math.max(8, Math.floor(width / headDim));
+    layers = roundMult(lo.layers + t * (hi.layers - lo.layers), 5, 25);
+    width = roundMult(lo.width + t * (hi.width - lo.width), 128, 512);
+    headDim = 128;
+    heads = Math.max(4, Math.floor(width / headDim));
     kvHeads = heads >= 20 ? 4 : 2;
     ffnRatio = 3.0;
     mtp = clamped <= 1_100_000_000 ? 1 : 0;
     lr = Number(Math.exp(Math.log(lo.lr) + t * (Math.log(hi.lr) - Math.log(lo.lr))).toFixed(5));
+    muonLr = Number(Math.exp(Math.log(lo.muonLr) + t * (Math.log(hi.muonLr) - Math.log(lo.muonLr))).toFixed(4));
     batchTokens =
-      clamped < 400_000_000 ? 131072 : clamped < 1_500_000_000 ? 262144 : clamped < 5_000_000_000 ? 524288 : 1048576;
+      clamped < 200_000_000 ? 131072 : clamped < 1_500_000_000 ? 262144 : clamped < 5_000_000_000 ? 524288 : 1048576;
 
     let bestWidth = width;
     let bestErr = Math.abs(countGdnNopeParams(layers, width, heads, kvHeads, headDim, ffnRatio, vocab).total - clamped);
     for (const delta of [-256, -128, 128, 256]) {
-      const wTry = Math.max(640, width + delta);
-      const hTry = Math.max(8, Math.floor(wTry / headDim));
+      const wTry = Math.max(512, width + delta);
+      const hTry = Math.max(4, Math.floor(wTry / headDim));
       const kvTry = hTry >= 20 ? 4 : 2;
       const totTry = countGdnNopeParams(layers, wTry, hTry, kvTry, headDim, ffnRatio, vocab).total;
       const err = Math.abs(totTry - clamped);
@@ -287,7 +301,7 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     hardwareHint,
     q4Mb,
     bf16Mb,
-    rationale: `4:1 Gated DeltaNet (neg-eigval) + Global NoPE (${layers}L × ${width}w, SwiGLU, RMSNorm, QK-Norm${mtp ? ', MTP-1' : ''}) — linear O(T) memory with ~5× smaller KV cache, FP8 Tensor-Core %128 alignment, and zero RoPE decay at 8k+ context.`,
+    rationale: `Deep-and-thin 4:1 Gated DeltaNet (neg-eigval, hd=128) + Gated NoPE (${layers}L × ${width}w, Softplus Attn-Gate, Value Residual, SwiGLU, RMSNorm, QK-Norm${mtp ? ', MTP-1' : ''}) trained with AdamW + Muon — full 128-dim GDN associative state, ~5× smaller KV cache, FP8 %128 alignment, and zero RoPE decay at 8k+ context.`,
     model: {
       family: 'gpt',
       preset,
@@ -299,6 +313,8 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
       ffn_ratio: ffnRatio,
       context: 8192,
       pattern,
+      attn_gate: 'softplus',
+      value_residual: true,
       feed_forward: 'swiglu',
       norm: 'rmsnorm',
       positions: 'nope',
@@ -307,12 +323,20 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
       ...(mtp > 0 ? { mtp } : {}),
     },
     optim: {
+      name: 'adamw+muon',
       lr,
       betas: [0.9, 0.95],
       weight_decay: 0.1,
       grad_clip: 1.0,
       batch_tokens: batchTokens,
       schedule: 'wsd-slope',
+      muon: {
+        lr: muonLr,
+        momentum: 0.95,
+        weight_decay: 0.01,
+        rms_match: true,
+        decoupled_wd: true,
+      },
     },
   };
 }
