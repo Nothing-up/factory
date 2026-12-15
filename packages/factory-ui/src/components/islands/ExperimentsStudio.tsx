@@ -18,6 +18,7 @@ import {
   DIET_OPTIONS,
   POST_TRAIN_METHODS,
   defaultArmsFor,
+  flagship100mPreflightArms,
   armSummary,
   type GoalId,
   type CloudClassId,
@@ -44,6 +45,19 @@ export default function ExperimentsStudio() {
     () => CLOUD_CLASSES.find((c) => c.id === cloudClassId) ?? CLOUD_CLASSES[0],
     [cloudClassId],
   );
+
+  const load100mMcpPreflight = () => {
+    setGoalId('hull');
+    setCloudClassId('flagship-100m');
+    setTokensPerArm('2B');
+    setHardCapUsd(15);
+    setArms(flagship100mPreflightArms());
+    setNotice({
+      ok: true,
+      text: 'Loaded 100M MCP Pre-Flight: Option C (4:1 GDN + NoPE, 25L) vs Safer Hybrid (3:1 GDN + NoPE, 24L) vs Pure GQA Control (25L) @ 2B tok/arm (~$6.60 est., $15 hard cap).',
+    });
+    setConfirmOpen(false);
+  };
 
   const selectGoal = (next: GoalId) => {
     setGoalId(next);
@@ -80,6 +94,7 @@ export default function ExperimentsStudio() {
         // Enforce backend/thorp/kernel/models/components.py & gpt_torch_ext.py invariants
         const isHybridOrPattern =
           next.mixer === '4:1-gdn' ||
+          next.mixer === '3:1-gdn' ||
           next.mixer === '4:1-kda' ||
           next.mixer === '3:1-mamba2' ||
           next.mixer === '3:1-swa512' ||
@@ -287,7 +302,17 @@ export default function ExperimentsStudio() {
 
       {/* STEP 1: GOAL-FIRST EXPERIMENT PICKER */}
       <section className="bench-step">
-        <h2>1 · Pick the outcome you want to optimise</h2>
+        <div className="bench-step-head" style={{ marginBottom: 12 }}>
+          <h2>1 · Pick the outcome you want to optimise</h2>
+          <button
+            type="button"
+            className="bench-pill-btn"
+            onClick={load100mMcpPreflight}
+            title="Load the 3-arm 100M MCP Pre-Flight bake-off: 4:1 GDN vs 3:1 GDN vs Pure GQA"
+          >
+            ⚡ Load 100M MCP Pre-Flight (3-arm · ~$6.60)
+          </button>
+        </div>
         <div className="bench-classes" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
           {GOALS.map((g) => (
             <button
@@ -416,6 +441,7 @@ export default function ExperimentsStudio() {
                   const isMla = arm.mixer === 'mla';
                   const isHybridOrPattern =
                     arm.mixer === '4:1-gdn' ||
+                    arm.mixer === '3:1-gdn' ||
                     arm.mixer === '4:1-kda' ||
                     arm.mixer === '3:1-mamba2' ||
                     arm.mixer === '3:1-swa512' ||
@@ -468,6 +494,8 @@ export default function ExperimentsStudio() {
                             <option value="10L">10L Compact</option>
                             <option value="12L">12L Standard</option>
                             <option value="16L">16L Deep</option>
+                            <option value="24L">24L (3:1 Hybrid)</option>
+                            <option value="25L">25L (Option C 100M)</option>
                           </Select>
                         </div>
                       </div>

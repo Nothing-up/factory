@@ -48,6 +48,8 @@ export { default as defaultRunSchema } from './src/data/run.schema.json';
 export {
   GDN_KERNELS,
   NothingUpGDNCPU,
+  NothingUpGDNWebGPU,
+  createNothingUpGDNRuntime,
   matvecQ4_0,
   softplusGateScalar,
   unpackQ4_0,
@@ -55,4 +57,5 @@ export {
   type GDNModelConfig,
   type GDNTensorEntry,
   type LoadedQ4Tensor,
+  type NothingUpGDNRuntime,
 } from './src/lib/nedkelly/gpu/gdn_runtime';

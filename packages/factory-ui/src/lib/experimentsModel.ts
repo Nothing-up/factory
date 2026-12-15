@@ -1,7 +1,7 @@
 // Pure domain models, presets, and helpers extracted from components/islands/ExperimentsStudio.tsx.
 
 export type GoalId = 'hull' | 'data-mix' | 'tokeniser' | 'lr-sweep' | 'post-train';
-export type CloudClassId = 'edith-70m' | 'emery-500m' | 'onprem-1b';
+export type CloudClassId = 'edith-70m' | 'flagship-100m' | 'emery-500m' | 'onprem-1b';
 
 export interface CloudClassInfo {
   id: CloudClassId;
@@ -20,6 +20,14 @@ export const CLOUD_CLASSES: readonly CloudClassInfo[] = [
     gpu: '1× RTX 5090 (Cloud)',
     usdPerArmBase: 1.4,
     estMinsBase: 35,
+  },
+  {
+    id: 'flagship-100m',
+    label: 'Flagship MCP (100M · Option C)',
+    size: '100M',
+    gpu: '1× RTX 5090 (Cloud)',
+    usdPerArmBase: 2.2,
+    estMinsBase: 50,
   },
   {
     id: 'emery-500m',
@@ -128,7 +136,7 @@ export interface CustomArm {
   mixer: string;
   customPattern: string;
   positions: 'nope' | 'rope' | 'alibi' | 'learned';
-  depth: '6L' | '8L' | '10L' | '12L' | '16L';
+  depth: '6L' | '8L' | '10L' | '12L' | '16L' | '24L' | '25L';
   loop: 1 | 2 | 3 | 4;
   shareEvery: 1 | 2 | 3 | 4;
   feedForward: 'swiglu' | 'relu2' | 'geglu' | 'gelu' | 'moe' | 'latent-moe';
@@ -176,6 +184,7 @@ export interface CustomArm {
 
 export const MIXER_OPTIONS = [
   { id: '4:1-gdn', label: '4:1 Gated DeltaNet + Attn (GDN)' },
+  { id: '3:1-gdn', label: '3:1 Gated DeltaNet + Attn (GDN · Higher Recall)' },
   { id: '4:1-kda', label: '4:1 Kimi Delta Attention + Attn (KDA)' },
   { id: 'mla', label: 'Multi-Head Latent Attention (MLA · DeepSeek)' },
   { id: 'pure-gqa', label: 'Pure GQA Attention' },
@@ -299,6 +308,49 @@ export function defaultArmsFor(goal: GoalId): CustomArm[] {
     base('arm-1', { ftMethod: 'full-sft', ftFocus: 'tools-json' }),
     base('arm-2', { ftMethod: 'rft-rsi', ftFocus: 'tools-json', rlGroupSize: 16, rlMaxTurns: 3, useZeroVarFilter: true }),
     base('arm-3', { ftMethod: 'rft-then-grpo', ftFocus: 'tools-json', rlGroupSize: 16, rlMaxTurns: 3, useDrGrpo: true, usePocketRl: true, useZeroVarFilter: true }),
+  ];
+}
+
+/** 1-click 100M MCP Pre-Flight Bake-Off: Option C (4:1 GDN) vs Safer Hybrid (3:1 GDN) vs Pure GQA control. */
+export function flagship100mPreflightArms(): CustomArm[] {
+  const hullDefaults = defaultArmsFor('hull')[0];
+  return [
+    {
+      ...hullDefaults,
+      id: 'preflight-option-c-4to1',
+      mixer: '4:1-gdn',
+      positions: 'nope',
+      depth: '25L',
+      feedForward: 'swiglu',
+      attnGate: 'softplus',
+      valueResidual: true,
+      optimiser: 'adamw+muon',
+      useMtp: true,
+    },
+    {
+      ...hullDefaults,
+      id: 'preflight-safe-3to1',
+      mixer: '3:1-gdn',
+      positions: 'nope',
+      depth: '24L',
+      feedForward: 'swiglu',
+      attnGate: 'softplus',
+      valueResidual: true,
+      optimiser: 'adamw+muon',
+      useMtp: true,
+    },
+    {
+      ...hullDefaults,
+      id: 'preflight-pure-gqa',
+      mixer: 'pure-gqa',
+      positions: 'rope',
+      depth: '25L',
+      feedForward: 'swiglu',
+      attnGate: 'none',
+      valueResidual: false,
+      optimiser: 'adamw+muon',
+      useMtp: true,
+    },
   ];
 }
 
