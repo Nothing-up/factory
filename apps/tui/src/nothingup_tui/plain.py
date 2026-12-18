@@ -75,31 +75,6 @@ def handle_try(console: Console, client: FactoryClient) -> None:
     )
 
 
-def handle_experiments(console: Console, client: FactoryClient) -> None:
-    """Surface `experiments`: multi-arm controlled experiments backed by engine capability axes."""
-    caps = client.capabilities()
-    axes = list(caps.get("experiment_axes", {}).keys()) or ["hull", "tokeniser", "data-mix", "lr-sweep"]
-    axis = Prompt.ask("Experiment axis", choices=axes, default=axes[0])
-    ship = Prompt.ask("Ship class", choices=["ned-7m", "edith-70m", "emery-500m"], default="edith-70m")
-    tokens = Prompt.ask("Tokens per arm", choices=["500M", "1B", "2B", "10B"], default="2B")
-    cap = float(Prompt.ask("Hard spend cap (USD)", default="0" if ship == "ned-7m" else "5"))
-    save = Prompt.ask("Save plan to local runs store?", choices=["y", "n"], default="y") == "y"
-
-    res = client.plan_experiment(axis=axis, ship=ship, tokens=tokens, cap_usd=cap, save=save)
-    plan = res["plan"]
-    job_note = f"\nSaved local job: {res['job']['job_id']}" if res.get("job") else ""
-    console.print(
-        Panel(
-            f"Axis: [bold]{plan['axis_label']}[/bold]\n"
-            f"Arms: [bold]{', '.join(plan['arms'])}[/bold]\n"
-            f"Hard Cap: ${plan['cap_usd']:.2f} · Seed: {plan['seed']}\n\n"
-            f"[{BRASS}]{plan['command']}[/{BRASS}]{job_note}",
-            title=f"Controlled Experiment · {axis.upper()}",
-            border_style=BRASS,
-        )
-    )
-
-
 def handle_scratch(console: Console, client: FactoryClient) -> None:
     """Surface `scratch`: inspect pretraining templates & RunSpecs directly from `/api/factory/templates` & `/inspect`."""
     tpl_resp = client.templates()
@@ -253,7 +228,6 @@ def handle_inference(console: Console, client: FactoryClient) -> None:
 
 SURFACE_HANDLERS: dict[str, Callable[[Console, FactoryClient], None]] = {
     "local": handle_try,
-    "experiments": handle_experiments,
     "scratch": handle_scratch,
     "finetune": handle_finetune,
     "inference": handle_inference,

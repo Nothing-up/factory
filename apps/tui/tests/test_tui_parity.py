@@ -138,54 +138,52 @@ def test_textual_tui_interactive_workflows(client: FactoryClient) -> None:
             tabs = app.query_one("#factory-tabs", TabbedContent)
             assert tabs.active == "tab-local"
 
-            # 1. Switch to Experiments via hotkey `2`, adjust cap, save plan
+            # 1. Switch to Scratch via hotkey `2` and inspect RunSpec
             await pilot.press("2")
-            await pilot.pause(0.1)
-            assert tabs.active == "tab-experiments"
-            app.query_one("#exp-cap-input", Input).value = "12"
-            await pilot.click("#btn-exp")
-            await pilot.pause(0.3)
-            exp_text = str(app.query_one("#exp-out", Static).render())
-            assert "$12.00" in exp_text
-            assert "Saved local job:" in exp_text
-
-            # 2. Switch to Scratch via hotkey `3` and inspect RunSpec
-            await pilot.press("3")
             await pilot.pause(0.1)
             assert tabs.active == "tab-scratch"
             await pilot.click("#btn-scratch-inspect")
             await pilot.pause(0.3)
             assert "Validated RunSpec" in str(app.query_one("#scratch-out", Static).render())
 
-            # 3. Switch to Fine-tune via hotkey `4` and prepare local LoRA fine-tune
-            await pilot.press("4")
+            # 2. Switch to Fine-tune via hotkey `3` and prepare local LoRA fine-tune
+            await pilot.press("3")
             await pilot.pause(0.1)
             assert tabs.active == "tab-finetune"
-            await pilot.click("#btn-ft-prepare")
-            await pilot.pause(0.3)
+            # the tab is active before its pane is laid out: retry the hit-test until the button is clickable, and
+            # wait for the worker thread's answer rather than a fixed pause (macOS/Windows CI)
+            # after the Scratch tab, the button can sit on the last row of a 40-row screen: bring it into view first
+            app.query_one("#btn-ft-prepare").scroll_visible()
+            await pilot.pause(0.1)
+            assert await pilot.click("#btn-ft-prepare")
+            # the prepare runs in a worker thread: wait for its answer rather than a fixed pause (macOS/Windows CI)
+            for _ in range(100):
+                if "Status: prepared" in str(app.query_one("#finetune-out", Static).render()):
+                    break
+                await pilot.pause(0.1)
             assert "Status: prepared" in str(app.query_one("#finetune-out", Static).render())
 
-            # 4. Switch to Inference via hotkey `5` and generate OpenShell policy
-            await pilot.press("5")
+            # 3. Switch to Inference via hotkey `4` and generate OpenShell policy
+            await pilot.press("4")
             await pilot.pause(0.1)
             assert tabs.active == "tab-inference"
             await pilot.click("#btn-inf-policy")
             await pilot.pause(0.1)
             assert "openshell sandbox run" in str(app.query_one("#inference-out", Static).render())
 
-            # 5. Switch to Pipelines via hotkey `6` and lint & save starter YAML
-            await pilot.press("6")
+            # 4. Switch to Pipelines via hotkey `5` and lint & save starter YAML
+            await pilot.press("5")
             await pilot.pause(0.1)
             assert tabs.active == "tab-pipelines"
             await pilot.click("#btn-pipe")
             await pilot.pause(0.3)
             assert "Zero-RCE & SPDX checks passed." in str(app.query_one("#pipe-out", Static).render())
 
-            # 6. Switch to Runs via hotkey `7` and confirm saved jobs populate DataTable
-            await pilot.press("7")
+            # 5. Switch to Runs via hotkey `6` and confirm saved jobs populate DataTable
+            await pilot.press("6")
             await pilot.pause(0.1)
             assert tabs.active == "tab-runs"
             table = app.query_one("#runs-table", DataTable)
-            assert table.row_count >= 2
+            assert table.row_count >= 1
 
     asyncio.run(_run())

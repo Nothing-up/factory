@@ -1,7 +1,7 @@
 """Contract-driven Nothing Up Factory Terminal UI (Textual + Rich).
 
-Zero duplicated domain logic: every surface (`local`, `experiments`, `scratch`, `finetune`,
-`inference`, `pipelines`, `runs`) reads catalogues, schemas, hardware sizing, and runs directly
+Zero duplicated domain logic: every surface (`local`, `scratch`, `finetune`, `inference`,
+`pipelines`, `runs`) reads catalogues, schemas, hardware sizing, and runs directly
 from `nothingup.factory.FactoryClient` (in-process locally, or over HTTP to a remote
 `nothingup serve` / GPU box).
 """
@@ -23,7 +23,6 @@ from rich.prompt import Prompt
 
 from nothingup_tui.plain import (
     SURFACE_HANDLERS,
-    handle_experiments,
     handle_finetune,
     handle_inference,
     handle_pipelines,
@@ -66,7 +65,6 @@ __all__ = [
     "TEXTUAL_SURFACE_IDS",
     "build_textual_app",
     "cli_main",
-    "handle_experiments",
     "handle_finetune",
     "handle_inference",
     "handle_pipelines",
@@ -78,7 +76,6 @@ __all__ = [
 
 TEXTUAL_SURFACE_IDS: tuple[str, ...] = (
     "local",
-    "experiments",
     "scratch",
     "finetune",
     "inference",
@@ -110,14 +107,6 @@ def build_textual_app(client: FactoryClient) -> Any:
     surfaces = list(caps["surfaces"])
     surface_tab_ids = [f"tab-{s['id']}" for s in surfaces]
 
-    axis_options = [
-        (f"{v.get('label', k)} ({k})", str(k)) for k, v in caps.get("experiment_axes", {}).items()
-    ] or [
-        ("Hull Screen (hull)", "hull"),
-        ("Tokeniser (tokeniser)", "tokeniser"),
-        ("Data Mix (data-mix)", "data-mix"),
-        ("LR Sweep (lr-sweep)", "lr-sweep"),
-    ]
     template_options = [
         (f"[{t.get('size', '?')}] {t.get('title', t.get('id', f'Template {i + 1}'))}", str(i))
         for i, t in enumerate(templates)
@@ -135,12 +124,11 @@ def build_textual_app(client: FactoryClient) -> Any:
         SUB_TITLE = f"Engine v{caps['engine_version']} · {hw['chip']} ({hw['backend'].upper()})"
         BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
             ("1", "switch_tab(0)", "Local"),
-            ("2", "switch_tab(1)", "Experiments"),
-            ("3", "switch_tab(2)", "Scratch"),
-            ("4", "switch_tab(3)", "Fine-tune"),
-            ("5", "switch_tab(4)", "Inference"),
-            ("6", "switch_tab(5)", "Pipelines"),
-            ("7", "switch_tab(6)", "Runs"),
+            ("2", "switch_tab(1)", "Scratch"),
+            ("3", "switch_tab(2)", "Fine-tune"),
+            ("4", "switch_tab(3)", "Inference"),
+            ("5", "switch_tab(4)", "Pipelines"),
+            ("6", "switch_tab(5)", "Runs"),
             ("r", "refresh_state", "Refresh"),
             ("q", "quit", "Quit"),
         ]
@@ -181,37 +169,6 @@ def build_textual_app(client: FactoryClient) -> Any:
                 yield Static(
                     "Select step count and press Enter or click the button to train locally.",
                     id="smoke-out",
-                    classes="card",
-                    markup=False,
-                )
-
-            elif surface_id == "experiments":
-                axes_text = "\n".join(
-                    f"• {k}: {v['label']} — arms: {', '.join(v['arms'])}"
-                    for k, v in caps.get("experiment_axes", {}).items()
-                )
-                yield Static(f"{summary}\n\nAvailable Experiment Axes:\n{axes_text}", classes="card")
-                with Horizontal(classes="controls-row"):
-                    yield Select(axis_options, value=axis_options[0][1], allow_blank=False, id="exp-axis-select")
-                    yield Select(
-                        [("Ned Kelly (7M)", "ned-7m"), ("Edith Cowan (70M)", "edith-70m"), ("Fred Emery (500M)", "emery-500m")],
-                        value="edith-70m",
-                        allow_blank=False,
-                        id="exp-ship-select",
-                    )
-                    yield Select(
-                        [("500M tokens", "500M"), ("1B tokens", "1B"), ("2B tokens", "2B"), ("10B tokens", "10B")],
-                        value="2B",
-                        allow_blank=False,
-                        id="exp-tokens-select",
-                    )
-                    yield Input(value="5", placeholder="Cap USD", id="exp-cap-input")
-                with Horizontal(classes="controls-row"):
-                    yield Button("Preview Plan", id="btn-exp-preview")
-                    yield Button("Plan & Save Experiment", id="btn-exp", variant="primary")
-                yield Static(
-                    "Configure axis, ship class, tokens, and spend cap, then preview or save.",
-                    id="exp-out",
                     classes="card",
                     markup=False,
                 )
@@ -470,42 +427,6 @@ def build_textual_app(client: FactoryClient) -> Any:
                     f"Running {steps}-step Ned Kelly 7M smoke test on {hw['accelerator']}…",
                     _smoke,
                     refresh_after=True,
-                )
-
-            elif bid in ("btn-exp", "btn-exp-preview"):
-                axis = str(self.query_one("#exp-axis-select", Select).value or "hull")
-                ship = str(self.query_one("#exp-ship-select", Select).value or "edith-70m")
-                tokens = str(self.query_one("#exp-tokens-select", Select).value or "2B")
-                cap_raw = self.query_one("#exp-cap-input", Input).value.strip()
-                try:
-                    cap_usd = max(0.0, float(cap_raw))
-                except ValueError:
-                    cap_usd = 5.0
-                save = bid == "btn-exp"
-
-                def _plan() -> str:
-                    res = client.plan_experiment(
-                        axis=axis,
-                        ship=ship,
-                        tokens=tokens,
-                        cap_usd=cap_usd,
-                        save=save,
-                    )
-                    plan = res["plan"]
-                    saved_line = f"\nSaved local job: {res['job']['job_id']}" if res.get("job") else "\n(Preview only — click 'Plan & Save Experiment' to persist)"
-                    return (
-                        f"Axis: {plan['axis_label']} | Ship: {ship} | Tokens: {tokens}\n"
-                        f"Arms: {', '.join(plan['arms'])}\n"
-                        f"Hard Cap: ${plan['cap_usd']:.2f} · Seed: {plan['seed']}\n\n"
-                        f"Command:\n{plan['command']}{saved_line}"
-                    )
-
-                await self._run_with_button(
-                    event.button,
-                    "#exp-out",
-                    f"Planning {axis} experiment for {ship}…",
-                    _plan,
-                    refresh_after=save,
                 )
 
             elif bid in ("btn-scratch-inspect", "btn-scratch-raw"):
