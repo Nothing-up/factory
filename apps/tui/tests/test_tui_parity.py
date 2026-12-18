@@ -130,7 +130,7 @@ def test_tui_shared_workflows_via_factory_client(client: FactoryClient) -> None:
 
 def test_textual_tui_interactive_workflows(client: FactoryClient) -> None:
     """Exercise hotkeys, form controls, non-blocking buttons, and Runs table in live Textual app."""
-    from textual.widgets import DataTable, Input, Static, TabbedContent
+    from textual.widgets import DataTable, Static, TabbedContent
 
     async def _run() -> None:
         app = build_textual_app(client)
