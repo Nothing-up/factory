@@ -279,8 +279,8 @@ export default function LocalFactory() {
           <span>Hard-capped experiments, full pretrains, or OpenShell inference.</span>
         </div>
         <div className="lf-cloud-actions">
-          <a href="/factory/experiments" className="bench-sail lf-cloud-primary">
-            Experiments ($4–$25) →
+          <a href="/factory/scratch#screen" className="bench-sail lf-cloud-primary">
+            Screen first ($4–$25) →
           </a>
           <a href="/factory/scratch" className="bench-tool lf-cloud-link">
             Train from scratch →

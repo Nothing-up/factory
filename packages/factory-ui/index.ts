@@ -7,6 +7,7 @@ export { default as TrainFromScratch } from './src/components/islands/TrainFromS
 export { default as Factory } from './src/components/islands/Factory';
 export { default as FineTuneStudio } from './src/components/islands/FineTuneStudio';
 export { default as ExperimentsStudio } from './src/components/islands/ExperimentsStudio';
+export { default as ScreenFirst } from './src/components/islands/ScreenFirst';
 export { default as PipelinesStudio, type ContentPipelineRecord } from './src/components/islands/PipelinesStudio';
 export { default as IntermediateFactory } from './src/components/islands/IntermediateFactory';
 export { default as TrainingPipeline } from './src/components/islands/TrainingPipeline';

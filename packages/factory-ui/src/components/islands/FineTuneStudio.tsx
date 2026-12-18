@@ -4,6 +4,7 @@
 // and Decay & Soup / Rocket RLVR / <rate> EMD / Teacher Studio controls in Advanced mode.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import ScreenFirst from './ScreenFirst';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { ContentPipelineRecord } from './PipelinesStudio';
 import HfModelCatalogue from './HfModelCatalogue';
@@ -348,6 +349,8 @@ export default function FineTuneStudio() {
   };
 
   return (
+    <>
+    <ScreenFirst goals={['post-train']} decides="which post-training recipe to commit to" />
     <div className="bench">
       <div className="bench-head" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
         <div>
@@ -954,5 +957,6 @@ export default function FineTuneStudio() {
         <p className={submitMessage.ok ? 'bench-ok' : 'bench-error'}>{submitMessage.text}</p>
       )}
     </div>
+    </>
   );
 }

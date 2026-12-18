@@ -1039,11 +1039,11 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
               })()}
 
               <a
-                href="/factory/experiments"
+                href="/factory/scratch#screen"
                 className="ff-btn"
                 style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
               >
-                Compare hulls or tokenisers in Experiments →
+                Compare hulls or tokenisers: screen first →
               </a>
             </div>
 

@@ -1,4 +1,4 @@
-// Experiments Studio (/ends-of-invention/factory/experiments):
+// Experiments Studio: goal-first bake-offs. Since 18 December 2026 it is embedded under "Screen first" (ScreenFirst.tsx)
 // Cloud-GPU-only, goal-first controlled bake-offs (2–4 customisable arms under a hard USD cap)
 // so builders can prove what improves speed, English, tool-calling, reasoning, or cost-per-quality
 // before committing to a full pretrain or fine-tune.
@@ -148,13 +148,25 @@ function fmtAgeShort(ageS?: number | null): string {
   return `${Math.floor(ageS / 86400)}d ago`;
 }
 
-export default function ExperimentsStudio() {
-  const [goalId, setGoalId] = useState<GoalId>('hull');
+interface ExperimentsStudioProps {
+  /** The goals this screen offers (18 December 2026): Train from scratch embeds the four pre-training screens and
+   *  Fine-tune the post-training bake-off, each under "Screen first". Omitted, all five (the desktop app's old tab). */
+  goals?: readonly GoalId[];
+  /** Embedded in another studio: drop the page header, since the host page already says where you are. */
+  embedded?: boolean;
+}
+
+export default function ExperimentsStudio({ goals, embedded = false }: ExperimentsStudioProps = {}) {
+  const offered = useMemo(
+    () => (goals && goals.length ? GOALS.filter((g) => goals.includes(g.id)) : GOALS),
+    [goals],
+  );
+  const [goalId, setGoalId] = useState<GoalId>(() => offered[0]?.id ?? 'hull');
   const [cloudClassId, setCloudClassId] = useState<CloudClassId>('edith-70m');
   const [tokensPerArm, setTokensPerArm] = useState<'500M' | '1B' | '2B' | '5B'>('2B');
   const [hardCapUsd, setHardCapUsd] = useState<number>(5);
   const [seed, setSeed] = useState<number>(42);
-  const [arms, setArms] = useState<CustomArm[]>(() => defaultArmsFor('hull'));
+  const [arms, setArms] = useState<CustomArm[]>(() => defaultArmsFor(offered[0]?.id ?? 'hull'));
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [launching, setLaunching] = useState(false);
@@ -309,7 +321,8 @@ export default function ExperimentsStudio() {
     [loadLiveQueue],
   );
 
-  const activeGoal = useMemo(() => GOALS.find((g) => g.id === goalId) ?? GOALS[0], [goalId]);
+  const activeGoal = useMemo(() => offered.find((g) => g.id === goalId) ?? offered[0], [goalId, offered]);
+  const offersHull = offered.some((g) => g.id === 'hull');
   const cloudClass = useMemo(
     () => CLOUD_CLASSES.find((c) => c.id === cloudClassId) ?? CLOUD_CLASSES[0],
     [cloudClassId],
@@ -580,6 +593,8 @@ export default function ExperimentsStudio() {
     }
   }, [goalId, cloudClassId, estTotalUsd, hardCapUsd, arms, tokensPerArm, seed, armSlugs, loadLiveQueue]);
 
+  // Promoting writes the winner into the shared draft and opens the full run's Advanced mode. Embedded on that same
+  // page (Screen first), this reloads it with the draft carried over; the panel stays shut, so the form is in view.
   const promoteArm = (arm: CustomArm, idx: number) => {
     const label = `Arm ${String.fromCharCode(65 + idx)}: ${armSummary(goalId, arm)}`;
     writeFactoryDraft({
@@ -597,6 +612,7 @@ export default function ExperimentsStudio() {
 
   return (
     <div className="bench">
+      {!embedded && (
       <header className="bench-head">
         <div className="bench-kicker">The Factory · Cloud GPU Experiments</div>
         <h1>What are you trying to improve?</h1>
@@ -609,6 +625,7 @@ export default function ExperimentsStudio() {
           </span>
         </p>
       </header>
+      )}
 
       {/* LIVE EXPERIMENT QUEUE & S2 COORDINATOR PROGRESS */}
       <section
@@ -1091,6 +1108,7 @@ export default function ExperimentsStudio() {
       <section className="bench-step">
         <div className="bench-step-head" style={{ marginBottom: 12 }}>
           <h2>1 · Pick the outcome you want to optimise</h2>
+          {offersHull && (
           <button
             type="button"
             className="bench-pill-btn"
@@ -1099,9 +1117,10 @@ export default function ExperimentsStudio() {
           >
             ⚡ Load 100M MCP Pre-Flight (3-arm · ~$6.60)
           </button>
+          )}
         </div>
         <div className="bench-classes" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
-          {GOALS.map((g) => (
+          {offered.map((g) => (
             <button
               key={g.id}
               type="button"

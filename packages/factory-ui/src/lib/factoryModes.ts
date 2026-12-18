@@ -1,12 +1,14 @@
-// The Factory's six intent-based surfaces (/factory):
+// The Factory's five intent-based surfaces (/factory):
 //   1. Run locally (/factory) — default landing: Mac (MLX), Windows (CUDA), and `nothingup-tui` for $0 local compute.
-//   2. Experiments (/factory/experiments) — $4–$25 hard-capped multi-arm bake-offs (Hull Screen, Tokeniser, Data Mix, LR).
-//   3. Train from scratch (/factory/scratch) — Simple | Advanced full sovereign pretrain over shared draft/spec.
-//   4. Fine-tune (/factory/finetune) — Simple | Advanced over Nothing Up bases + open Hugging Face models.
-//   5. Inference (/factory/inference) — NVIDIA OpenShell sandboxed inference packages (mandatory deny-by-default isolation).
-//   6. Pipelines (/factory/pipelines) — right-aligned Visual | pipeline.yaml data & shard builder.
+//   2. Train from scratch (/factory/scratch) — Simple | Advanced full sovereign pretrain over shared draft/spec.
+//   3. Fine-tune (/factory/finetune) — Simple | Advanced over Nothing Up bases + open Hugging Face models.
+//   4. Inference (/factory/inference) — NVIDIA OpenShell sandboxed inference packages (mandatory deny-by-default isolation).
+//   5. Pipelines (/factory/pipelines) — right-aligned Visual | pipeline.yaml data & shard builder.
+// Experiments was its own surface until 18 December 2026; its hard-capped bake-offs now sit under "Screen first" in
+// the run they decide: the hull, data-mix, tokeniser and LR screens in Train from scratch, the post-training
+// bake-off in Fine-tune.
 
-export type FactoryMode = 'local' | 'experiments' | 'scratch' | 'finetune' | 'inference' | 'pipelines';
+export type FactoryMode = 'local' | 'scratch' | 'finetune' | 'inference' | 'pipelines';
 
 export interface FactoryModeInfo {
   id: FactoryMode;
@@ -27,24 +29,17 @@ export function factoryModes(): FactoryModeInfo[] {
       built: true,
     },
     {
-      id: 'experiments',
-      label: 'Experiments',
-      href: '/factory/experiments',
-      summary: 'Run hard-capped Cloud GPU bake-offs across custom Hull, Data-Mix, Tokeniser, LR, or Post-Training combinations before a full run.',
-      built: true,
-    },
-    {
       id: 'scratch',
       label: 'Train from scratch',
       href: '/factory/scratch',
-      summary: 'Build a sovereign model from random weights with Simple or Advanced controls, audited licences, and custom hulls.',
+      summary: 'Build a sovereign model from random weights with Simple or Advanced controls, audited licences, and custom hulls; screen hulls, data mixes, tokenisers or learning rates first on a capped run.',
       built: true,
     },
     {
       id: 'finetune',
       label: 'Fine-tune',
       href: '/factory/finetune',
-      summary: 'Specialise or repair a Nothing Up verified base or any open Hugging Face model, with Simple or Advanced post-training.',
+      summary: 'Specialise or repair a Nothing Up verified base or any open Hugging Face model, with Simple or Advanced post-training; bake off post-training recipes first on a capped run.',
       built: true,
     },
     {

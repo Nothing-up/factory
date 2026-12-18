@@ -12,7 +12,6 @@ import type { HintKind } from '../lib/specYaml';
 import defaultRunSchema from '../data/run.schema.json';
 
 const InferenceStudio = lazy(() => import('./islands/InferenceStudio'));
-const ExperimentsStudio = lazy(() => import('./islands/ExperimentsStudio'));
 const TrainFromScratch = lazy(() => import('./islands/TrainFromScratch'));
 const FineTuneStudio = lazy(() => import('./islands/FineTuneStudio'));
 const PipelinesStudio = lazy(() => import('./islands/PipelinesStudio'));
@@ -331,7 +330,6 @@ export default function FactoryShell({
           </section>
         )}
         <Suspense fallback={<div className="nu-shell-panel"><div className="nu-shell-card"><p className="nu-shell-muted">Loading studio…</p></div></div>}>
-          {tab === 'experiments' && <ExperimentsStudio />}
           {tab === 'scratch' && (
             <TrainFromScratch
               schema={liveSchema}

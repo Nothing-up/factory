@@ -1,8 +1,10 @@
 // Train From Scratch (/ends-of-invention/factory/scratch):
-// One unified intent surface with a Simple | Advanced segmented toggle backed by shared FactoryDraft state.
+// One unified intent surface with a Simple | Advanced segmented toggle backed by shared FactoryDraft state, and
+// (18 December 2026) the four pre-training screens above it under Screen first, which replaced the Experiments tab.
 import { useEffect, useState } from 'react';
 import SimpleScratchBench from './SimpleScratchBench';
 import Factory from './Factory';
+import ScreenFirst from './ScreenFirst';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { JsonSchema } from '../../lib/runSchema';
 import type { HintKind } from '../../lib/specYaml';
@@ -129,6 +131,12 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
           </button>
         </div>
       </div>
+
+      <ScreenFirst
+        goals={['hull', 'data-mix', 'tokeniser', 'lr-sweep']}
+        decides="which hull, data mix, tokeniser or learning rate to commit to"
+        maxWidth={mode === 'simple' ? 1040 : 1440}
+      />
 
       {mode === 'simple' ? (
         <SimpleScratchBench onSwitchToAdvanced={() => chooseMode('advanced')} />
