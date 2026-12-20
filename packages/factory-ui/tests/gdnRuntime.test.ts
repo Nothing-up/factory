@@ -73,8 +73,12 @@ describe("Option C Q4_0 & Gated DeltaNet browser runtime", () => {
       "fn matvec_q4",
       "fn embed_q4",
       "fn rmsnorm",
+      "fn rmsnorm_heads",
+      "fn conv1d_silu",
+      "fn deltanet_prep",
       "fn attn_gqa_nope_step",
       "fn deltanet_step",
+      "fn kv_append_vmix",
       "fn swiglu",
       "fn residual_add",
     ]) {
@@ -367,11 +371,14 @@ describe("Option C Q4_0 & Gated DeltaNet browser runtime", () => {
     };
 
     const createdBuffers: Array<{ destroyed: boolean; size: number }> = [];
+    const writeCalls: number[] = [];
     let submitCount = 0;
     let deviceDestroyed = false;
     const mockDevice = {
       queue: {
-        writeBuffer: () => {},
+        writeBuffer: (_buf: unknown, _off: number, data: ArrayBufferView | ArrayBuffer) => {
+          writeCalls.push("byteLength" in data ? data.byteLength : 0);
+        },
         submit: () => {
           submitCount += 1;
         },
@@ -422,29 +429,47 @@ describe("Option C Q4_0 & Gated DeltaNet browser runtime", () => {
       const rt = await createNothingUpGDNRuntime(manifest, buf, { preferWebGPU: true });
       expect(rt.backend).toBe("webgpu");
       expect(rt).toBeInstanceOf(NothingUpGDNWebGPU);
+      const gpuRt = rt as NothingUpGDNWebGPU;
+      expect(gpuRt.gpuFullPass).toBe(true);
 
-      const uploadedCount = createdBuffers.length;
-      const skipped = await rt.step(1, { skipLogits: true });
+      const allocatedAtCreate = createdBuffers.length;
+      expect(allocatedAtCreate).toBeGreaterThan(0);
+
+      // Full-layer single-encoder step with skipLogits skips LM head and allocates zero buffers
+      const skipped = await gpuRt.step(1, { skipLogits: true });
       expect(skipped.length).toBe(0);
-      expect(submitCount).toBe(0);
-
-      const first = await rt.step(2);
-      expect(first.length).toBe(V);
       expect(submitCount).toBe(1);
-      const afterFirstScratch = createdBuffers.length;
-      expect(afterFirstScratch - uploadedCount).toBe(4);
+      const opsSkipped = gpuRt.lastEncodedOps;
+      expect(opsSkipped).toBeGreaterThan(10);
+      expect(createdBuffers.length).toBe(allocatedAtCreate);
 
-      const second = await rt.step(3);
-      expect(second.length).toBe(V);
+      // Full-layer single-encoder step WITH logits adds exactly 1 LM-head dispatch and zero buffer allocs
+      const first = await gpuRt.step(2);
+      expect(first.length).toBe(V);
       expect(submitCount).toBe(2);
-      // Persistent scratch buffers reused: zero new allocations on second step!
-      expect(createdBuffers.length).toBe(afterFirstScratch);
+      expect(gpuRt.lastEncodedOps).toBe(opsSkipped + 1);
+      expect(createdBuffers.length).toBe(allocatedAtCreate);
 
-      const pf = await rt.prefill([1, 2, 3]);
-      expect(pf.length).toBe(V);
+      // Second step reuses every persistent activation, state, KV, and uniform buffer
+      const second = await gpuRt.step(3);
+      expect(second.length).toBe(V);
       expect(submitCount).toBe(3);
+      expect(createdBuffers.length).toBe(allocatedAtCreate);
 
-      rt.destroy();
+      // reset() zeroes persistent GPU state buffers without allocating
+      const writesBeforeReset = writeCalls.length;
+      gpuRt.reset();
+      expect(writeCalls.length).toBeGreaterThan(writesBeforeReset);
+      expect(createdBuffers.length).toBe(allocatedAtCreate);
+
+      // prefill([1, 2, 3]) submits 3 single-encoder steps (first 2 skip logits)
+      const pf = await gpuRt.prefill([1, 2, 3]);
+      expect(pf.length).toBe(V);
+      expect(submitCount).toBe(6);
+      expect(createdBuffers.length).toBe(allocatedAtCreate);
+
+      // destroy() cleans up every created buffer and the device
+      gpuRt.destroy();
       expect(deviceDestroyed).toBe(true);
       expect(createdBuffers.every((b) => b.destroyed)).toBe(true);
     } finally {

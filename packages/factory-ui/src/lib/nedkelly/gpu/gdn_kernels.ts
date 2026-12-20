@@ -17,6 +17,10 @@ struct RMSP { N: u32, eps: f32, pad0: u32, pad1: u32 };
 struct AttnStep { H: u32, KV: u32, hd: u32, seq_len: u32, use_softplus: u32, pad0: u32, pad1: u32, pad2: u32 };
 struct DeltaStep { H: u32, D: u32, allow_neg_eigval: u32, eps: f32 };
 struct ActP { n: u32, pad0: u32, pad1: u32, pad2: u32 };
+struct ConvP { conv_dim: u32, K: u32, pad0: u32, pad1: u32 };
+struct PrepP { H: u32, beta_scale: f32, pad0: u32, pad1: u32 };
+struct HeadNormP { n_heads: u32, hd: u32, eps: f32, pad: u32 };
+struct KVP { len: u32, pos: u32, save_v1: u32, apply_vmix: u32 };
 
 const WG: u32 = 256u;
 const LN2: f32 = 0.6931471805599453;
@@ -187,10 +191,14 @@ fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invo
     let prob = ag_scores[s] / ag_sum;
     acc = acc + prob * ag_vcache[s * kv_stride + kvh * ag_p.hd + d];
   }
-  if (ag_p.use_softplus != 0u) {
+  if (ag_p.use_softplus == 1u) {
     let g_in = ag_gate[h * ag_p.hd + d];
-    let sp = log(1.0 + exp(g_in * LN2)) / LN2;
+    let z = g_in * LN2;
+    let sp = select(log(1.0 + exp(z)) / LN2, g_in, z > 20.0);
     acc = acc * sp;
+  } else if (ag_p.use_softplus == 2u) {
+    let g_in = ag_gate[h * ag_p.hd + d];
+    acc = acc * (1.0 / (1.0 + exp(-g_in)));
   }
   ag_out[h * ag_p.hd + d] = acc;
 }
@@ -315,5 +323,123 @@ fn residual_add(@builtin(global_invocation_id) gid: vec3<u32>) {
   let i = gid.x;
   if (i >= ra_p.n) { return; }
   ra_x[i] = ra_x[i] + ra_y[i];
+}
+
+// -------------------------------------------------------------------------------------------------
+// conv1d_silu: short causal depthwise conv1d + SiLU, shifting persistent convBuf [convDim * (K - 1)]
+// in place. One thread per channel c in [0, conv_dim).
+// -------------------------------------------------------------------------------------------------
+@group(0) @binding(0) var<storage, read> cv_in: array<f32>;
+@group(0) @binding(1) var<storage, read> cv_w: array<f32>;
+@group(0) @binding(2) var<storage, read> cv_b: array<f32>;
+@group(0) @binding(3) var<storage, read_write> cv_buf: array<f32>;
+@group(0) @binding(4) var<storage, read_write> cv_out: array<f32>;
+@group(0) @binding(5) var<uniform> cv_p: ConvP;
+
+@compute @workgroup_size(256)
+fn conv1d_silu(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let c = gid.x;
+  if (c >= cv_p.conv_dim) { return; }
+  let K = cv_p.K;
+  let hist = select(0u, K - 1u, K > 1u);
+  var acc = cv_b[c];
+  let w_off = c * K;
+  let b_off = c * hist;
+  for (var lag = 0u; lag < hist; lag = lag + 1u) {
+    acc = acc + cv_buf[b_off + lag] * cv_w[w_off + lag];
+  }
+  let cur = cv_in[c];
+  acc = acc + cur * cv_w[w_off + hist];
+  cv_out[c] = acc / (1.0 + exp(-acc));
+  if (hist > 0u) {
+    for (var lag = 0u; lag < hist - 1u; lag = lag + 1u) {
+      cv_buf[b_off + lag] = cv_buf[b_off + lag + 1u];
+    }
+    cv_buf[b_off + hist - 1u] = cur;
+  }
+}
+
+// -------------------------------------------------------------------------------------------------
+// deltanet_prep: compute beta[h] = beta_scale * sigmoid(b_proj[h]) and
+// decay[h] = exp(-exp(A_log[h]) * softplus(a_proj[h] + dt_bias[h])) into beta_g [2 * H].
+// -------------------------------------------------------------------------------------------------
+@group(0) @binding(0) var<storage, read> dp_b: array<f32>;
+@group(0) @binding(1) var<storage, read> dp_a: array<f32>;
+@group(0) @binding(2) var<storage, read> dp_alog: array<f32>;
+@group(0) @binding(3) var<storage, read> dp_dt: array<f32>;
+@group(0) @binding(4) var<storage, read_write> dp_out: array<f32>;
+@group(0) @binding(5) var<uniform> dp_p: PrepP;
+
+@compute @workgroup_size(64)
+fn deltanet_prep(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let h = gid.x;
+  if (h >= dp_p.H) { return; }
+  let beta = dp_p.beta_scale / (1.0 + exp(-dp_b[h]));
+  let x = dp_a[h] + dp_dt[h];
+  let sp = select(log(1.0 + exp(x)), x, x > 20.0);
+  let decay = exp(-exp(dp_alog[h]) * sp);
+  dp_out[h] = beta;
+  dp_out[dp_p.H + h] = decay;
+}
+
+// -------------------------------------------------------------------------------------------------
+// rmsnorm_heads: per-head in-place RMSNorm for Q/K (one workgroup per head, hd <= 128).
+// -------------------------------------------------------------------------------------------------
+@group(0) @binding(0) var<storage, read_write> rnh_x: array<f32>;
+@group(0) @binding(1) var<storage, read> rnh_w: array<f32>;
+@group(0) @binding(2) var<uniform> rnh_p: HeadNormP;
+
+var<workgroup> rnh_red: array<f32, 128>;
+var<workgroup> rnh_inv: f32;
+
+@compute @workgroup_size(128)
+fn rmsnorm_heads(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
+  let h = wid.x;
+  let d = lid.x;
+  if (h >= rnh_p.n_heads || d >= rnh_p.hd) { return; }
+  let idx = h * rnh_p.hd + d;
+  let v = rnh_x[idx];
+  rnh_red[d] = v * v;
+  workgroupBarrier();
+  var stride = 64u;
+  loop {
+    if (stride == 0u) { break; }
+    if (d < stride && (d + stride) < rnh_p.hd) {
+      rnh_red[d] = rnh_red[d] + rnh_red[d + stride];
+    }
+    workgroupBarrier();
+    stride = stride / 2u;
+  }
+  if (d == 0u) { rnh_inv = inverseSqrt(rnh_red[0] / f32(rnh_p.hd) + rnh_p.eps); }
+  workgroupBarrier();
+  rnh_x[idx] = v * rnh_inv * rnh_w[d];
+}
+
+// -------------------------------------------------------------------------------------------------
+// kv_append_vmix: append k -> kcache[pos], apply optional value residual mix with v1,
+// optionally save ownV -> v1, and append final v -> vcache[pos].
+// -------------------------------------------------------------------------------------------------
+@group(0) @binding(0) var<storage, read> kv_k: array<f32>;
+@group(0) @binding(1) var<storage, read> kv_v: array<f32>;
+@group(0) @binding(2) var<storage, read> kv_vmix: array<f32>;
+@group(0) @binding(3) var<storage, read_write> kv_v1: array<f32>;
+@group(0) @binding(4) var<storage, read_write> kv_kcache: array<f32>;
+@group(0) @binding(5) var<storage, read_write> kv_vcache: array<f32>;
+@group(0) @binding(6) var<uniform> kv_p: KVP;
+
+@compute @workgroup_size(256)
+fn kv_append_vmix(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let i = gid.x;
+  if (i >= kv_p.len) { return; }
+  let dst = kv_p.pos * kv_p.len + i;
+  kv_kcache[dst] = kv_k[i];
+  var vv = kv_v[i];
+  if (kv_p.save_v1 != 0u) {
+    kv_v1[i] = vv;
+  } else if (kv_p.apply_vmix != 0u) {
+    let vm = kv_vmix[0];
+    vv = vm * vv + (1.0 - vm) * kv_v1[i];
+  }
+  kv_vcache[dst] = vv;
 }
 `;

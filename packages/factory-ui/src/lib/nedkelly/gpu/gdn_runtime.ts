@@ -541,32 +541,365 @@ const GPU_STORAGE = 0x0080;
 /**
  * Hardware-accelerated WebGPU runtime for Option C (4:1 GDN + NoPE) Q4_0 bundles.
  *
- * Uploads all Q4_0 packed weight matrices & scales once to GPU `STORAGE` buffers and executes
- * `GDN_KERNELS` (`embed_q4`, `matvec_q4`, `rmsnorm`, `swiglu`, `residual_add`, `attn_gqa_nope_step`,
- * `deltanet_step`) on `navigator.gpu` — keeping a 100M model around ~62 MB of VRAM.
+ * Uploads all Q4_0 packed weight matrices & scales and all f32 layer tensors (norms, conv1d,
+ * A_log, dt_bias, vmix) once to GPU `STORAGE` buffers and executes the full forward pass
+ * (`embed_q4` → all layers → final `rmsnorm` → optional LM-head `matvec_q4`) in a single
+ * command-encoder submission with persistent activation/KV/DeltaNet state buffers and zero
+ * per-token allocations.
  */
+interface GPURecordedStep {
+  pipeline: string;
+  bindGroup: unknown;
+  workgroups: number;
+}
+
+interface GPUCopyOp {
+  src: MiniGPUBuffer;
+  srcOffset: number;
+  dst: MiniGPUBuffer;
+  dstOffset: number;
+  size: number;
+}
+
+type GPUOp = GPURecordedStep | { copy: GPUCopyOp };
+
 export class NothingUpGDNWebGPU {
   readonly backend = "webgpu" as const;
   readonly manifest: GDNBundleManifest;
   readonly cfg: GDNModelConfig;
+  private _gpuFullPass = false;
+  get gpuFullPass(): boolean {
+    return this._gpuFullPass;
+  }
   private readonly device: MiniGPUDevice;
   private readonly pipelines = new Map<string, { getBindGroupLayout(i: number): unknown }>();
   private readonly q4Buffers = new Map<string, { packed: MiniGPUBuffer; scales: MiniGPUBuffer; rows: number; cols: number; groupSize: number }>();
+  private readonly f32Buffers = new Map<string, { buffer: MiniGPUBuffer; length: number }>();
+  private readonly ownedBuffers: MiniGPUBuffer[] = [];
+  private readonly layerStateZeros: Array<{ buf: MiniGPUBuffer; bytes: number }> = [];
+  private readonly layerOps: GPUOp[] = [];
+  private readonly lmHeadOps: GPURecordedStep[] = [];
+  private embedOp: GPURecordedStep | null = null;
+  private finalNormOp: GPURecordedStep | null = null;
+  private dummyF32Buf: MiniGPUBuffer | null = null;
+  private uEmbed: MiniGPUBuffer | null = null;
+  private uAttn: MiniGPUBuffer | null = null;
+  private readonly uKvLayers: Array<{ buf: MiniGPUBuffer; saveV1: number; applyVmix: number }> = [];
+  private logitsBuf: MiniGPUBuffer | null = null;
+  private logitsReadBuf: MiniGPUBuffer | null = null;
   private readonly cpuShadow: NothingUpGDNCPU;
   private readonly scratchCache = new Map<
     string,
     { xBuf: MiniGPUBuffer; yBuf: MiniGPUBuffer; readBuf: MiniGPUBuffer; uBuf: MiniGPUBuffer }
   >();
+  private seqPos = 0;
+  private lastSubmitOps = 0;
 
   private constructor(manifest: GDNBundleManifest, buffer: ArrayBuffer, device: MiniGPUDevice) {
     this.manifest = manifest;
     this.cfg = manifest.model;
     this.device = device;
     this.cpuShadow = new NothingUpGDNCPU(manifest, buffer);
+    this._gpuFullPass = false;
   }
 
   static isAvailable(): boolean {
     return typeof navigator !== "undefined" && Boolean((navigator as unknown as { gpu?: unknown }).gpu);
+  }
+
+  private alloc(size: number, usage: number): MiniGPUBuffer {
+    const buf = this.device.createBuffer({ size: Math.max(16, size), usage });
+    this.ownedBuffers.push(buf);
+    return buf;
+  }
+
+  private allocUniform(data: Uint32Array | Float32Array): MiniGPUBuffer {
+    const byteLen = Math.max(16, data.byteLength);
+    const padded = new Uint8Array(byteLen);
+    padded.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+    const buf = this.alloc(byteLen, GPU_UNIFORM | GPU_COPY_DST);
+    this.device.queue.writeBuffer(buf, 0, padded);
+    return buf;
+  }
+
+  private makeStep(pipeline: string, buffers: MiniGPUBuffer[], workgroups: number): GPURecordedStep {
+    const pipe = this.pipelines.get(pipeline)!;
+    const bg = this.device.createBindGroup({
+      layout: pipe.getBindGroupLayout(0),
+      entries: buffers.map((buffer, binding) => ({ binding, resource: { buffer } })),
+    });
+    return { pipeline, bindGroup: bg, workgroups };
+  }
+
+  private canBuildFullPass(): boolean {
+    const c = this.cfg;
+    if (c.max_position_embeddings > 8192) return false;
+    if (c.head_dim > 128 || c.deltanet_head_dim > 128 || c.deltanet_heads > 64) return false;
+    if (c.feed_forward !== "swiglu" || c.positions !== "nope") return false;
+    if (!this.q4Buffers.has("tok.weight") || !this.f32Buffers.has("ln_f.weight")) return false;
+    const headName = c.tie_word_embeddings ? "tok.weight" : "head.weight";
+    if (!this.q4Buffers.has(headName)) return false;
+
+    for (let i = 0; i < c.num_hidden_layers; i++) {
+      const kind = c.layer_types[i];
+      if (!this.f32Buffers.has(`layers.${i}.ln1.weight`) || !this.f32Buffers.has(`layers.${i}.ln2.weight`)) return false;
+      for (const part of ["gate", "up", "down"]) {
+        if (!this.q4Buffers.has(`layers.${i}.mlp.${part}.weight`)) return false;
+      }
+      if (kind === "full_attention" || kind === "attention") {
+        const p = `layers.${i}.attn`;
+        const fused = c.num_key_value_heads === c.num_attention_heads && this.q4Buffers.has(`${p}.qkv.weight`);
+        if (!fused) {
+          for (const part of ["q_proj", "k_proj", "v_proj"]) {
+            if (!this.q4Buffers.has(`${p}.${part}.weight`)) return false;
+          }
+        }
+        if (!this.q4Buffers.has(`${p}.proj.weight`)) return false;
+        if (c.qk_norm && (!this.f32Buffers.has(`${p}.q_norm.weight`) || !this.f32Buffers.has(`${p}.k_norm.weight`))) {
+          return false;
+        }
+        if (c.attn_gate && !this.q4Buffers.has(`${p}.gate_proj.weight`)) return false;
+      } else {
+        const p = `layers.${i}.delta`;
+        for (const part of ["qkv", "b_proj", "a_proj", "z_proj", "out_proj"]) {
+          if (!this.q4Buffers.has(`${p}.${part}.weight`)) return false;
+        }
+        for (const part of ["conv_w", "conv_b", "A_log", "dt_bias", "norm.weight"]) {
+          if (!this.f32Buffers.has(`${p}.${part}`)) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  private buildFullPassGraph(): boolean {
+    if (!this.canBuildFullPass()) return false;
+    const c = this.cfg;
+    const W = c.hidden_size;
+    const F = c.intermediate_size;
+    const V = c.vocab_size;
+    const H = c.num_attention_heads;
+    const KV = c.num_key_value_heads;
+    const hd = c.head_dim;
+    const dH = c.deltanet_heads;
+    const dD = c.deltanet_head_dim;
+    const dK = c.deltanet_conv;
+    const dInner = dH * dD;
+    const convDim = 3 * dInner;
+    const eps = c.rms_norm_eps;
+    const maxPos = Math.max(1, c.max_position_embeddings);
+    const tok = this.q4Buffers.get("tok.weight")!;
+    const headName = c.tie_word_embeddings ? "tok.weight" : "head.weight";
+    const head = this.q4Buffers.get(headName)!;
+
+    const rw = GPU_STORAGE | GPU_COPY_SRC | GPU_COPY_DST;
+    const xBuf = this.alloc(W * 4, rw);
+    const hNorm = this.alloc(W * 4, rw);
+    const mixerOut = this.alloc(W * 4, rw);
+    const mlpGate = this.alloc(F * 4, rw);
+    const mlpUp = this.alloc(F * 4, rw);
+    const mlpHidden = this.alloc(F * 4, rw);
+    const ffnOut = this.alloc(W * 4, rw);
+    const dummy = this.alloc(Math.max(4, H * hd, KV * hd) * 4, rw);
+
+    const dnRawQkv = this.alloc(Math.max(1, convDim) * 4, rw);
+    const dnQkv = this.alloc(Math.max(1, convDim) * 4, rw);
+    const dnB = this.alloc(Math.max(1, dH) * 4, rw);
+    const dnA = this.alloc(Math.max(1, dH) * 4, rw);
+    const dnBetaG = this.alloc(Math.max(1, 2 * dH) * 4, rw);
+    const dnZ = this.alloc(Math.max(1, dInner) * 4, rw);
+    const dnOut = this.alloc(Math.max(1, dInner) * 4, rw);
+
+    const aQkvFused = this.alloc(Math.max(1, 3 * H * hd) * 4, rw);
+    const aQ = this.alloc(Math.max(1, H * hd) * 4, rw);
+    const aK = this.alloc(Math.max(1, KV * hd) * 4, rw);
+    const aV = this.alloc(Math.max(1, KV * hd) * 4, rw);
+    const aV1 = this.alloc(Math.max(1, KV * hd) * 4, rw);
+    const aGate = this.alloc(Math.max(1, H * hd) * 4, rw);
+    const aOut = this.alloc(Math.max(1, H * hd) * 4, rw);
+
+    const logitsBuf = this.alloc(V * 4, GPU_STORAGE | GPU_COPY_SRC);
+    const logitsReadBuf = this.alloc(V * 4, GPU_COPY_DST | GPU_MAP_READ);
+
+    const uEmbed = this.allocUniform(new Uint32Array([0, W, tok.groupSize, 0]));
+    const uRmsWData = new ArrayBuffer(16);
+    new Uint32Array(uRmsWData)[0] = W;
+    new Float32Array(uRmsWData)[1] = eps;
+    const uRmsW = this.allocUniform(new Uint32Array(uRmsWData));
+    const uActW = this.allocUniform(new Uint32Array([W, 0, 0, 0]));
+    const uActF = this.allocUniform(new Uint32Array([F, 0, 0, 0]));
+    const uAttn = this.allocUniform(
+      new Uint32Array([H, KV, hd, 1, c.attn_gate === "softplus" ? 1 : c.attn_gate === "sigmoid" ? 2 : 0, 0, 0, 0]),
+    );
+    const uConv = this.allocUniform(new Uint32Array([convDim, dK, 0, 0]));
+    const uPrepBufData = new ArrayBuffer(16);
+    new Uint32Array(uPrepBufData)[0] = dH;
+    new Float32Array(uPrepBufData)[1] = c.allow_neg_eigval ? 2.0 : 1.0;
+    const uPrep = this.allocUniform(new Uint32Array(uPrepBufData));
+    const uDeltaBufData = new ArrayBuffer(16);
+    new Uint32Array(uDeltaBufData)[0] = dH;
+    new Uint32Array(uDeltaBufData)[1] = dD;
+    new Uint32Array(uDeltaBufData)[2] = c.allow_neg_eigval ? 1 : 0;
+    new Float32Array(uDeltaBufData)[3] = eps;
+    const uDelta = this.allocUniform(new Uint32Array(uDeltaBufData));
+    const uQNormData = new ArrayBuffer(16);
+    new Uint32Array(uQNormData)[0] = H;
+    new Uint32Array(uQNormData)[1] = hd;
+    new Float32Array(uQNormData)[2] = eps;
+    const uQNorm = this.allocUniform(new Uint32Array(uQNormData));
+    const uKNormData = new ArrayBuffer(16);
+    new Uint32Array(uKNormData)[0] = KV;
+    new Uint32Array(uKNormData)[1] = hd;
+    new Float32Array(uKNormData)[2] = eps;
+    const uKNorm = this.allocUniform(new Uint32Array(uKNormData));
+
+    const mmCache = new Map<string, MiniGPUBuffer>();
+    const uMM = (w: { cols: number; rows: number; groupSize: number }): MiniGPUBuffer => {
+      const key = `${w.cols}x${w.rows}x${w.groupSize}`;
+      let u = mmCache.get(key);
+      if (!u) {
+        u = this.allocUniform(new Uint32Array([w.cols, w.rows, w.groupSize, 0]));
+        mmCache.set(key, u);
+      }
+      return u;
+    };
+
+    const pushMM = (name: string, x: MiniGPUBuffer, y: MiniGPUBuffer) => {
+      const w = this.q4Buffers.get(name)!;
+      this.layerOps.push(this.makeStep("matvec_q4", [x, w.packed, w.scales, y, uMM(w)], w.rows));
+    };
+
+    this.embedOp = this.makeStep(
+      "embed_q4",
+      [tok.packed, tok.scales, xBuf, uEmbed],
+      Math.max(1, Math.ceil(W / 256)),
+    );
+    this.dummyF32Buf = dummy;
+    this.uEmbed = uEmbed;
+    this.uAttn = uAttn;
+    this.logitsBuf = logitsBuf;
+    this.logitsReadBuf = logitsReadBuf;
+
+    let seenFirstAttn = false;
+    for (let i = 0; i < c.num_hidden_layers; i++) {
+      const kind = c.layer_types[i];
+      const ln1 = this.f32Buffers.get(`layers.${i}.ln1.weight`)!.buffer;
+      this.layerOps.push(this.makeStep("rmsnorm", [xBuf, ln1, hNorm, uRmsW], 1));
+
+      if (kind === "full_attention" || kind === "attention") {
+        const p = `layers.${i}.attn`;
+        const fused = KV === H && this.q4Buffers.has(`${p}.qkv.weight`);
+        if (fused) {
+          pushMM(`${p}.qkv.weight`, hNorm, aQkvFused);
+          const chunk = H * hd * 4;
+          this.layerOps.push({ copy: { src: aQkvFused, srcOffset: 0, dst: aQ, dstOffset: 0, size: chunk } });
+          this.layerOps.push({ copy: { src: aQkvFused, srcOffset: chunk, dst: aK, dstOffset: 0, size: chunk } });
+          this.layerOps.push({ copy: { src: aQkvFused, srcOffset: chunk * 2, dst: aV, dstOffset: 0, size: chunk } });
+        } else {
+          pushMM(`${p}.q_proj.weight`, hNorm, aQ);
+          pushMM(`${p}.k_proj.weight`, hNorm, aK);
+          pushMM(`${p}.v_proj.weight`, hNorm, aV);
+        }
+        if (c.qk_norm) {
+          this.layerOps.push(
+            this.makeStep("rmsnorm_heads", [aQ, this.f32Buffers.get(`${p}.q_norm.weight`)!.buffer, uQNorm], H),
+          );
+          this.layerOps.push(
+            this.makeStep("rmsnorm_heads", [aK, this.f32Buffers.get(`${p}.k_norm.weight`)!.buffer, uKNorm], KV),
+          );
+        }
+        const kvBytes = Math.max(16, maxPos * KV * hd * 4);
+        const kCache = this.alloc(kvBytes, rw);
+        const vCache = this.alloc(kvBytes, rw);
+        const vmixEntry = this.f32Buffers.get(`${p}.vmix`);
+        const saveV1 = c.value_residual && !seenFirstAttn ? 1 : 0;
+        const applyVmix = c.value_residual && seenFirstAttn && vmixEntry ? 1 : 0;
+        seenFirstAttn = true;
+        const uKv = this.allocUniform(new Uint32Array([KV * hd, 0, saveV1, applyVmix]));
+        this.uKvLayers.push({ buf: uKv, saveV1, applyVmix });
+        this.layerOps.push(
+          this.makeStep(
+            "kv_append_vmix",
+            [aK, aV, vmixEntry ? vmixEntry.buffer : dummy, aV1, kCache, vCache, uKv],
+            Math.max(1, Math.ceil((KV * hd) / 256)),
+          ),
+        );
+        if (c.attn_gate) {
+          pushMM(`${p}.gate_proj.weight`, hNorm, aGate);
+        }
+        this.layerOps.push(
+          this.makeStep("attn_gqa_nope_step", [aQ, kCache, vCache, c.attn_gate ? aGate : dummy, aOut, uAttn], H),
+        );
+        pushMM(`${p}.proj.weight`, aOut, mixerOut);
+      } else {
+        const p = `layers.${i}.delta`;
+        const convBytes = Math.max(16, convDim * Math.max(0, dK - 1) * 4);
+        const stateBytes = Math.max(16, dH * dD * dD * 4);
+        const convBuf = this.alloc(convBytes, rw);
+        const deltaState = this.alloc(stateBytes, rw);
+        this.layerStateZeros.push({ buf: convBuf, bytes: convBytes });
+        this.layerStateZeros.push({ buf: deltaState, bytes: stateBytes });
+        pushMM(`${p}.qkv.weight`, hNorm, dnRawQkv);
+        this.layerOps.push(
+          this.makeStep(
+            "conv1d_silu",
+            [
+              dnRawQkv,
+              this.f32Buffers.get(`${p}.conv_w`)!.buffer,
+              this.f32Buffers.get(`${p}.conv_b`)!.buffer,
+              convBuf,
+              dnQkv,
+              uConv,
+            ],
+            Math.max(1, Math.ceil(convDim / 256)),
+          ),
+        );
+        pushMM(`${p}.b_proj.weight`, hNorm, dnB);
+        pushMM(`${p}.a_proj.weight`, hNorm, dnA);
+        pushMM(`${p}.z_proj.weight`, hNorm, dnZ);
+        this.layerOps.push(
+          this.makeStep(
+            "deltanet_prep",
+            [
+              dnB,
+              dnA,
+              this.f32Buffers.get(`${p}.A_log`)!.buffer,
+              this.f32Buffers.get(`${p}.dt_bias`)!.buffer,
+              dnBetaG,
+              uPrep,
+            ],
+            Math.max(1, Math.ceil(dH / 64)),
+          ),
+        );
+        this.layerOps.push(
+          this.makeStep(
+            "deltanet_step",
+            [dnQkv, dnBetaG, dnZ, this.f32Buffers.get(`${p}.norm.weight`)!.buffer, deltaState, dnOut, uDelta],
+            dH,
+          ),
+        );
+        pushMM(`${p}.out_proj.weight`, dnOut, mixerOut);
+      }
+
+      this.layerOps.push(this.makeStep("residual_add", [xBuf, mixerOut, uActW], Math.max(1, Math.ceil(W / 256))));
+      const ln2 = this.f32Buffers.get(`layers.${i}.ln2.weight`)!.buffer;
+      this.layerOps.push(this.makeStep("rmsnorm", [xBuf, ln2, hNorm, uRmsW], 1));
+      pushMM(`layers.${i}.mlp.gate.weight`, hNorm, mlpGate);
+      pushMM(`layers.${i}.mlp.up.weight`, hNorm, mlpUp);
+      this.layerOps.push(this.makeStep("swiglu", [mlpGate, mlpUp, mlpHidden, uActF], Math.max(1, Math.ceil(F / 256))));
+      pushMM(`layers.${i}.mlp.down.weight`, mlpHidden, ffnOut);
+      this.layerOps.push(this.makeStep("residual_add", [xBuf, ffnOut, uActW], Math.max(1, Math.ceil(W / 256))));
+    }
+
+    const lnF = this.f32Buffers.get("ln_f.weight")!.buffer;
+    this.finalNormOp = this.makeStep(
+      "rmsnorm",
+      [xBuf, lnF, hNorm, uRmsW],
+      1,
+    );
+    this.lmHeadOps.push(this.makeStep("matvec_q4", [hNorm, head.packed, head.scales, logitsBuf, uMM(head)], head.rows));
+    this._gpuFullPass = true;
+    return true;
   }
 
   static async create(manifest: GDNBundleManifest, buffer: ArrayBuffer): Promise<NothingUpGDNWebGPU> {
@@ -585,31 +918,56 @@ export class NothingUpGDNWebGPU {
       throw new Error(`WGSL compile error: ${errs.map((e) => `L${e.lineNum}: ${e.message}`).join("; ")}`);
     }
 
-    for (const entryPoint of ["matvec_q4", "embed_q4", "rmsnorm", "attn_gqa_nope_step", "deltanet_step", "swiglu", "residual_add"]) {
+    for (const entryPoint of [
+      "matvec_q4",
+      "embed_q4",
+      "rmsnorm",
+      "rmsnorm_heads",
+      "conv1d_silu",
+      "deltanet_prep",
+      "deltanet_step",
+      "kv_append_vmix",
+      "attn_gqa_nope_step",
+      "swiglu",
+      "residual_add",
+    ]) {
       rt.pipelines.set(
         entryPoint,
         await device.createComputePipelineAsync({ layout: "auto", compute: { module: mod, entryPoint } }),
       );
     }
 
-    // Upload Q4_0 weights & scales to GPU storage buffers (16-byte aligned)
+    // Upload Q4_0 weights & scales and f32 tensors to GPU storage buffers (16-byte aligned)
     for (const [name, entry] of Object.entries(manifest.tensors)) {
-      if (entry.dtype !== "q4_0") continue;
-      const pView = new Uint32Array(buffer, entry.offset, entry.bytes / 4);
-      const sView = new Float32Array(buffer, entry.scales_offset!, entry.scales_bytes! / 4);
-      const pBuf = device.createBuffer({ size: Math.max(16, pView.byteLength), usage: GPU_STORAGE | GPU_COPY_DST });
-      const sBuf = device.createBuffer({ size: Math.max(16, sView.byteLength), usage: GPU_STORAGE | GPU_COPY_DST });
-      device.queue.writeBuffer(pBuf, 0, pView);
-      device.queue.writeBuffer(sBuf, 0, sView);
-      rt.q4Buffers.set(name, {
-        packed: pBuf,
-        scales: sBuf,
-        rows: entry.shape[0],
-        cols: entry.shape[1],
-        groupSize: entry.group_size ?? manifest.group_size,
-      });
+      if (entry.dtype === "q4_0") {
+        const pView = new Uint32Array(buffer, entry.offset, entry.bytes / 4);
+        const sView = new Float32Array(buffer, entry.scales_offset!, entry.scales_bytes! / 4);
+        const pBuf = device.createBuffer({ size: Math.max(16, pView.byteLength), usage: GPU_STORAGE | GPU_COPY_DST });
+        const sBuf = device.createBuffer({ size: Math.max(16, sView.byteLength), usage: GPU_STORAGE | GPU_COPY_DST });
+        device.queue.writeBuffer(pBuf, 0, pView);
+        device.queue.writeBuffer(sBuf, 0, sView);
+        rt.q4Buffers.set(name, {
+          packed: pBuf,
+          scales: sBuf,
+          rows: entry.shape[0],
+          cols: entry.shape[1],
+          groupSize: entry.group_size ?? manifest.group_size,
+        });
+      } else {
+        const fView = new Float32Array(buffer, entry.offset, entry.bytes / 4);
+        const fBuf = device.createBuffer({ size: Math.max(16, fView.byteLength), usage: GPU_STORAGE | GPU_COPY_DST });
+        device.queue.writeBuffer(fBuf, 0, fView);
+        rt.f32Buffers.set(name, { buffer: fBuf, length: fView.length });
+      }
     }
+
+    rt.buildFullPassGraph();
     return rt;
+  }
+
+  /** Number of compute/copy ops encoded in the last single-encoder submission. */
+  get lastEncodedOps(): number {
+    return this.lastSubmitOps;
   }
 
   private getScratch(cols: number, rows: number) {
@@ -665,27 +1023,104 @@ export class NothingUpGDNWebGPU {
   }
 
   reset(): void {
+    this.seqPos = 0;
     this.cpuShadow.reset();
+    for (const st of this.layerStateZeros) {
+      this.device.queue.writeBuffer(st.buf, 0, new Uint8Array(st.bytes));
+    }
   }
 
-  /** Advance one token using GPU Q4 LM head projection + exact Option C hybrid state tracking. */
+  /** Advance one token in a single GPU command-encoder submission (or shadow fallback when ineligible). */
   async step(tokenId: number, opts?: GDNStepOptions): Promise<Float32Array> {
+    if (!this.gpuFullPass || !this.embedOp || !this.finalNormOp || !this.uEmbed || !this.uAttn || !this.logitsBuf || !this.logitsReadBuf) {
+      if (opts?.skipLogits) {
+        return this.cpuShadow.step(tokenId, { skipLogits: true });
+      }
+      const h = this.cpuShadow.stepHidden(tokenId);
+      const headName = this.cfg.tie_word_embeddings ? "tok.weight" : "head.weight";
+      if (this.q4Buffers.has(headName)) {
+        return this.matvecQ4GPU(headName, h);
+      }
+      return this.cpuShadow.projectHead(h);
+    }
+
+    const pos = this.seqPos;
+    const maxPos = Math.max(1, this.cfg.max_position_embeddings);
+    if (pos >= maxPos) {
+      throw new Error(`Context length exceeded: ${pos} >= ${maxPos}`);
+    }
+    const seqLen = pos + 1;
+    const c = this.cfg;
+    const tok = this.q4Buffers.get("tok.weight")!;
+    this.device.queue.writeBuffer(this.uEmbed, 0, new Uint32Array([tokenId, c.hidden_size, tok.groupSize, 0]));
+    this.device.queue.writeBuffer(
+      this.uAttn,
+      0,
+      new Uint32Array([
+        c.num_attention_heads,
+        c.num_key_value_heads,
+        c.head_dim,
+        seqLen,
+        c.attn_gate === "softplus" ? 1 : c.attn_gate === "sigmoid" ? 2 : 0,
+        0,
+        0,
+        0,
+      ]),
+    );
+    const kvLen = c.num_key_value_heads * c.head_dim;
+    for (const entry of this.uKvLayers) {
+      this.device.queue.writeBuffer(entry.buf, 0, new Uint32Array([kvLen, pos, entry.saveV1, entry.applyVmix]));
+    }
+
+    const enc = this.device.createCommandEncoder();
+    let pass = enc.beginComputePass();
+    let encoded = 0;
+
+    const dispatch = (op: GPURecordedStep) => {
+      pass.setPipeline(this.pipelines.get(op.pipeline)!);
+      pass.setBindGroup(0, op.bindGroup);
+      pass.dispatchWorkgroups(op.workgroups);
+      encoded += 1;
+    };
+
+    dispatch(this.embedOp);
+    for (const op of this.layerOps) {
+      if ("copy" in op) {
+        pass.end();
+        enc.copyBufferToBuffer(op.copy.src, op.copy.srcOffset, op.copy.dst, op.copy.dstOffset, op.copy.size);
+        encoded += 1;
+        pass = enc.beginComputePass();
+      } else {
+        dispatch(op);
+      }
+    }
+    dispatch(this.finalNormOp);
+    if (!opts?.skipLogits) {
+      for (const op of this.lmHeadOps) dispatch(op);
+    }
+    pass.end();
+
+    if (!opts?.skipLogits) {
+      enc.copyBufferToBuffer(this.logitsBuf, 0, this.logitsReadBuf, 0, c.vocab_size * 4);
+    }
+    this.device.queue.submit([enc.finish()]);
+    this.seqPos = seqLen;
+    this.lastSubmitOps = encoded;
+
     if (opts?.skipLogits) {
-      return this.cpuShadow.step(tokenId, { skipLogits: true });
+      return new Float32Array(0);
     }
-    const h = this.cpuShadow.stepHidden(tokenId);
-    const headName = this.cfg.tie_word_embeddings ? "tok.weight" : "head.weight";
-    if (this.q4Buffers.has(headName)) {
-      return this.matvecQ4GPU(headName, h);
-    }
-    return this.cpuShadow.projectHead(h);
+    await this.logitsReadBuf.mapAsync(GPU_MAP_READ);
+    const out = new Float32Array(this.logitsReadBuf.getMappedRange().slice(0, c.vocab_size * 4));
+    this.logitsReadBuf.unmap();
+    return out;
   }
 
   /** Prefill a token sequence, skipping the LM-head projection for tokens `0 .. N-2`. */
   async prefill(tokens: number[]): Promise<Float32Array> {
     if (tokens.length === 0) return new Float32Array(0);
     for (let i = 0; i < tokens.length - 1; i++) {
-      this.cpuShadow.step(tokens[i]!, { skipLogits: true });
+      await this.step(tokens[i]!, { skipLogits: true });
     }
     return this.step(tokens[tokens.length - 1]!);
   }
@@ -696,6 +1131,18 @@ export class NothingUpGDNWebGPU {
       b.scales.destroy();
     }
     this.q4Buffers.clear();
+    for (const f of this.f32Buffers.values()) {
+      f.buffer.destroy();
+    }
+    this.f32Buffers.clear();
+    for (const b of this.ownedBuffers) {
+      b.destroy();
+    }
+    this.ownedBuffers.length = 0;
+    this.layerStateZeros.length = 0;
+    this.layerOps.length = 0;
+    this.lmHeadOps.length = 0;
+    this.uKvLayers.length = 0;
     for (const s of this.scratchCache.values()) {
       s.xBuf.destroy();
       s.yBuf.destroy();
