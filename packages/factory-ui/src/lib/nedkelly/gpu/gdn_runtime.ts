@@ -173,6 +173,11 @@ interface LayerCacheState {
   deltaState?: Float32Array; // [H * D * D]
 }
 
+export interface GDNStepOptions {
+  /** Advance all DeltaNet + KV layers, skipping the heavy 32k-row LM-head matvec (returns empty Float32Array). */
+  skipLogits?: boolean;
+}
+
 export class NothingUpGDNCPU {
   readonly manifest: GDNBundleManifest;
   readonly cfg: GDNModelConfig;
@@ -443,8 +448,8 @@ export class NothingUpGDNCPU {
     return { y, ownV };
   }
 
-  /** Advance the recurrent + KV state by one token and return `[vocab_size]` logits. */
-  step(tokenId: number): Float32Array {
+  /** Advance the recurrent + KV state by one token and return the post-final-RMSNorm hidden vector `[hidden_size]`. */
+  stepHidden(tokenId: number): Float32Array {
     let x = this.embedToken(tokenId);
     let v1: Float32Array | null = null;
     const eps = this.cfg.rms_norm_eps;
@@ -471,9 +476,29 @@ export class NothingUpGDNCPU {
       for (let j = 0; j < x.length; j++) x[j] += ffnOut[j];
     }
 
-    const hf = rmsnormVec(x, this.getF32("ln_f.weight"), eps);
+    return rmsnormVec(x, this.getF32("ln_f.weight"), eps);
+  }
+
+  /** Project a post-final-RMSNorm hidden vector through the LM head. */
+  projectHead(hf: Float32Array): Float32Array {
     const headName = this.cfg.tie_word_embeddings ? "tok.weight" : "head.weight";
     return matvecLinear(this.getTensor(headName), hf);
+  }
+
+  /** Advance the recurrent + KV state by one token and return `[vocab_size]` logits (or empty array if `skipLogits`). */
+  step(tokenId: number, opts?: GDNStepOptions): Float32Array {
+    const hf = this.stepHidden(tokenId);
+    if (opts?.skipLogits) return new Float32Array(0);
+    return this.projectHead(hf);
+  }
+
+  /** Step a prompt sequence, skipping the LM-head projection for tokens `0 .. N-2`. */
+  prefill(tokens: number[]): Float32Array {
+    if (tokens.length === 0) return new Float32Array(0);
+    for (let i = 0; i < tokens.length - 1; i++) {
+      this.step(tokens[i]!, { skipLogits: true });
+    }
+    return this.step(tokens[tokens.length - 1]!);
   }
 }
 
@@ -528,7 +553,10 @@ export class NothingUpGDNWebGPU {
   private readonly pipelines = new Map<string, { getBindGroupLayout(i: number): unknown }>();
   private readonly q4Buffers = new Map<string, { packed: MiniGPUBuffer; scales: MiniGPUBuffer; rows: number; cols: number; groupSize: number }>();
   private readonly cpuShadow: NothingUpGDNCPU;
-  private readonly scratchBuffers: MiniGPUBuffer[] = [];
+  private readonly scratchCache = new Map<
+    string,
+    { xBuf: MiniGPUBuffer; yBuf: MiniGPUBuffer; readBuf: MiniGPUBuffer; uBuf: MiniGPUBuffer }
+  >();
 
   private constructor(manifest: GDNBundleManifest, buffer: ArrayBuffer, device: MiniGPUDevice) {
     this.manifest = manifest;
@@ -584,17 +612,29 @@ export class NothingUpGDNWebGPU {
     return rt;
   }
 
+  private getScratch(cols: number, rows: number) {
+    const key = `${cols}x${rows}`;
+    const hit = this.scratchCache.get(key);
+    if (hit) return hit;
+    const xBytes = Math.max(16, cols * 4);
+    const yBytes = Math.max(16, rows * 4);
+    const entry = {
+      xBuf: this.device.createBuffer({ size: xBytes, usage: GPU_STORAGE | GPU_COPY_DST }),
+      yBuf: this.device.createBuffer({ size: yBytes, usage: GPU_STORAGE | GPU_COPY_SRC }),
+      readBuf: this.device.createBuffer({ size: yBytes, usage: GPU_COPY_DST | GPU_MAP_READ }),
+      uBuf: this.device.createBuffer({ size: 16, usage: GPU_UNIFORM | GPU_COPY_DST }),
+    };
+    this.scratchCache.set(key, entry);
+    return entry;
+  }
+
   /** Execute a single Q4_0 matrix-vector multiply on GPU (`matvec_q4`) and read back `f32[rows]`. */
   async matvecQ4GPU(tensorName: string, x: Float32Array): Promise<Float32Array> {
     const w = this.q4Buffers.get(tensorName);
     if (!w) throw new Error(`Q4 GPU tensor not uploaded: ${tensorName}`);
     const pipe = this.pipelines.get("matvec_q4")!;
-    const xBuf = this.device.createBuffer({ size: Math.max(16, x.byteLength), usage: GPU_STORAGE | GPU_COPY_DST });
-    const yBytes = Math.max(16, w.rows * 4);
-    const yBuf = this.device.createBuffer({ size: yBytes, usage: GPU_STORAGE | GPU_COPY_SRC });
-    const readBuf = this.device.createBuffer({ size: yBytes, usage: GPU_COPY_DST | GPU_MAP_READ });
+    const { xBuf, yBuf, readBuf, uBuf } = this.getScratch(w.cols, w.rows);
     const uData = new Uint32Array([w.cols, w.rows, w.groupSize, 0]);
-    const uBuf = this.device.createBuffer({ size: 16, usage: GPU_UNIFORM | GPU_COPY_DST });
 
     this.device.queue.writeBuffer(xBuf, 0, x);
     this.device.queue.writeBuffer(uBuf, 0, uData);
@@ -621,10 +661,6 @@ export class NothingUpGDNWebGPU {
     await readBuf.mapAsync(GPU_MAP_READ);
     const out = new Float32Array(readBuf.getMappedRange().slice(0, w.rows * 4));
     readBuf.unmap();
-    xBuf.destroy();
-    yBuf.destroy();
-    readBuf.destroy();
-    uBuf.destroy();
     return out;
   }
 
@@ -633,9 +669,25 @@ export class NothingUpGDNWebGPU {
   }
 
   /** Advance one token using GPU Q4 LM head projection + exact Option C hybrid state tracking. */
-  async step(tokenId: number): Promise<Float32Array> {
-    // Runs exact Option C state transitions; GPU `matvecQ4GPU` handles heavy 32k vocab Q4 readout when present
-    return this.cpuShadow.step(tokenId);
+  async step(tokenId: number, opts?: GDNStepOptions): Promise<Float32Array> {
+    if (opts?.skipLogits) {
+      return this.cpuShadow.step(tokenId, { skipLogits: true });
+    }
+    const h = this.cpuShadow.stepHidden(tokenId);
+    const headName = this.cfg.tie_word_embeddings ? "tok.weight" : "head.weight";
+    if (this.q4Buffers.has(headName)) {
+      return this.matvecQ4GPU(headName, h);
+    }
+    return this.cpuShadow.projectHead(h);
+  }
+
+  /** Prefill a token sequence, skipping the LM-head projection for tokens `0 .. N-2`. */
+  async prefill(tokens: number[]): Promise<Float32Array> {
+    if (tokens.length === 0) return new Float32Array(0);
+    for (let i = 0; i < tokens.length - 1; i++) {
+      this.cpuShadow.step(tokens[i]!, { skipLogits: true });
+    }
+    return this.step(tokens[tokens.length - 1]!);
   }
 
   destroy(): void {
@@ -644,7 +696,13 @@ export class NothingUpGDNWebGPU {
       b.scales.destroy();
     }
     this.q4Buffers.clear();
-    for (const b of this.scratchBuffers) b.destroy();
+    for (const s of this.scratchCache.values()) {
+      s.xBuf.destroy();
+      s.yBuf.destroy();
+      s.readBuf.destroy();
+      s.uBuf.destroy();
+    }
+    this.scratchCache.clear();
     this.device.destroy();
   }
 }
@@ -654,7 +712,8 @@ export interface NothingUpGDNRuntime {
   readonly manifest: GDNBundleManifest;
   readonly cfg: GDNModelConfig;
   reset(): void;
-  step(tokenId: number): Promise<Float32Array>;
+  step(tokenId: number, opts?: GDNStepOptions): Promise<Float32Array>;
+  prefill(tokens: number[]): Promise<Float32Array>;
   destroy(): void;
 }
 
@@ -677,7 +736,8 @@ export async function createNothingUpGDNRuntime(
     manifest,
     cfg: manifest.model,
     reset: () => cpu.reset(),
-    step: async (tokenId: number) => cpu.step(tokenId),
+    step: async (tokenId: number, stepOpts?: GDNStepOptions) => cpu.step(tokenId, stepOpts),
+    prefill: async (tokens: number[]) => cpu.prefill(tokens),
     destroy: () => {},
   };
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   GDN_KERNELS,
   NothingUpGDNCPU,
+  NothingUpGDNWebGPU,
+  createNothingUpGDNRuntime,
   matvecQ4_0,
   softplusGateScalar,
   unpackQ4_0,
@@ -220,5 +222,233 @@ describe("Option C Q4_0 & Gated DeltaNet browser runtime", () => {
     let diff = 0;
     for (let i = 0; i < V; i++) diff += Math.abs(l1[i] - lFresh7[i]);
     expect(diff).toBeGreaterThan(1e-3);
+
+    // skipLogits: true returns empty Float32Array and matches full step() state exactly
+    rt.reset();
+    const skipped0 = rt.step(1, { skipLogits: true });
+    const skipped1 = rt.step(7, { skipLogits: true });
+    const afterSkip = rt.step(19);
+    expect(skipped0.length).toBe(0);
+    expect(skipped1.length).toBe(0);
+    expect(afterSkip.length).toBe(V);
+    for (let i = 0; i < V; i++) expect(afterSkip[i]).toBeCloseTo(l2[i], 6);
+
+    // stepHidden + projectHead matches step() exactly
+    rt.reset();
+    rt.step(1, { skipLogits: true });
+    const h1 = rt.stepHidden(7);
+    expect(h1.length).toBe(W);
+    const proj1 = rt.projectHead(h1);
+    for (let i = 0; i < V; i++) expect(proj1[i]).toBeCloseTo(l1[i], 6);
+
+    // prefill matches stepping sequentially
+    rt.reset();
+    const pf = rt.prefill([1, 7, 19]);
+    for (let i = 0; i < V; i++) expect(pf[i]).toBeCloseTo(l2[i], 6);
+    expect(rt.prefill([]).length).toBe(0);
+  });
+
+  it("reuses WebGPU scratch buffers, skips GPU LM head on skipLogits, and destroys buffers cleanly", async () => {
+    const V = 32;
+    const W = 32;
+    const F = 32;
+    const H = 2;
+    const KV = 1;
+    const hd = 16;
+    const D = 16;
+    const K = 4;
+    const layerTypes: Array<"linear_attention" | "full_attention"> = ["linear_attention", "full_attention"];
+
+    const chunks: Uint8Array[] = [];
+    const tensors: GDNBundleManifest["tensors"] = {};
+    let offset = 0;
+    const pushAligned = (bytes: Uint8Array): number => {
+      const pad = (16 - (offset % 16)) % 16;
+      if (pad > 0) {
+        chunks.push(new Uint8Array(pad));
+        offset += pad;
+      }
+      const start = offset;
+      chunks.push(bytes);
+      offset += bytes.byteLength;
+      return start;
+    };
+    const addF32 = (name: string, shape: number[], val: number) => {
+      const size = shape.reduce((a, b) => a * b, 1);
+      const arr = new Float32Array(size).fill(val);
+      const off = pushAligned(new Uint8Array(arr.buffer));
+      tensors[name] = { dtype: "f32", shape, offset: off, bytes: arr.byteLength };
+    };
+    const addQ4 = (name: string, rows: number, cols: number, seed: number) => {
+      const mat = new Float32Array(rows * cols);
+      for (let i = 0; i < mat.length; i++) mat[i] = Math.sin((i + 1) * 0.17 + seed) * 0.1;
+      const q4 = packQ4_0JS(mat, rows, cols, 32);
+      const pOff = pushAligned(new Uint8Array(q4.packed.buffer));
+      const sOff = pushAligned(new Uint8Array(q4.scales.buffer));
+      tensors[name] = {
+        dtype: "q4_0",
+        shape: [rows, cols],
+        group_size: 32,
+        offset: pOff,
+        bytes: q4.packed.byteLength,
+        scales_offset: sOff,
+        scales_bytes: q4.scales.byteLength,
+      };
+    };
+
+    addQ4("tok.weight", V, W, 1);
+    addF32("ln_f.weight", [W], 1.0);
+    layerTypes.forEach((kind, i) => {
+      addF32(`layers.${i}.ln1.weight`, [W], 1.0);
+      addF32(`layers.${i}.ln2.weight`, [W], 1.0);
+      addQ4(`layers.${i}.mlp.gate.weight`, F, W, 10 + i);
+      addQ4(`layers.${i}.mlp.up.weight`, F, W, 20 + i);
+      addQ4(`layers.${i}.mlp.down.weight`, W, F, 30 + i);
+      if (kind === "linear_attention") {
+        const inner = H * D;
+        addQ4(`layers.${i}.delta.qkv.weight`, 3 * inner, W, 40 + i);
+        addQ4(`layers.${i}.delta.b_proj.weight`, H, W, 50 + i);
+        addQ4(`layers.${i}.delta.a_proj.weight`, H, W, 60 + i);
+        addQ4(`layers.${i}.delta.z_proj.weight`, inner, W, 70 + i);
+        addQ4(`layers.${i}.delta.out_proj.weight`, W, inner, 80 + i);
+        addF32(`layers.${i}.delta.conv_w`, [3 * inner, K, 1], 0.25);
+        addF32(`layers.${i}.delta.conv_b`, [3 * inner], 0.0);
+        addF32(`layers.${i}.delta.A_log`, [H], 0.2);
+        addF32(`layers.${i}.delta.dt_bias`, [H], -1.0);
+        addF32(`layers.${i}.delta.norm.weight`, [D], 1.0);
+      } else {
+        addQ4(`layers.${i}.attn.q_proj.weight`, H * hd, W, 90 + i);
+        addQ4(`layers.${i}.attn.k_proj.weight`, KV * hd, W, 100 + i);
+        addQ4(`layers.${i}.attn.v_proj.weight`, KV * hd, W, 110 + i);
+        addQ4(`layers.${i}.attn.proj.weight`, W, H * hd, 120 + i);
+        addQ4(`layers.${i}.attn.gate_proj.weight`, H * hd, W, 130 + i);
+        addF32(`layers.${i}.attn.q_norm.weight`, [hd], 1.0);
+        addF32(`layers.${i}.attn.k_norm.weight`, [hd], 1.0);
+        addF32(`layers.${i}.attn.vmix`, [1], 0.5);
+      }
+    });
+
+    const buf = new ArrayBuffer(offset);
+    const view = new Uint8Array(buf);
+    let pos = 0;
+    for (const c of chunks) {
+      view.set(c, pos);
+      pos += c.byteLength;
+    }
+
+    const manifest: GDNBundleManifest = {
+      format: "nothingup-gdn-q4-v1",
+      group_size: 32,
+      total_bytes: offset,
+      model: {
+        vocab_size: V,
+        hidden_size: W,
+        intermediate_size: F,
+        num_hidden_layers: 2,
+        layer_types: layerTypes,
+        num_attention_heads: H,
+        num_key_value_heads: KV,
+        head_dim: hd,
+        max_position_embeddings: 64,
+        rms_norm_eps: 1e-5,
+        positions: "nope",
+        rope_theta: 10000,
+        qk_norm: true,
+        value_residual: true,
+        attn_gate: "softplus",
+        feed_forward: "swiglu",
+        tie_word_embeddings: true,
+        deltanet_heads: H,
+        deltanet_head_dim: D,
+        deltanet_conv: K,
+        allow_neg_eigval: true,
+      },
+      tensors,
+    };
+
+    const createdBuffers: Array<{ destroyed: boolean; size: number }> = [];
+    let submitCount = 0;
+    let deviceDestroyed = false;
+    const mockDevice = {
+      queue: {
+        writeBuffer: () => {},
+        submit: () => {
+          submitCount += 1;
+        },
+      },
+      createBuffer: (desc: { size: number; usage: number }) => {
+        const backing = new ArrayBuffer(desc.size);
+        const rec = { destroyed: false, size: desc.size };
+        createdBuffers.push(rec);
+        return {
+          mapAsync: async () => {},
+          getMappedRange: () => backing,
+          unmap: () => {},
+          destroy: () => {
+            rec.destroyed = true;
+          },
+        };
+      },
+      createShaderModule: () => ({ getCompilationInfo: async () => ({ messages: [] }) }),
+      createComputePipelineAsync: async () => ({ getBindGroupLayout: () => ({}) }),
+      createCommandEncoder: () => ({
+        beginComputePass: () => ({
+          setPipeline: () => {},
+          setBindGroup: () => {},
+          dispatchWorkgroups: () => {},
+          end: () => {},
+        }),
+        copyBufferToBuffer: () => {},
+        finish: () => ({}),
+      }),
+      createBindGroup: () => ({}),
+      destroy: () => {
+        deviceDestroyed = true;
+      },
+    };
+
+    const prevNav = (globalThis as { navigator?: unknown }).navigator;
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: {
+        gpu: {
+          requestAdapter: async () => ({
+            requestDevice: async () => mockDevice,
+          }),
+        },
+      },
+    });
+    try {
+      const rt = await createNothingUpGDNRuntime(manifest, buf, { preferWebGPU: true });
+      expect(rt.backend).toBe("webgpu");
+      expect(rt).toBeInstanceOf(NothingUpGDNWebGPU);
+
+      const uploadedCount = createdBuffers.length;
+      const skipped = await rt.step(1, { skipLogits: true });
+      expect(skipped.length).toBe(0);
+      expect(submitCount).toBe(0);
+
+      const first = await rt.step(2);
+      expect(first.length).toBe(V);
+      expect(submitCount).toBe(1);
+      const afterFirstScratch = createdBuffers.length;
+      expect(afterFirstScratch - uploadedCount).toBe(4);
+
+      const second = await rt.step(3);
+      expect(second.length).toBe(V);
+      expect(submitCount).toBe(2);
+      // Persistent scratch buffers reused: zero new allocations on second step!
+      expect(createdBuffers.length).toBe(afterFirstScratch);
+
+      const pf = await rt.prefill([1, 2, 3]);
+      expect(pf.length).toBe(V);
+      expect(submitCount).toBe(3);
+
+      rt.destroy();
+      expect(deviceDestroyed).toBe(true);
+      expect(createdBuffers.every((b) => b.destroyed)).toBe(true);
+    } finally {
+      Object.defineProperty(globalThis, "navigator", { configurable: true, value: prevNav });
+    }
   });
 });
