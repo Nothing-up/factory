@@ -426,7 +426,7 @@ main .training .headsact .lessonacts a { text-decoration: none; }
 }
 
 /* The course's own record (25 November): what has been read, answered, unlocked and drafted. The browser's for
-   now; the `lms` record when the Edith Cowan pilot opens. */
+   now; the `lms` record when the pilot opens. */
 .trainingstatus {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px;
   padding: 9px 12px; border: 1px solid color-mix(in srgb, var(--brass) 22%, transparent); border-radius: 8px;
@@ -463,7 +463,7 @@ main .training .headsact .lessonacts a { text-decoration: none; }
 .lessonpicktick { color: var(--verdigris); font-size: var(--fs-sm); justify-self: end; min-width: 1em; }
 .lessonread.on { border-color: color-mix(in srgb, var(--verdigris) 50%, transparent); color: var(--verdigris); }
 
-/* The first Edith Cowan project (25 November): the Canary Lab. A dossier, not a quiz: the fiction, the lab, the
+/* The first course project (25 November): the Canary Lab. A dossier, not a quiz: the fiction, the lab, the
    rules, and a draft that stays in this browser until the `lms` record opens. */
 .projectpanel { display: grid; gap: 14px; }
 .projecthead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }

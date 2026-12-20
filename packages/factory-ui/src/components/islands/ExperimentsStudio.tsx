@@ -162,7 +162,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
     [goals],
   );
   const [goalId, setGoalId] = useState<GoalId>(() => offered[0]?.id ?? 'hull');
-  const [cloudClassId, setCloudClassId] = useState<CloudClassId>('edith-70m');
+  const [cloudClassId, setCloudClassId] = useState<CloudClassId>('flagship-100m');
   const [tokensPerArm, setTokensPerArm] = useState<'500M' | '1B' | '2B' | '5B'>('2B');
   const [hardCapUsd, setHardCapUsd] = useState<number>(5);
   const [seed, setSeed] = useState<number>(42);

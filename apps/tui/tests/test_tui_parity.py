@@ -107,7 +107,7 @@ def test_tui_shared_workflows_via_factory_client(client: FactoryClient) -> None:
     assert isinstance(inspected, dict)
 
     # 2. Controlled experiment planning + persistence
-    exp = client.plan_experiment(axis="hull", ship="edith-70m", tokens="2B", cap_usd=5.0, save=True)
+    exp = client.plan_experiment(axis="hull", ship="ned-100m", tokens="2B", cap_usd=5.0, save=True)
     assert exp["ok"] is True
     assert exp["job"]["kind"] == "experiment-plan"
 

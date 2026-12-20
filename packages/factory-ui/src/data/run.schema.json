@@ -708,7 +708,6 @@
             {
               "enum": [
                 "ned-kelly",
-                "edith-cowan",
                 "fred-emery"
               ],
               "type": "string"
@@ -721,7 +720,7 @@
             }
           ],
           "default": null,
-          "description": "Canonical ship class / model name (e.g. 'ned-kelly', 'edith-cowan', 'fred-emery').",
+          "description": "Canonical ship class / model name (e.g. 'ned-kelly', 'fred-emery').",
           "title": "Model",
           "x-backends": [
             "mlx",

@@ -73,11 +73,11 @@ export const NOTHINGUP_BASES: readonly NothingUpBaseCard[] = [
     },
   },
   {
-    id: 'edith-70m-c30',
-    label: 'Edith Cowan Base B',
-    size: '70M',
-    code: '70m@c30',
-    about: 'Commercial-clean flagship edge model (Unified 32k Byte-BPE, 8k NoPE). Full SPDX pretraining passport.',
+    id: 'ned-100m-c6',
+    label: 'Ned Kelly 100M',
+    size: '100M',
+    code: '100m@c6',
+    about: 'Commercial-clean flagship edge model (4:1 GDN+NoPE, Unified 32k Byte-BPE, 4k/8k NoPE). Full SPDX pretraining passport.',
     quotes: {
       lora: { economy: 0.95, balanced: 1.45, fast: 2.9 },
       full_sft: { economy: 1.35, balanced: 2.1, fast: 4.5 },

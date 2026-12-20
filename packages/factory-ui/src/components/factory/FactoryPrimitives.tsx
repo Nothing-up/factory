@@ -201,7 +201,7 @@ export interface LibraryPlanData {
 }
 
 export const SHIP_TO_LIB_SIZE: Record<ShipClassId, string> = {
-  'edith-70m': '70m',
+  'ned-100m': '100m',
   'ned-7m': '7m',
   'emery-500m': '0.5B', // Fred Emery is the 500m (decision 605); the Library's size for it is `0.5B`
 };
@@ -230,7 +230,7 @@ export function StageTimer({ start, fixed }: { start?: number | null; fixed?: nu
 }
 
 export const SHIP_DEFAULT_TOKENS: Record<ShipClassId, Record<BaseId, number>> = {
-  'edith-70m': { 'base-a': 67.71e9, 'base-b': 48e9 },
+  'ned-100m': { 'base-a': 100e9, 'base-b': 100e9 },
   'ned-7m': { 'base-a': 2.0e9, 'base-b': 2.5e9 },
   'emery-500m': { 'base-a': 500e9, 'base-b': 500e9 }, // 1,000 tokens a weight (decision 562)
 };

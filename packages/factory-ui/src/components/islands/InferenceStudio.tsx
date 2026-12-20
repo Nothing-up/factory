@@ -9,7 +9,7 @@ import { Select } from '../ui/select';
 import { withErrorBoundary } from '../IslandErrorBoundary';
 
 type PackageTierId = 'edge' | 'sovereign' | 'airgap';
-type ModelChoice = 'ned-kelly-7m' | 'edith-cowan-70m' | 'edith-cowan-0.5b' | 'custom-finetune';
+type ModelChoice = 'ned-kelly-100m' | 'ned-kelly-7m' | 'custom-finetune';
 type ServingEngine = 'vllm' | 'trt-llm' | 'llama-cpp' | 'mlx';
 type PolicyProfile = 'airgap' | 'gateway' | 'tools';
 type HostTarget = 'au-dc' | 'self-hosted' | 'local';
@@ -36,11 +36,11 @@ const PACKAGES: readonly InferencePackageTier[] = [
     name: 'Edge & Tool Caller',
     badge: 'OpenShell · Local / Edge',
     price: '$0 local · from A$19/mo AU',
-    models: 'Ned Kelly 7M · Edith Cowan 70M',
+    models: 'Ned Kelly 100M · Ned Kelly 7M',
     runtime: 'llama.cpp / MLX inside OpenShell container',
     isolation: 'Deny-by-default sandbox · read-only weights · zero secret env',
     blurb: 'Deterministic tool routing and small-model serving inside a locked OpenShell sandbox on your own hardware or a light AU node.',
-    defaultModel: 'edith-cowan-70m',
+    defaultModel: 'ned-kelly-100m',
     defaultEngine: 'llama-cpp',
     defaultPolicy: 'tools',
     defaultTarget: 'local',
@@ -51,11 +51,11 @@ const PACKAGES: readonly InferencePackageTier[] = [
     name: 'Dedicated Sovereign Endpoint',
     badge: 'OpenShell · GPU Sandbox',
     price: 'from A$149/mo · Cohort 1 eligible',
-    models: 'Edith Cowan 0.5B · 1B–7B custom runs',
+    models: 'Ned Kelly 100M · 1B–7B custom runs',
     runtime: 'vLLM / TensorRT-LLM behind OpenShell Gateway',
     isolation: 'Kernel-isolated GPU sandbox · provider-brokered keys · Passport header',
     blurb: 'Dedicated Australian-hosted GPU inference wrapped in NVIDIA OpenShell so callers never touch raw weights, host disks, or upstream credentials.',
-    defaultModel: 'edith-cowan-0.5b',
+    defaultModel: 'ned-kelly-100m',
     defaultEngine: 'vllm',
     defaultPolicy: 'gateway',
     defaultTarget: 'au-dc',
@@ -79,26 +79,20 @@ const PACKAGES: readonly InferencePackageTier[] = [
 ];
 
 const MODEL_META: Record<ModelChoice, { label: string; image: string; weightsPath: string; vram: string }> = {
+  'ned-kelly-100m': {
+    label: 'Ned Kelly 100M (flagship MCP tool caller)',
+    image: 'ghcr.io/nothing-up-my-sleeve/openshell-ned-kelly-100m:latest',
+    weightsPath: '/weights/ned-kelly-100m.safetensors',
+    vram: 'CPU / WebGPU / 1 GB VRAM',
+  },
   'ned-kelly-7m': {
-    label: 'Ned Kelly 7M (tool caller)',
+    label: 'Ned Kelly 7M (local testbed)',
     image: 'ghcr.io/nothing-up-my-sleeve/openshell-ned-kelly-7m:latest',
     weightsPath: '/weights/ned-kelly-7m.safetensors',
     vram: 'CPU / 1 GB VRAM',
   },
-  'edith-cowan-70m': {
-    label: 'Edith Cowan 70M (AU safety & reasoning)',
-    image: 'ghcr.io/nothing-up-my-sleeve/openshell-edith-70m:latest',
-    weightsPath: '/weights/edith-cowan-70m.safetensors',
-    vram: 'CPU / 2 GB VRAM',
-  },
-  'edith-cowan-0.5b': {
-    label: 'Edith Cowan 0.5B (flagship)',
-    image: 'ghcr.io/nothing-up-my-sleeve/openshell-edith-0.5b:latest',
-    weightsPath: '/weights/edith-cowan-0.5b.safetensors',
-    vram: '4 GB VRAM (BF16)',
-  },
   'custom-finetune': {
-    label: 'Custom Factory Passport (70M–32B)',
+    label: 'Custom Factory Passport (100M–32B)',
     image: 'ghcr.io/nothing-up-my-sleeve/openshell-custom-runner:latest',
     weightsPath: '/weights/model.safetensors',
     vram: '8–80 GB VRAM',
@@ -219,7 +213,7 @@ function buildCliSnippet(
 
 function InferenceStudio() {
   const [tierId, setTierId] = useState<PackageTierId>('sovereign');
-  const [model, setModel] = useState<ModelChoice>('edith-cowan-0.5b');
+  const [model, setModel] = useState<ModelChoice>('ned-kelly-100m');
   const [engine, setEngine] = useState<ServingEngine>('vllm');
   const [policy, setPolicy] = useState<PolicyProfile>('gateway');
   const [target, setTarget] = useState<HostTarget>('au-dc');

@@ -4,7 +4,7 @@
 //   1. Deployment class (Edge 70M, Mobile Device 500M, On-premise 1B, Cloud > 1B)
 //   2. Licence group (Commercial vs Research, backed by Postgres library.licences & library.licence_groups)
 //   3. Focus verticals (multiselect: Robotics, Agriculture, Mining, Health, Other — diet balanced automatically)
-//   4. Starting point: fine-tune a Nothing Up base model vs create from scratch (Edith Phase B 3-stage 2k -> 4k -> 8k)
+//   4. Starting point: fine-tune a Nothing Up base model vs create from scratch (3-stage 2k -> 4k -> 8k)
 //   5. [Intermediate only] Tokeniser selection & live performance difference stats (compression, weights, context,
 //      tok/s, KB/s text throughput, decode speed & training quote delta vs class default)
 //   5/6. Speed vs. cost quote (Teaching leg with per-vertical "Train" button + Economy / Balanced / Express tiers),
@@ -624,7 +624,7 @@ export default function BeginnerBench({ mode = 'beginner', scratchOnly = false }
     compose?.sailable_reason ??
     compose?.describe?.sailable_reason ??
     (modelClass !== 'edge'
-      ? `${currentClassCard.label} (${currentClassCard.sizeBadge}) can be configured and quoted now; GPU training lanes above 70M unlock once Edith Cowan (70M) clears Gate B.`
+      ? `${currentClassCard.label} (${currentClassCard.sizeBadge}) can be configured and quoted now; GPU training lanes above 100M unlock once Ned Kelly (100M) clears its release gate.`
       : null);
 
   const verticalPackByKey = useMemo(() => {

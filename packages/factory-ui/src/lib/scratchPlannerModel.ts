@@ -510,7 +510,7 @@ function niceTokens(raw: number): number {
 }
 
 function peerReferenceForSize(params: number): string {
-  if (params < 200_000_000) return 'SmolLM2-135M · MobileLLM-125M · Edith 70M';
+  if (params < 200_000_000) return 'SmolLM2-135M · MobileLLM-125M · Ned Kelly 100M';
   if (params < 420_000_000) return 'SmolLM2-360M · Gemma 3-270M';
   if (params < 850_000_000) return 'Qwen3-0.6B · Fred Emery 500M (Decision 562)';
   if (params < 2_200_000_000) return 'Gemma 3-1B · OLMo 2-1B · Llama 3.2-1B';

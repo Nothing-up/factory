@@ -1,5 +1,5 @@
-// Revamped Factory Shipbuilder: simple, guided builder comparing Current Edith (70m@c29)
-// against New Edith v2 (70m@c30 Olmicro 4:1 GDN+NoPE + 3-stage curriculum + Rocket RLVR),
+// Revamped Factory Shipbuilder: simple, guided builder for Ned Kelly 100M
+// (100m@c6 4:1 GDN+NoPE + 3-stage curriculum + Rocket RLVR),
 // with instant hover explanations across every option, badge, layer block, and concept.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -87,7 +87,7 @@ import { HullScreenSection } from '../factory/HullScreenSection';
 import { BlueprintSidebar, type RegisterResult } from '../factory/BlueprintSidebar';
 
 function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props) {
-  const [shipClassId, setShipClassId] = useState<ShipClassId>('edith-70m');
+  const [shipClassId, setShipClassId] = useState<ShipClassId>('ned-100m');
   const [baseId, setBaseId] = useState<BaseId>('base-b');
   const [fitoutId, setFitoutId] = useState<FitoutId>('pretrain');
   const [spec, setSpec] = useState<Record<string, unknown>>(() => {
@@ -97,7 +97,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
         return JSON.parse(JSON.stringify(draft.scratchSpec)) as Record<string, unknown>;
       }
     }
-    return composeShipSpec('base-b', 'pretrain', 'edith-70m');
+    return composeShipSpec('base-b', 'pretrain', 'ned-100m');
   });
   const [preflight, setPreflight] = useState<PreflightResult | null>(null);
   const [clientRunId, setClientRunId] = useState<string>('');
@@ -126,8 +126,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
   const founderQuotaUsd = login?.monthly_credit_usd && login.monthly_credit_usd > 0 ? login.monthly_credit_usd : 500;
   const libraryApi = useApi<LibraryPlanData>('/api/wings/library', 300000);
 
-  // Load the exact chartered commercial-clean Edith Base B (`70m@c30`) spec from `/api/factory/templates`
-  // so launching Base B from `/ends-of-invention/factory` uses the verified 43-stage, Unified-32k spec (`7a7906b189fa`).
+  // Load the exact chartered commercial-clean Ned Kelly 100M (`100m@c6`) spec from `/api/factory/templates`
   useEffect(() => {
     let active = true;
     (async () => {
@@ -135,13 +134,13 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
         const res = await fetch('/api/factory/templates', { credentials: 'same-origin', cache: 'no-store' });
         if (!res.ok) return;
         const data = (await res.json()) as { templates?: Array<{ id: string; spec?: Record<string, unknown> }> };
-        const hit = data.templates?.find((t) => t.id === '70m-c30-edith-base-b');
+        const hit = data.templates?.find((t) => t.id === '100m-c6-ned-kelly');
         if (active && hit?.spec) {
           const clone = JSON.parse(JSON.stringify(hit.spec)) as Record<string, unknown>;
           setCharteredBaseBSpec(clone);
           if (!userTouchedSpec.current) {
             setSpec(clone);
-            setNote('Loaded chartered Edith Base B (70m@c30 · Commercial · Unified 32k · 48B).');
+            setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
           }
         }
       } catch {
@@ -237,9 +236,9 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       const nextFitout: FitoutId = baseId === 'base-a' && fitoutId === 'pretrain' ? 'rocket-rlvr' : fitoutId;
       setShipClassId(nextClass);
       setFitoutId(nextFitout);
-      if (nextClass === 'edith-70m' && baseId === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
+      if (nextClass === 'ned-100m' && baseId === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
         setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-        setNote('Loaded chartered Edith Base B (70m@c30 · Commercial · Unified 32k · 48B).');
+        setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
         return;
       }
       setSpec(composeShipSpec(baseId, nextFitout, nextClass));
@@ -258,9 +257,9 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       const nextFitout: FitoutId = nextBase === 'base-a' && fitoutId === 'pretrain' ? 'rocket-rlvr' : fitoutId;
       setBaseId(nextBase);
       setFitoutId(nextFitout);
-      if (shipClassId === 'edith-70m' && nextBase === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
+      if (shipClassId === 'ned-100m' && nextBase === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
         setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-        setNote('Loaded chartered Edith Base B (70m@c30 · Commercial · Unified 32k · 48B).');
+        setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
         return;
       }
       setSpec(composeShipSpec(nextBase, nextFitout, shipClassId));
@@ -277,9 +276,9 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       setSailConfirmOpen(false);
       setRegisterResult(null);
       setFitoutId(nextFitout);
-      if (shipClassId === 'edith-70m' && baseId === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
+      if (shipClassId === 'ned-100m' && baseId === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
         setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-        setNote('Loaded chartered Edith Base B (70m@c30 · Commercial · Unified 32k · 48B).');
+        setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
         return;
       }
       setSpec(composeShipSpec(baseId, nextFitout, shipClassId));
@@ -596,7 +595,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
   const doc = useMemo<Record<string, unknown>>(() => ({ schema_version: schemaVersion, ...spec }), [spec, schemaVersion]);
   const found: Problem[] = useMemo(() => problems(doc, schema), [doc, schema]);
   const text = useMemo(() => JSON.stringify(doc, null, 2) + '\n', [doc]);
-  const fileName = `${String(spec.name || 'edith-ship').replace(/[^\w.@-]+/g, '-') || 'edith-ship'}.json`;
+  const fileName = `${String(spec.name || 'ned-kelly-ship').replace(/[^\w.@-]+/g, '-') || 'ned-kelly-ship'}.json`;
 
   // Instant client-side SHA-1 run_id + optional live meta-device preflight override
   useEffect(() => {
@@ -990,8 +989,8 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                   }}
                 >
                   <option value="spm-bpe:8192">Lean 8k SPM-BPE (8,192 · Ned Kelly 7M)</option>
-                  <option value="spm-bpe:16384">Balanced 16k SPM-BPE (16,384 · Legacy Edith Base A)</option>
-                  <option value="byte-bpe:32768">Unified 32k Byte-BPE (32,768 · Recommended 70M &amp; 500M · HF/GGUF parity)</option>
+                  <option value="spm-bpe:16384">Balanced 16k SPM-BPE (16,384 · Legacy 16k)</option>
+                  <option value="byte-bpe:32768">Unified 32k Byte-BPE (32,768 · Recommended 100M &amp; 500M · HF/GGUF parity)</option>
                   <option value="spm-bpe:32768">Wide 32k SPM-BPE (32,768 · SentencePiece)</option>
                   <option value="byte-bpe:49152">Technical 49k Byte-BPE (49,152 · On-Premise 1B)</option>
                   <option value="byte-bpe:65536">Frontier 65k Byte-BPE (65,536 · Cloud &gt;1B)</option>
@@ -1131,7 +1130,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
               );
             })()}
 
-            {/* 3-Arm Fixed-Cost Hull Screen (Edith 70M Base B only — Base A is already built & signed off) */}
+            {/* 3-Arm Fixed-Cost Hull Screen (Ned Kelly 100M Base B only — Base A is control) */}
             {shipClass.hullScreen && baseId !== 'base-a' ? (
               <HullScreenSection
                 shipClass={shipClass}
@@ -1744,7 +1743,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
               </div>
             ) : (
               <p className="ff-muted-note">
-                Off: standard next-token cross-entropy only. Enable to prevent Current Edith’s 88% <code>&lt;G&gt;</code> majority-class collapse.
+                Off: standard next-token cross-entropy only. Enable to prevent majority-class <code>&lt;G&gt;</code> collapse.
               </p>
             )}
           </section>
@@ -2316,7 +2315,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
             setSailConfirmOpen(false);
             setRegisterResult(null);
             setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-            setNote('Loaded chartered Edith Base B (70m@c30 · Commercial · Unified 32k · 48B).');
+            setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
           }}
           submitFactoryRegister={submitFactoryRegister}
           copy={copy}

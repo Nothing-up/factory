@@ -49,7 +49,7 @@ import {
 export default function FineTuneStudio() {
   const [mode, setMode] = useState<SurfaceMode>('simple');
   const [baseLane, setBaseLane] = useState<BaseLane>('huggingface');
-  const [nuBaseId, setNuBaseId] = useState<string>('edith-70m-c30');
+  const [nuBaseId, setNuBaseId] = useState<string>('ned-100m-c6');
   const [hfInput, setHfInput] = useState<string>('Qwen/Qwen2.5-0.5B');
   const [hfData, setHfData] = useState<HfPreflightData | null>(null);
   const [hfLoading, setHfLoading] = useState(false);
@@ -436,7 +436,7 @@ export default function FineTuneStudio() {
                 End-to-End Audited
               </b>
             </div>
-            <span>Ned Kelly 7M · Edith Cowan 70M · Fred Emery 500M</span>
+            <span>Ned Kelly 100M · Ned Kelly 7M · Fred Emery 500M</span>
             <em>100% SPDX commercial-permissive pretraining + fine-tune passport.</em>
           </button>
 

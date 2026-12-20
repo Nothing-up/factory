@@ -1,4 +1,4 @@
-// Plain-English hover explanations, Edith Base A / Base B definitions, and interchangeable
+// Plain-English hover explanations, ship Base A / Base B definitions, and interchangeable
 // Fit-Out stages for the Factory Shipbuilder. Pure data, zero `any`.
 
 export interface ConceptTip {
@@ -26,7 +26,7 @@ export interface HullOption {
   estimate?: { hours: string; usd: number };
 }
 
-export type ShipClassId = 'edith-70m' | 'ned-7m' | 'emery-500m';
+export type ShipClassId = 'ned-100m' | 'ned-7m' | 'emery-500m';
 export type BaseId = 'base-a' | 'base-b';
 export type FitoutId = 'pretrain' | 'decay-soup' | 'rocket-rlvr';
 
@@ -89,7 +89,7 @@ export interface ShipClassConfig {
   sizeLabel: string;
   vocab: number;
   gated?: string;
-  bases: readonly EdithBase[];
+  bases: readonly ShipBaseConfig[];
   hulls: readonly HullOption[];
   comparison: readonly {
     aspect: string;
@@ -103,7 +103,7 @@ export interface ShipClassConfig {
   tip: ConceptTip;
 }
 
-export interface EdithBase {
+export interface ShipBaseConfig {
   id: BaseId;
   label: string;
   phrase: string; // 3–5 word human phrase
@@ -142,28 +142,28 @@ export {
   type EvalPresetOption,
 } from './factoryEvalCatalog';
 
-export const EDITH_BASES: readonly EdithBase[] = [
+export const NED_100M_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
-    label: 'Edith Base A',
-    phrase: 'Proven 12-layer pure attention hull',
-    code: '70m@c29',
-    status: 'Built · Control',
-    stats: { params: '70.0M', tokensPerParam: '967 tok/p (67.7B)', speed: '12% MFU · 79.2h', context: '4k RoPE' },
+    label: 'Ned Kelly 100M Base A',
+    phrase: 'Pure GQA control hull',
+    code: '100m@c5',
+    status: 'Control',
+    stats: { params: '103.1M', tokensPerParam: '~970 tok/p (100B)', speed: '2× 5090 · ~24h', context: '4k RoPE' },
     tip: {
-      title: 'Edith Base A (70m@c29) — Proven 12-layer pure attention hull',
-      summary: 'Your already-built 70M foundation: 12 standard GQA layers, head_dim=80, trained on 67.7B tokens at 4k RoPE.',
-      why: 'No re-pretraining required — bolt Decay & Soup or Rocket RLVR directly onto Base A to test post-training gains for ~$6.',
+      title: 'Ned Kelly 100M Base A (100m@c5) — Pure GQA control hull',
+      summary: 'Control 100M baseline using pure GQA attention at 4k context for apples-to-apples comparison against the 4:1 GDN+NoPE flagship.',
+      why: 'Bolt Decay & Soup or Rocket RLVR directly onto a control base to measure post-training gains.',
     },
     model: {
       family: 'gpt',
-      preset: '50m',
-      layers: 12,
-      width: 640,
-      heads: 8,
-      kv_heads: 4,
-      head_dim: 80,
-      ffn_ratio: 2.667,
+      preset: '100m',
+      layers: 20,
+      width: 512,
+      heads: 4,
+      kv_heads: 2,
+      head_dim: 128,
+      ffn_ratio: 2.75,
       context: 4096,
       mixer: 'attention',
       feed_forward: 'swiglu',
@@ -172,32 +172,32 @@ export const EDITH_BASES: readonly EdithBase[] = [
       qk_norm: true,
       attn_gate: 'softplus',
       value_residual: true,
-      mtp: 2,
+      mtp: 1,
       doc_mask: true,
     },
   },
   {
     id: 'base-b',
-    label: 'Edith Base B',
+    label: 'Ned Kelly 100M Flagship',
     phrase: 'Commercial 4:1 GDN+NoPE · Unified 32k',
-    code: '70m@c30',
-    status: 'Commercial · Ready',
-    stats: { params: '80.0M', tokensPerParam: '600 tok/p (48B)', speed: '2× 5090 · ~17h', context: '2k → 4k → 8k NoPE' },
+    code: '100m@c6',
+    status: 'Commercial · Flagship',
+    stats: { params: '103.1M', tokensPerParam: '~970 tok/p (100B)', speed: '2× 5090 · ~20h', context: '2k → 4k → 8k NoPE' },
     tip: {
-      title: 'Edith Base B (70m@c30) — Commercial 4:1 GDN+NoPE + Unified 32k',
-      summary: '10-layer 4:1 Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], head_dim=128) + gated NoPE GQA hybrid at width=576 (ffn_ratio=3.3333) with Unified 32k Byte-BPE, MTP=1, Stage-1 FP8, and 48B commercial-clean WSD trunk.',
-      why: '100% commercial-clean (56,012 docs, zero NC/ND/GPL), HF cargo staged & verified (32.4 GB), 99.9% FP8 coverage, and 21.12 MB 8k KV+state.',
+      title: 'Ned Kelly 100M (100m@c6) — Commercial 4:1 GDN+NoPE + Unified 32k',
+      summary: '25-layer 4:1 Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], head_dim=128) + gated NoPE GQA hybrid at width=512 (ffn_ratio=2.75) with Unified 32k Byte-BPE, MTP=1, and commercial-clean WSD trunk.',
+      why: '100% commercial-clean MCP tool-calling flagship sized for ~60 MB Q4 in-browser WebGPU execution.',
     },
     model: {
       family: 'gpt',
-      preset: '70m',
+      preset: '100m',
       backend: 'torch',
-      layers: 10,
-      width: 576,
-      heads: 8,
+      layers: 25,
+      width: 512,
+      heads: 4,
       kv_heads: 2,
       head_dim: 128,
-      ffn_ratio: 3.3333,
+      ffn_ratio: 2.75,
       context: 2048,
       pattern: '4x(deltanet:neg_eigval,hd=128) + 1x(attn:nope,hd=128)',
       attn_gate: 'softplus',
@@ -450,7 +450,7 @@ export function composeShipSpecFor(
   const defaultEvalEvery = shape.evalEvery[fitoutId];
   const defaultEvaluators = [...EVAL_PRESETS[shape.evalPreset[fitoutId]].evaluators];
 
-  const useUnified32k = (cls.id === 'edith-70m' && isBaseB) || cls.id === 'emery-500m';
+  const useUnified32k = (cls.id === 'ned-100m' && isBaseB) || cls.id === 'emery-500m';
   const spec: Record<string, unknown> = {
     name,
     ship: cls.label,
@@ -574,13 +574,13 @@ export function composeShipSpecFor(
 export function composeShipSpec(
   baseId: BaseId,
   fitoutId: FitoutId,
-  shipClassId: ShipClassId = 'edith-70m',
+  shipClassId: ShipClassId = 'ned-100m',
 ): Record<string, unknown> {
   const cls = SHIP_CLASSES.find((c) => c.id === shipClassId) ?? SHIP_CLASSES[0];
   return composeShipSpecFor(cls, baseId, fitoutId);
 }
 
-export const NED_BASES: readonly EdithBase[] = [
+export const NED_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
     label: 'Ned Kelly Base A',
@@ -619,7 +619,7 @@ export const NED_BASES: readonly EdithBase[] = [
     stats: { params: '7.0M', tokensPerParam: '~360 tok/p (2.5B)', speed: 'Local MLX · ~12m', context: '1k → 2k → 4k NoPE' },
     tip: {
       title: 'Ned Kelly Base B (7m@c10) — Compact hybrid memory testbed hull',
-      summary: '5-layer miniature of Edith Base B: 4× Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], hd=64) + 1× NoPE attention.',
+      summary: '5-layer miniature of Ned Kelly 100M: 4× Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], hd=64) + 1× NoPE attention.',
       why: 'Proves the exact 4:1 GDN+NoPE math, 3-stage curriculum, and Rocket RLVR loop locally in ~12 minutes for $0.',
     },
     model: {
@@ -686,7 +686,7 @@ export const NED_HULL_OPTIONS: readonly HullOption[] = [
     tip: {
       title: 'Mini Olmicro 4:1 Gated DeltaNet + NoPE (Ned Kelly Base B)',
       summary: 'One full 5-layer cycle of 4× Gated DeltaNet (β ∈ [0, 2]) + 1× NoPE attention scaled down to 7M.',
-      why: 'Fastest way to verify every Edith Base B upgrade locally on Apple Silicon.',
+      why: 'Fastest way to verify every Ned Kelly 100M upgrade locally on Apple Silicon.',
     },
   },
 ];
@@ -703,7 +703,7 @@ export const NED_COMPARISON_ROWS: readonly {
     next: '5L 4:1 GDN + NoPE (hd=64)',
     tip: {
       title: 'Miniature 4:1 Hybrid Testbed',
-      summary: 'Mirrors Edith Base B’s exact 4:1 Gated DeltaNet (β ∈ [0, 2]) + NoPE ratio at 7M scale.',
+      summary: 'Mirrors Ned Kelly 100M’s exact 4:1 Gated DeltaNet (β ∈ [0, 2]) + NoPE ratio at 7M scale.',
       why: 'Lets you validate recurrent state parity and curriculum transitions locally in minutes.',
     },
   },
@@ -734,7 +734,7 @@ export const NED_COMPARISON_ROWS: readonly {
     tip: {
       title: 'Clean Held-Out Safety Verification',
       summary: 'Fixes the 87% held-out leakage discovered on early 7m runs and trains balanced `<G>..<RC>` ratings.',
-      why: 'Proves zero `<G>` collapse before scaling to Edith.',
+      why: 'Proves zero `<G>` collapse before scaling to 100M.',
     },
   },
   {
@@ -807,13 +807,13 @@ export const COMPARISON_ROWS: readonly {
   },
 ];
 
-export const EDITH_HULL_SCREEN: HullScreenPlan = {
+export const NED_100M_HULL_SCREEN: HullScreenPlan = {
   title: '3-Arm Fixed-Cost Hull Screen',
-  subtitle: 'Race all 3 challenger hulls head-to-head on 2.5B identical tokens before spending ~$28 on the full 80B Base B voyage.',
+  subtitle: 'Race all 3 challenger hulls head-to-head on 2.5B identical tokens before spending on the full 100B flagship voyage.',
   tokensPerArm: '2.5B tokens / arm (~38k steps · identical seed, batch & corpus)',
   estTotalUsd: 4.2,
   hardCapUsd: 5.0,
-  cliCommand: 'thorp hull-screen --ship edith-70m --arms gdn-nope-10l,mamba2-rope-12l,swa-nope-12l --tokens 2.5B --budget-usd 5.00',
+  cliCommand: 'thorp hull-screen --ship ned-100m --arms gdn-nope-10l,mamba2-rope-12l,swa-nope-12l --tokens 2.5B --budget-usd 5.00',
   arms: [
     {
       hullId: 'gdn-nope-10l',
@@ -910,7 +910,7 @@ export const EDITH_HULL_SCREEN: HullScreenPlan = {
 // the first public model (decision 562),
 // read at 1,000 tokens a weight (~500B). Shapes are the 500m hull screen's (backend/scripts/make/make_500m_hull_screen.py);
 // estimates are the 300m screen's scaled by size, until the screen's measured rate replaces them.
-export const EMERY_BASES: readonly EdithBase[] = [
+export const EMERY_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
     label: 'Fred Emery Base A',
@@ -921,7 +921,7 @@ export const EMERY_BASES: readonly EdithBase[] = [
     tip: {
       title: 'Fred Emery Base A (500m@c1) — Pure GQA 500M Reference',
       summary: 'Standard 24-layer 128-aligned GQA transformer (w=1280, 20 heads, 4 KV heads, 32k vocab): the screen\'s control arm.',
-      why: 'Reference baseline only; hard-gated until Edith 70M Base B clears Gate B.',
+      why: 'Reference baseline only; hard-gated until Ned Kelly 100M clears its flagship release gate.',
     },
     model: {
       family: 'gpt',
@@ -951,7 +951,7 @@ export const EMERY_BASES: readonly EdithBase[] = [
     tip: {
       title: 'Fred Emery Base B (500m@c2) — 500M Hybrid Flagship',
       summary: '20-layer 4:1 Gated DeltaNet (allow_neg_eigval) + NoPE hybrid with 128-aligned Tensor Core widths and 32k vocab.',
-      why: 'Hard-gated: zero 500M GPU spend until Edith 70M Base B proves the full Olmicro + Rocket RLVR stack.',
+      why: 'Hard-gated: zero 500M GPU spend until Ned Kelly 100M proves the full 4:1 GDN + Rocket RLVR stack.',
     },
     model: {
       family: 'gpt',
@@ -1001,7 +1001,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
       title: 'Fred Emery 4:1 Gated DeltaNet + NoPE (20L · 128-aligned · 491M)',
       summary:
         'Four cycles of 4 DeltaNet layers + 1 global NoPE attention layer at width=1280 and head_dim=128. Screen estimate: ~$45 · ~66h (10B tokens, 1× RTX 5090).',
-      why: 'Scales the Edith 70M winning recipe to 500M with 16k+ context headroom and the smallest dense KV cache.',
+      why: 'Scales the Ned Kelly 100M winning recipe to 500M with 16k+ context headroom and the smallest dense KV cache.',
     },
   },
   {
@@ -1106,10 +1106,10 @@ export const EMERY_COMPARISON_ROWS: readonly {
   {
     aspect: 'Gate Status',
     current: 'Locked ($0 spend)',
-    next: 'Unlocks after Edith Gate B',
+    next: 'Unlocks after Ned Kelly 100M Gate',
     tip: {
       title: 'Hard 500M Spend Gate',
-      summary: 'Zero GPU budget may be spent on Fred Emery (500M) until Edith Cowan (70M) Base B proves every upgrade.',
+      summary: 'Zero GPU budget may be spent on Fred Emery (500M) until Ned Kelly (100M) proves every upgrade.',
       why: 'Protects your Founder quota from expensive unvalidated runs.',
     },
   },
@@ -1147,39 +1147,39 @@ export const EMERY_COMPARISON_ROWS: readonly {
 
 export const SHIP_CLASSES: readonly ShipClassConfig[] = [
   {
-    id: 'edith-70m',
+    id: 'ned-100m',
     shape: {
-      shipSlug: 'edith-cowan',
-      shipSize: '70m',
+      shipSlug: 'ned-kelly-100m',
+      shipSize: '100m',
       stageCtx: [2048, 4096, 8192],
       evalEvery: { pretrain: 5000, 'decay-soup': 1000, 'rocket-rlvr': 100 },
       evalPreset: { pretrain: 1, 'decay-soup': 1, 'rocket-rlvr': 2 },
       gpu: 'RTX 5090',
       cards: { pretrain: 2, 'decay-soup': 2, 'rocket-rlvr': 1 },
-      lr: { pretrain: 0.0006, 'decay-soup': 0.0003, 'rocket-rlvr': 0.00001 },
-      batchTokens: { pretrain: 65536, 'decay-soup': 65536, 'rocket-rlvr': 16384 },
+      lr: { pretrain: 0.002, 'decay-soup': 0.0003, 'rocket-rlvr': 0.00001 },
+      batchTokens: { pretrain: 131072, 'decay-soup': 65536, 'rocket-rlvr': 16384 },
       microBatchExtras: true,
       execution: { distStrategy: 'auto', emaDevice: 'auto', deferGenerativeEvals: true, align: 64 },
       rl: { steps: 600, groupSize: 16 },
-      tokeniserTrainOn: 'lists/50m-tokeniser-v1.csv',
+      tokeniserTrainOn: 'lists/unified-32k-tokeniser-v1.csv',
     },
-    label: 'Edith Cowan (70M)',
-    shortName: 'Edith',
-    sizeLabel: '70M',
-    vocab: 16384,
-    bases: EDITH_BASES,
+    label: 'Ned Kelly (100M)',
+    shortName: 'Ned Kelly 100M',
+    sizeLabel: '100M',
+    vocab: 32768,
+    bases: NED_100M_BASES,
     hulls: HULL_OPTIONS,
     comparison: COMPARISON_ROWS,
     fitoutHints: {
-      pretrain: 'Base B ~16h · ~$22',
+      pretrain: 'Flagship ~20h · ~$28',
       'decay-soup': '~3–4h · ~$5',
       'rocket-rlvr': '~2.5h · ~$6',
     },
-    hullScreen: EDITH_HULL_SCREEN,
+    hullScreen: NED_100M_HULL_SCREEN,
     tip: {
-      title: 'Edith Cowan (70M) — Flagship Validation Ship',
-      summary: 'Your primary 70M cloud-trained class: proves every Olmicro and Rocket RLVR upgrade before unlocking larger models.',
-      why: '16k tokeniser, 2k→4k→8k context, ~20h on 2× RTX 5090.',
+      title: 'Ned Kelly (100M) — Flagship MCP Tool-Calling Ship',
+      summary: 'Your primary 100M cloud-trained flagship: 25L×512w 4:1 GDN+NoPE built to call MCP tools locally in the browser.',
+      why: 'Unified 32k tokeniser, 2k→4k→8k context, ~60 MB Q4 WebGPU footprint.',
     },
   },
   {
@@ -1236,7 +1236,7 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
     shortName: 'Fred Emery',
     sizeLabel: '500M',
     vocab: 32768,
-    gated: 'Hard-gated: zero 500M GPU spend until Edith Cowan (70M) Base B clears Gate B.',
+    gated: 'Hard-gated: zero 500M GPU spend until Ned Kelly (100M) clears its flagship release gate.',
     bases: EMERY_BASES,
     hulls: EMERY_HULL_OPTIONS,
     comparison: EMERY_COMPARISON_ROWS,
@@ -1248,7 +1248,7 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
     tip: {
       title: 'Fred Emery (500M) — The First Public Flagship (Gated)',
       summary: '500M class with 128-aligned Tensor Core geometry, 32k vocab, 4k→16k context, and optional MoE 500M-A115M.',
-      why: 'You can inspect and configure 500M blueprints here, but GPU hiring stays locked until Edith Base B proves out.',
+      why: 'You can inspect and configure 500M blueprints here, but GPU hiring stays locked until Ned Kelly 100M proves out.',
     },
   },
 ];

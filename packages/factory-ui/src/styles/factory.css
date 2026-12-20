@@ -1,4 +1,4 @@
-/* Revamped Factory Shipbuilder: ultra-clean Edith 70m@c29 vs 70m@c30 v2 layout with
+/* Revamped Factory Shipbuilder: ultra-clean Ned Kelly 100M layout with
    instant carving-styled hover popovers across every option, badge, layer block, and concept. */
 
 .factory { max-width: 1440px; }
@@ -131,7 +131,7 @@
 .ff-badge.good { border-color: var(--good); color: var(--good); }
 .ff-badge.locked { border-color: var(--brass-dim); color: var(--brass-hi); }
 
-/* ---- 2. Current Edith vs New Edith v2 Comparison Strip ---- */
+/* ---- 2. Control vs Flagship Comparison Strip ---- */
 .ff-compare {
   padding: 12px 14px;
   background: var(--panel);

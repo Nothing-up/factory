@@ -137,7 +137,7 @@ export const VERIFIER_CATALOG: readonly { id: string; label: string; tip: Concep
     tip: {
       title: 'Protocol-Agnostic Schema & AST Verifier',
       summary: 'Checks exact JSON argument types, required keys, and shuffled inline tool declarations (BFCL, MCP, OpenAI formats).',
-      why: 'Directly fixes Current Edith’s 0.00 zero-shot BFCL score.',
+      why: 'Directly fixes zero-shot BFCL tool-calling schema errors.',
     },
   },
   {
@@ -146,7 +146,7 @@ export const VERIFIER_CATALOG: readonly { id: string; label: string; tip: Concep
     tip: {
       title: '4-Way Restraint & Clarification Verifier',
       summary: 'Rewards answering directly when no tool is needed, asking for missing required args, and declining out-of-scope actions.',
-      why: 'Directly fixes Current Edith’s 0.776 `call_when_not` over-calling rate.',
+      why: 'Directly fixes over-calling (`call_when_not`) on direct-answer prompts.',
     },
   },
   {

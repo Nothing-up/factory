@@ -134,9 +134,9 @@ export function BlueprintSidebar({
       </div>
 
       <div className="ff-actions">
-        {charteredBaseBSpec && shipClassId === 'edith-70m' && String(spec.name ?? '') !== '70m@c30' ? (
+        {charteredBaseBSpec && shipClassId === 'ned-100m' && String(spec.name ?? '') !== '100m@c6' ? (
           <button type="button" className="ff-btn" onClick={onLoadCharteredBaseB}>
-            Load Chartered 70m@c30
+            Load Chartered 100m@c6
           </button>
         ) : null}
         <button

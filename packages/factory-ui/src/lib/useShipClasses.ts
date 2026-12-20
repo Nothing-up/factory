@@ -8,12 +8,12 @@
 // release that introduces the API). `source` says which one a row came from, so the page can label a class the
 // registry does not know yet — Ned Kelly has no Factory template, so today it is builtin.
 
-import { SHIP_CLASSES, type ShipClassConfig, type EdithBase, type ShipShape } from './factoryGlossary';
+import { SHIP_CLASSES, type ShipClassConfig, type ShipBaseConfig, type ShipShape } from './factoryGlossary';
 import { useApi } from './useApi';
 
-/** The registry's spelling of a class, against the literal's older one (`edith-70m` → `edith-cowan`). */
+/** The registry's spelling of a class, against the literal's older one (`ned-100m` → `ned-kelly-100m`). */
 export const SLUG_OF_CLASS_ID: Record<string, string> = {
-  'edith-70m': 'edith-cowan',
+  'ned-100m': 'ned-kelly-100m',
   'ned-7m': 'ned-kelly-7m',
   'emery-300m': 'fred-emery', // retired 10 December (decision 605)
   'emery-500m': 'fred-emery',
@@ -74,7 +74,7 @@ export interface ShipClassView {
 
 export const SHIP_CLASSES_URL = '/api/factory/ship-classes';
 
-function baseFromLiteral(cls: ShipClassConfig, base: EdithBase): ShipBaseRow {
+function baseFromLiteral(cls: ShipClassConfig, base: ShipBaseConfig): ShipBaseRow {
   const isCommercial = base.id === 'base-b';
   return {
     id: `${cls.id}:${base.id}`,

@@ -1,7 +1,7 @@
 // Pure domain models, presets, and helpers extracted from components/islands/ExperimentsStudio.tsx.
 
 export type GoalId = 'hull' | 'data-mix' | 'tokeniser' | 'lr-sweep' | 'post-train';
-export type CloudClassId = 'edith-70m' | 'flagship-100m' | 'emery-500m' | 'onprem-1b';
+export type CloudClassId = 'flagship-100m' | 'emery-500m' | 'onprem-1b';
 
 export interface CloudClassInfo {
   id: CloudClassId;
@@ -14,16 +14,8 @@ export interface CloudClassInfo {
 
 export const CLOUD_CLASSES: readonly CloudClassInfo[] = [
   {
-    id: 'edith-70m',
-    label: 'Edith Cowan (70M)',
-    size: '70M',
-    gpu: '1× RTX 5090 (Cloud)',
-    usdPerArmBase: 1.4,
-    estMinsBase: 35,
-  },
-  {
     id: 'flagship-100m',
-    label: 'Flagship MCP (100M · Option C)',
+    label: 'Ned Kelly 100M (Flagship MCP)',
     size: '100M',
     gpu: '1× RTX 5090 (Cloud)',
     usdPerArmBase: 2.2,

@@ -37,10 +37,10 @@ export const MODEL_CLASS_CARDS: readonly ModelClassCard[] = [
   {
     id: 'edge',
     label: 'Edge',
-    sizeBadge: '70M',
-    approxParams: 70_000_000,
-    range: '≤ 80M params',
-    shipClassSlug: 'edith-cowan',
+    sizeBadge: '100M',
+    approxParams: 100_000_000,
+    range: '≤ 120M params',
+    shipClassSlug: 'ned-kelly-100m',
     about: 'Embedded boards, drones, edge controllers and local appliances running in tight memory and power envelopes.',
   },
   {
@@ -112,14 +112,14 @@ export const VERTICAL_CARDS: readonly VerticalCard[] = [
 
 // Exact client-side mirror of `thorp.viable.bench_quotes` so Step 5 quotes render in 0ms and update instantly on click.
 export const CLASS_TOKENS: Record<string, [number, number]> = {
-  'edith-cowan': [1_200_000_000, 80_000_000_000],
+  'ned-kelly-100m': [1_200_000_000, 100_000_000_000],
   'fred-emery': [6_000_000_000, 500_000_000_000],
   'on-premise-1b': [15_000_000_000, 1_000_000_000_000],
   'cloud-3b': [40_000_000_000, 3_000_000_000_000],
 };
 
 export const TEACH_BY_CLASS: Record<string, [number, number]> = {
-  'edith-cowan': [20_000_000, 1.8],
+  'ned-kelly-100m': [20_000_000, 1.8],
   'fred-emery': [50_000_000, 4.2],
   'on-premise-1b': [100_000_000, 8.0],
   'cloud-3b': [250_000_000, 16.0],
@@ -130,12 +130,12 @@ export const TEACH_H100_DPH = 2.55;
 export type TierProfileTuple = readonly [gpu: string, cards: number, offerType: string, dph: number, tokPerSec: number];
 
 export const TIER_PROFILES: Record<string, TierProfileTuple> = {
-  'edith-cowan:ft:economy': ['RTX 4090', 1, 'bid', 0.3, 110_000],
-  'edith-cowan:ft:balanced': ['RTX 5090', 2, 'bid', 1.12, 265_000],
-  'edith-cowan:ft:fast': ['H100 SXM', 2, 'ondemand', 5.1, 680_000],
-  'edith-cowan:sc:economy': ['RTX 5090', 1, 'bid', 0.5, 148_900],
-  'edith-cowan:sc:balanced': ['RTX 5090', 4, 'bid', 2.04, 495_000],
-  'edith-cowan:sc:fast': ['H100 SXM', 8, 'ondemand', 19.6, 1_850_000],
+  'ned-kelly-100m:ft:economy': ['RTX 4090', 1, 'bid', 0.3, 110_000],
+  'ned-kelly-100m:ft:balanced': ['RTX 5090', 2, 'bid', 1.12, 265_000],
+  'ned-kelly-100m:ft:fast': ['H100 SXM', 2, 'ondemand', 5.1, 680_000],
+  'ned-kelly-100m:sc:economy': ['RTX 5090', 1, 'bid', 0.5, 148_900],
+  'ned-kelly-100m:sc:balanced': ['RTX 5090', 4, 'bid', 2.04, 495_000],
+  'ned-kelly-100m:sc:fast': ['H100 SXM', 8, 'ondemand', 19.6, 1_850_000],
   'fred-emery:ft:economy': ['RTX 5090', 1, 'bid', 0.52, 42_000],
   'fred-emery:ft:balanced': ['RTX 5090', 4, 'bid', 2.08, 145_000],
   'fred-emery:ft:fast': ['H100 SXM', 8, 'ondemand', 19.6, 880_000],
@@ -191,14 +191,14 @@ export interface TokeniserPresetCard {
 }
 
 export const DEFAULT_TOKENISER_BY_CLASS: Record<string, TokeniserPresetKey> = {
-  'edith-cowan': 'byte-bpe-32k',
+  'ned-kelly-100m': 'byte-bpe-32k',
   'fred-emery': 'byte-bpe-32k',
   'on-premise-1b': 'byte-bpe-49k',
   'cloud-3b': 'byte-bpe-65k',
 };
 
 export const CLASS_HULL_GEOM: Record<string, readonly [nonEmbed: number, width: number, mtp: number]> = {
-  'edith-cowan': [61_774_978, 576, 1],
+  'ned-kelly-100m': [86_322_720, 512, 1],
   'fred-emery': [464_640_000, 1152, 1],
   'on-premise-1b': [1_045_752_624, 1792, 0],
   'cloud-3b': [2_653_816_768, 2560, 0],
@@ -250,7 +250,7 @@ export const TOKENISER_PRESETS: readonly TokeniserPresetCard[] = [
     codeBpt: 2.37,
     byteFallbackPct: 0.18,
     about:
-      'Official Edith Cowan (70M) tokeniser — pre-sharded across the Library with balanced prose density and a compact 13.3% embedding share.',
+      'Legacy 16k SentencePiece tokeniser — balanced prose density and compact embedding share, superseded on Ned Kelly 100M by Unified 32k Byte-BPE.',
   },
   {
     id: 'spm-bpe-32k',
@@ -554,7 +554,7 @@ export interface TeachVerticalReply {
 }
 
 export function tokeniserActiveCost(classSlug: string, vocab: number): number {
-  const [nonEmbed, width, mtp] = CLASS_HULL_GEOM[classSlug] ?? CLASS_HULL_GEOM['edith-cowan'];
+  const [nonEmbed, width, mtp] = CLASS_HULL_GEOM[classSlug] ?? CLASS_HULL_GEOM['ned-kelly-100m'];
   return nonEmbed + (1 + mtp) * (vocab * width) * 1.15;
 }
 
@@ -638,14 +638,14 @@ export function computeTokeniserStats(
       ? verticals.reduce((acc, v) => acc + (VERTICAL_CODE_SHARE[v] ?? 0.22), 0) / verticals.length
       : 0.22;
 
-  const [ftBaseTokens, scTokens] = CLASS_TOKENS[classSlug] ?? CLASS_TOKENS['edith-cowan'];
-  const isRlvrSprint = !scratch && classSlug === 'edith-cowan' && baseId.toLowerCase().includes('rlvr');
+  const [ftBaseTokens, scTokens] = CLASS_TOKENS[classSlug] ?? CLASS_TOKENS['ned-kelly-100m'];
+  const isRlvrSprint = !scratch && classSlug === 'ned-kelly-100m' && baseId.toLowerCase().includes('rlvr');
   const trainTokens = scratch ? scTokens : isRlvrSprint ? 250_000_000 : ftBaseTokens;
   const modeKey = scratch ? 'sc' : 'ft';
   const setupHrs = scratch ? 0.6 : 0.25;
-  const prof = TIER_PROFILES[`${classSlug}:${modeKey}:${selectedTier}`] ?? TIER_PROFILES[`edith-cowan:${modeKey}:${selectedTier}`];
+  const prof = TIER_PROFILES[`${classSlug}:${modeKey}:${selectedTier}`] ?? TIER_PROFILES[`ned-kelly-100m:${modeKey}:${selectedTier}`];
   const [, , , dph, baseTokPerSec] = prof;
-  const [nonEmbed, width] = CLASS_HULL_GEOM[classSlug] ?? CLASS_HULL_GEOM['edith-cowan'];
+  const [nonEmbed, width] = CLASS_HULL_GEOM[classSlug] ?? CLASS_HULL_GEOM['ned-kelly-100m'];
 
   const buildOne = (pid: TokeniserPresetKey): TokeniserPresetMetrics => {
     const p = TOKENISER_PRESET_MAP[pid];
@@ -795,10 +795,10 @@ export function computeInstantQuotes(
   serverTeachingMap: Record<string, Partial<TeachingItemQuote>>,
   tokeniserPreset?: TokeniserPresetKey | null,
 ): QuotesPayload {
-  const [ftBaseTokens, scTokens] = CLASS_TOKENS[classSlug] ?? CLASS_TOKENS['edith-cowan'];
-  const isRlvrSprint = !scratch && classSlug === 'edith-cowan' && baseId.toLowerCase().includes('rlvr');
+  const [ftBaseTokens, scTokens] = CLASS_TOKENS[classSlug] ?? CLASS_TOKENS['ned-kelly-100m'];
+  const isRlvrSprint = !scratch && classSlug === 'ned-kelly-100m' && baseId.toLowerCase().includes('rlvr');
   const trainTokens = scratch ? scTokens : isRlvrSprint ? 250_000_000 : ftBaseTokens;
-  const [tokPerVert, hrsPerVert] = TEACH_BY_CLASS[classSlug] ?? TEACH_BY_CLASS['edith-cowan'];
+  const [tokPerVert, hrsPerVert] = TEACH_BY_CLASS[classSlug] ?? TEACH_BY_CLASS['ned-kelly-100m'];
   const unitTeachUsd = Math.round(hrsPerVert * TEACH_H100_DPH * 100) / 100;
 
   const items: TeachingItemQuote[] = [];
@@ -913,7 +913,7 @@ export function computeInstantQuotes(
   const setupHrs = scratch ? 0.6 : 0.25;
   const tokMult = tokeniserSpeedMultiplier(classSlug, tokeniserPreset);
   const tiers: ComputeTierQuote[] = (['economy', 'balanced', 'fast'] as const).map((tId) => {
-    const prof = TIER_PROFILES[`${classSlug}:${modeKey}:${tId}`] ?? TIER_PROFILES[`edith-cowan:${modeKey}:${tId}`];
+    const prof = TIER_PROFILES[`${classSlug}:${modeKey}:${tId}`] ?? TIER_PROFILES[`ned-kelly-100m:${modeKey}:${tId}`];
     const [gpu, cards, offerType, dph, baseTokPerSec] = prof;
     const tokPerSec = Math.max(1, Math.round(baseTokPerSec * tokMult));
     const trainHrs = trainTokens / tokPerSec / 3600 + setupHrs;

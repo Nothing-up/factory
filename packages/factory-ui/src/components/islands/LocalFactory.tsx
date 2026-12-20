@@ -252,7 +252,7 @@ export default function LocalFactory() {
             <div>
               <dt>Supported models</dt>
               <dd>
-                Pretrain <b>Ned Kelly (7M)</b>, fine-tune <b>Edith (70M)</b>, or LoRA-adapt open Hugging Face bases
+                Pretrain <b>Ned Kelly (7M)</b>, fine-tune <b>Ned Kelly (100M)</b>, or LoRA-adapt open Hugging Face bases
                 (0.5B–7B: Qwen, SmolLM2, Mistral).
               </dd>
             </div>

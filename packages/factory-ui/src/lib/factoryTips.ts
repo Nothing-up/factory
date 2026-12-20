@@ -286,7 +286,7 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
   'eval.every_steps': {
     title: 'Full Eval Cadence (`eval.every_steps`)',
     summary: 'Number of training steps between full evaluation readings across every selected test.',
-    why: '5,000 steps on Edith 70M pretraining gives ~24 readings across 80B tokens without bloating total runtime.',
+    why: '5,000 steps on Ned Kelly 100M pretraining gives ~24 readings across 100B tokens without bloating total runtime.',
   },
   'eval.light_every_steps': {
     title: 'Light Pulse Cadence (`eval.light.every_steps`)',
