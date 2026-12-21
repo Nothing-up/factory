@@ -15,11 +15,23 @@ import { sourceName } from '../lib/sources';
 import { Tip } from './ui/tooltip';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 
+export interface PassportCorpusBuild {
+  id: string; name: string; kind?: string; asset_uri?: string | null; manifest_uri?: string | null;
+  sha256?: string | null; tokens?: number | null; documents?: number | null; mix_weight?: number;
+}
+export interface PassportCorpusSource {
+  build_id: string; build_name?: string; mix_weight?: number; source_key: string; label?: string;
+  share: number; effective_share: number; wing?: string | null; licence?: string | null;
+  tokens?: number | null; documents?: number | null; source_url?: string | null; notes?: string | null;
+}
 export interface PassportStage {
   name: string; recipe: string | null; books: number | null; chars: number | null; passes: number | null;
   sources: Record<string, number> | null; nations: Record<string, number> | null; rights: Record<string, number> | null;
   /** what the stage is read for and the most passes that allows (26 November, policy `passes`) */
   purpose?: string | null; purpose_name?: string | null; cap?: number | null;
+  /** per-stage Postgres corpus provenance (21 December) */
+  tokens?: number | null; kind?: string | null; stage_run_id?: string | null; stage_run_name?: string | null;
+  corpus_builds?: PassportCorpusBuild[] | null; corpus_sources?: PassportCorpusSource[] | null;
 }
 /** one purpose's share of the reading (thorp/purposes.py `summary`) */
 export interface PassportPurpose {
@@ -427,23 +439,47 @@ export default function Passport({ p, compact = false }: { p: PassportView; comp
 
         <section className="pp-clause">
           <h4>The cargo</h4>
-          {t.stages.length ? t.stages.map((s) => (
-            <div className="pp-line" key={s.name}>
-              <span className="pp-key">{s.name}</span>
-              <span className="pp-dots" aria-hidden="true" />
-              <span className="pp-val">
-                {s.books != null ? (
-                  <Tip label="open these books in the Library"><a className="pp-books" href={`/library/passport?run=${encodeURIComponent(p.run_id)}&stage=${encodeURIComponent(s.name)}`}>{s.books.toLocaleString()} books</a></Tip>
-                ) : null}
-                {s.passes != null ? <> · read {s.passes}×</> : null}
-                {s.purpose_name ? <> · {s.purpose_name}{s.cap != null && s.passes != null && s.passes > s.cap ? <strong className="pp-overcap"> (over its {s.cap}× cap)</strong> : null}</> : null}
-                <span className="pp-sub">
-                  {Object.keys(s.sources || {}).map((k) => sourceName(k)).join(', ') || '—'}
-                  {' · '}{Object.keys(s.rights || {}).map(rightsName).join(', ') || '—'}
+          {t.stages.length ? t.stages.map((s) => {
+            const hasCorpus = !!s.corpus_sources?.length;
+            const distinctLabels = hasCorpus
+              ? [...new Set((s.corpus_sources || []).map((src) => src.label || sourceName(src.source_key)))]
+              : [];
+            const shownLabels = distinctLabels.length > 6
+              ? `${distinctLabels.slice(0, 6).join(', ')} +${distinctLabels.length - 6} more`
+              : distinctLabels.join(', ');
+            const distinctLicences = hasCorpus
+              ? [...new Set((s.corpus_sources || []).map((src) => rightsName(src.licence || 'unprovenanced')))]
+              : [];
+            return (
+              <div className="pp-line" key={s.name}>
+                <span className="pp-key">{s.name}</span>
+                <span className="pp-dots" aria-hidden="true" />
+                <span className="pp-val">
+                  {hasCorpus ? (
+                    <>
+                      <Tip label="open stage provenance in the Library"><a className="pp-books" href={`/library/passport?run=${encodeURIComponent(p.run_id)}&stage=${encodeURIComponent(s.name)}`}>{s.corpus_sources!.length.toLocaleString()} sources</a></Tip>
+                      {s.tokens != null ? <> · {big(s.tokens)} tokens</> : null}
+                      {s.books ? <> · {s.books.toLocaleString()} docs</> : null}
+                      {s.kind ? <> · {s.kind}</> : null}
+                    </>
+                  ) : (
+                    <>
+                      {s.books != null ? (
+                        <Tip label="open these books in the Library"><a className="pp-books" href={`/library/passport?run=${encodeURIComponent(p.run_id)}&stage=${encodeURIComponent(s.name)}`}>{s.books.toLocaleString()} books</a></Tip>
+                      ) : null}
+                    </>
+                  )}
+                  {s.passes != null ? <> · read {s.passes}×</> : null}
+                  {s.purpose_name ? <> · {s.purpose_name}{s.cap != null && s.passes != null && s.passes > s.cap ? <strong className="pp-overcap"> (over its {s.cap}× cap)</strong> : null}</> : null}
+                  <span className="pp-sub">
+                    {hasCorpus
+                      ? `${shownLabels || '—'} · ${distinctLicences.join(', ') || '—'}`
+                      : `${Object.keys(s.sources || {}).map((k) => sourceName(k)).join(', ') || '—'} · ${Object.keys(s.rights || {}).map(rightsName).join(', ') || '—'}`}
+                  </span>
                 </span>
-              </span>
-            </div>
-          )) : <div className="pp-line"><span className="pp-key">no stage recorded</span></div>}
+              </div>
+            );
+          }) : <div className="pp-line"><span className="pp-key">no stage recorded</span></div>}
         </section>
 
         {p.log?.length ? <ShipsLog log={p.log} met={p.met || []} /> : null}
