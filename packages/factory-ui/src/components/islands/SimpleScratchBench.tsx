@@ -10,6 +10,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
 import type { ContentPipelineRecord, PipelineTemplate } from './PipelinesStudio';
+import { factoryApi } from '../../lib/factoryApi';
+import {
+  useFactoryJobs,
+  useFactoryPipelines,
+  useLibraryEligibility,
+  useTrainingQuota,
+} from '../../lib/hooks/useFactoryWorkflows';
 import { Select } from '../ui/select';
 import '../../styles/bench.css';
 import {
@@ -112,11 +119,27 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
   // Live Postgres tree + licence details + user packs
   const [liveTree, setLiveTree] = useState<LibraryTreePayload | null>(null);
   const [loadingTree, setLoadingTree] = useState(true);
-  const [eligibility, setEligibility] = useState<EligibilityReply | null>(null);
-  const [availableUserPacks, setAvailableUserPacks] = useState<ContentPipelineRecord[]>([]);
+  const { data: eligibility } = useLibraryEligibility<EligibilityReply>('on-premise', licence);
+  const {
+    catalogue: pipelineCatalogue,
+    mine: myPipelines,
+    shared: sharedPipelines,
+    needsLogin: pipelinesNeedLogin,
+    reload: loadPipelines,
+  } = useFactoryPipelines({ pollMs: 0 });
+  const pipelineTemplates: PipelineTemplate[] = useMemo(
+    () => pipelineCatalogue?.templates ?? [],
+    [pipelineCatalogue?.templates],
+  );
+  const availableUserPacks: ContentPipelineRecord[] = useMemo(() => {
+    const byId = new Map<string, ContentPipelineRecord>();
+    for (const p of myPipelines) byId.set(p.pipeline_id, p);
+    for (const p of sharedPipelines.length ? sharedPipelines : (pipelineCatalogue?.shared_packs ?? [])) {
+      if (!byId.has(p.pipeline_id)) byId.set(p.pipeline_id, p);
+    }
+    return Array.from(byId.values());
+  }, [myPipelines, sharedPipelines, pipelineCatalogue?.shared_packs]);
   const [selectedUserPacks, setSelectedUserPacks] = useState<string[]>([]);
-  const [pipelineTemplates, setPipelineTemplates] = useState<PipelineTemplate[]>([]);
-  const [pipelinesNeedLogin, setPipelinesNeedLogin] = useState(false);
   const [showQuickPipeline, setShowQuickPipeline] = useState(false);
   const [quickTemplateId, setQuickTemplateId] = useState('us-healthcare');
   const [quickPackName, setQuickPackName] = useState('US Healthcare & Clinical Pack');
@@ -127,12 +150,13 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
   // Preflight, credits & jobs
   const [compose, setCompose] = useState<ComposeReply | null>(null);
   const [composing, setComposing] = useState(false);
-  const [liveQuota, setLiveQuota] = useState<QuotaApiReply | null>(null);
+  const { quota: liveQuota, reload: loadQuota } = useTrainingQuota<QuotaApiReply>();
   const [sailing, setSailing] = useState(false);
   const [sailed, setSailed] = useState<RegisterReply | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [jobs, setJobs] = useState<JobRow[] | null>(null);
-  const [queued, setQueued] = useState<{ queued?: number; at_sea?: number } | null>(null);
+  const { data: jobsReply, reload: loadJobs, cancel: cancelFactoryJob } = useFactoryJobs<JobsReply>();
+  const jobs: JobRow[] | null = jobsReply ? (jobsReply.jobs ?? []) : null;
+  const queued: { queued?: number; at_sea?: number } | null = jobsReply?.queue ?? null;
 
   // Restore saved draft state on mount
   useEffect(() => {
@@ -167,8 +191,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
   useEffect(() => {
     let alive = true;
     setLoadingTree(true);
-    fetch('/api/library/tree')
-      .then((r) => (r.ok ? (r.json() as Promise<LibraryTreePayload>) : null))
+    factoryApi
+      .getLibraryTree<LibraryTreePayload>()
       .then((data) => {
         if (alive && data && Array.isArray(data.wings) && data.wings.length > 0) {
           setLiveTree(data);
@@ -184,92 +208,6 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
       alive = false;
     };
   }, []);
-
-  // Load Postgres licence group nuances
-  useEffect(() => {
-    let alive = true;
-    const qs = new URLSearchParams({ model_class: 'on-premise', licence });
-    fetch(`/api/factory/library-eligibility?${qs.toString()}`)
-      .then((r) => (r.ok ? (r.json() as Promise<EligibilityReply>) : null))
-      .then((data) => {
-        if (alive && data && !data.error) setEligibility(data);
-      })
-      .catch(() => {
-        /* optional */
-      });
-    return () => {
-      alive = false;
-    };
-  }, [licence]);
-
-  const loadQuota = useCallback(async () => {
-    try {
-      const res = await fetch('/api/settings/training_quota');
-      if (!res.ok) return;
-      const data = (await res.json()) as QuotaApiReply;
-      if (data?.username) setLiveQuota(data);
-    } catch {
-      /* visitor / offline */
-    }
-  }, []);
-
-  const loadJobs = useCallback(async () => {
-    try {
-      const res = await fetch('/api/factory/jobs');
-      if (!res.ok) {
-        setJobs(null);
-        return;
-      }
-      const data = (await res.json()) as JobsReply;
-      setJobs(data.jobs ?? []);
-      setQueued(data.queue ?? null);
-    } catch {
-      setJobs(null);
-    }
-  }, []);
-
-  const loadPipelines = useCallback(async () => {
-    try {
-      const [catRes, listRes] = await Promise.all([
-        fetch('/api/factory/pipelines/catalogue'),
-        fetch('/api/factory/pipelines'),
-      ]);
-      let sharedList: ContentPipelineRecord[] = [];
-      if (catRes.ok) {
-        const cat = (await catRes.json()) as {
-          templates?: PipelineTemplate[];
-          shared_packs?: ContentPipelineRecord[];
-        };
-        setPipelineTemplates(cat.templates ?? []);
-        sharedList = cat.shared_packs ?? [];
-      }
-      if (listRes.ok) {
-        const lp = (await listRes.json()) as {
-          mine?: ContentPipelineRecord[];
-          shared?: ContentPipelineRecord[];
-          login?: boolean;
-        };
-        setPipelinesNeedLogin(Boolean(lp.login));
-        const byId = new Map<string, ContentPipelineRecord>();
-        for (const p of lp.mine ?? []) byId.set(p.pipeline_id, p);
-        for (const p of lp.shared ?? sharedList) {
-          if (!byId.has(p.pipeline_id)) byId.set(p.pipeline_id, p);
-        }
-        setAvailableUserPacks(Array.from(byId.values()));
-      } else {
-        setPipelinesNeedLogin(true);
-        setAvailableUserPacks(sharedList);
-      }
-    } catch {
-      /* offline */
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadQuota();
-    void loadJobs();
-    void loadPipelines();
-  }, [loadQuota, loadJobs, loadPipelines]);
 
   // Synthesize opinionated hull & auto tokeniser from the 100M -> 7B slider
   const hull = useMemo(() => synthesizeHull(targetParams), [targetParams]);
@@ -392,20 +330,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     let alive = true;
     const timer = window.setTimeout(() => {
       setComposing(true);
-      fetch('/api/factory/compose', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(composePayload),
-      })
-        .then(async (r) => {
-          const txt = await r.text();
-          if (!r.ok || !txt) return null;
-          try {
-            return JSON.parse(txt) as ComposeReply;
-          } catch {
-            return null;
-          }
-        })
+      factoryApi
+        .composeSpec<ComposeReply>(composePayload)
         .then((data) => {
           if (alive && data && data.valid !== false) {
             setCompose(data);
@@ -516,46 +442,34 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     setQuickNotice(null);
     try {
       const tpl = pipelineTemplates.find((t) => t.id === quickTemplateId);
-      const saveRes = await fetch('/api/factory/pipelines/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          template_id: quickTemplateId !== 'custom-domain' ? quickTemplateId : undefined,
-          name: quickPackName.trim() || (tpl?.name ?? 'Custom Domain Pack'),
-          licence_id: licence === 'commercial' ? 'cc-by-4.0' : 'cc-by-nc-4.0',
-          target_sizes: [hull.model.preset, hull.tokeniserPreset],
-        }),
+      const saveRes = await factoryApi.savePipeline<{ ok?: boolean; error?: string; login?: boolean; pipeline?: ContentPipelineRecord }>({
+        template_id: quickTemplateId !== 'custom-domain' ? quickTemplateId : undefined,
+        name: quickPackName.trim() || (tpl?.name ?? 'Custom Domain Pack'),
+        licence_id: licence === 'commercial' ? 'cc-by-4.0' : 'cc-by-nc-4.0',
+        target_sizes: [hull.model.preset, hull.tokeniserPreset],
       });
       if (saveRes.status === 401) {
         window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
         return;
       }
-      const saved = (await saveRes.json()) as { ok?: boolean; error?: string; login?: boolean; pipeline?: ContentPipelineRecord };
-      if (!saved.ok || !saved.pipeline) {
-        if (saved.login) {
+      const saved = saveRes.data;
+      if (!saveRes.ok || !saved?.ok || !saved.pipeline) {
+        if (saved?.login) {
           window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
           return;
         }
-        setQuickNotice({ ok: false, text: saved.error ?? 'Could not create pipeline' });
+        setQuickNotice({ ok: false, text: saved?.error ?? saveRes.error ?? 'Could not create pipeline' });
         return;
       }
       const pid = saved.pipeline.pipeline_id;
       if (quickUploadFile) {
         const content = await quickUploadFile.text();
-        await fetch('/api/factory/pipelines/upload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pipeline_id: pid, filename: quickUploadFile.name, content, rights: 'own' }),
-        });
+        await factoryApi.uploadPipelineFile({ pipeline_id: pid, filename: quickUploadFile.name, content, rights: 'own' });
       }
-      const runRes = await fetch('/api/factory/pipelines/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pipeline_id: pid }),
-      });
-      const runData = (await runRes.json()) as { ok?: boolean; error?: string };
-      if (!runData.ok) {
-        setQuickNotice({ ok: false, text: runData.error ?? 'Pipeline launch failed' });
+      const runRes = await factoryApi.runPipeline<{ ok?: boolean; error?: string }>({ pipeline_id: pid });
+      const runData = runRes.data;
+      if (!runRes.ok || !runData?.ok) {
+        setQuickNotice({ ok: false, text: runData?.error ?? runRes.error ?? 'Pipeline launch failed' });
         return;
       }
       setQuickUploadFile(null);
@@ -573,18 +487,14 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     setSailing(true);
     setError(null);
     try {
-      const res = await fetch('/api/factory/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...composePayload, spec: builtSpec, sail: true }),
-      });
-      const data = (await res.json()) as RegisterReply;
-      if (!data.registered) {
-        if ((data as { login?: boolean }).login) {
+      const res = await factoryApi.registerRun<RegisterReply & { login?: boolean }>({ ...composePayload, spec: builtSpec, sail: true });
+      const data = res.data;
+      if (!res.ok || !data?.registered) {
+        if (data?.login) {
           window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
           return;
         }
-        setError(data.error ?? 'the factory would not take her');
+        setError(data?.error ?? res.error ?? 'the factory would not take her');
       } else {
         setSailed(data);
         void loadJobs();
@@ -599,14 +509,10 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
 
   const cancelJob = useCallback(
     async (jobId: string) => {
-      await fetch('/api/factory/jobs/cancel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ job_id: jobId }),
-      });
+      await cancelFactoryJob(jobId);
       void loadJobs();
     },
-    [loadJobs],
+    [cancelFactoryJob, loadJobs],
   );
 
   const memberLicences = eligibility?.licence?.member_licences ?? [];

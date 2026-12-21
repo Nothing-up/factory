@@ -1,15 +1,7 @@
-// The Intermediate Factory (/ends-of-invention/factory/intermediate).
-//
-// Shares the exact guided Bench flow with `/ends-of-invention/factory/begin`, adding vetted tokeniser selection
-// and live performance-difference statistics (compression, total weights & embedding share, effective 8k context span,
-// GPU step speed vs net KB/s text throughput, decode words/sec, and training quote delta).
-//
-// Also exports the shared `TeachingJobs`, `useTeachingJobs`, and `useTeachingOptions` helpers consumed by the
-// Advanced Factory's `TeacherStudio`.
-
+// Shared teaching job list, polling hook, and options hook consumed by `TeacherStudio`.
 import { useCallback, useEffect, useState } from 'react';
-import BeginnerBench from './BeginnerBench';
-import '../../styles/bench.css';
+import { factoryApi } from '../lib/factoryApi';
+import '../styles/bench.css';
 
 interface TeachingModel {
   id: string;
@@ -105,15 +97,6 @@ interface JobsReply {
   login?: boolean;
 }
 
-async function postJson<T>(url: string, body: unknown): Promise<T> {
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  return (await res.json()) as T;
-}
-
 /** The founder's own teaching jobs, with cancel. Used by the yard's Teacher Studio. */
 export function TeachingJobs({ jobs, onCancel }: { jobs: TeachingJob[]; onCancel: (id: string) => void }) {
   if (!jobs.length) return null;
@@ -182,8 +165,7 @@ export function useTeachingJobs() {
   const [login, setLogin] = useState(false);
   const reload = useCallback(async () => {
     try {
-      const res = await fetch('/api/factory/teaching/jobs');
-      const data = (await res.json()) as JobsReply;
+      const data = await factoryApi.getTeachingJobs<JobsReply>();
       setLogin(Boolean(data.login));
       setJobs(data.login ? null : (data.jobs ?? []));
       setPacks(data.login ? null : (data.packs ?? []));
@@ -197,7 +179,7 @@ export function useTeachingJobs() {
   }, [reload]);
   const cancel = useCallback(
     async (jobId: string) => {
-      await postJson('/api/factory/teaching/jobs/cancel', { job_id: jobId });
+      await factoryApi.cancelTeachingJob(jobId);
       void reload();
     },
     [reload],
@@ -214,14 +196,19 @@ export function useTeachingOptions(query: Record<string, string | undefined>) {
   useEffect(() => {
     if (!key) return;
     let live = true;
-    fetch(`/api/factory/teaching/options?${key}`)
-      .then((r) =>
-        r.ok
-          ? (r.json() as Promise<TeachingOptions>)
-          : { error: `the teaching options are not answering (HTTP ${r.status}); the API may need a restart` },
-      )
-      .then((data) => {
-        if (live) setOptions(data);
+    factoryApi
+      .getTeachingOptions<TeachingOptions>(key)
+      .then((res) => {
+        if (!live) return;
+        if (res.ok && res.data) {
+          setOptions(res.data);
+        } else {
+          setOptions({
+            error: res.status
+              ? `the teaching options are not answering (HTTP ${res.status}); the API may need a restart`
+              : (res.error ?? 'the teaching options are not answering'),
+          });
+        }
       })
       .catch((err: unknown) => {
         if (live) setOptions({ error: String(err) });
@@ -231,8 +218,4 @@ export function useTeachingOptions(query: Record<string, string | undefined>) {
     };
   }, [key]);
   return options;
-}
-
-export default function IntermediateFactory() {
-  return <BeginnerBench mode="intermediate" />;
 }

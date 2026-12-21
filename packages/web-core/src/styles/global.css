@@ -212,7 +212,7 @@ nav.trail .trailmenu a { display: flex; justify-content: space-between; align-it
 nav.trail .trailmenu a .s { color: var(--muted); text-align: end; }
 /* a place's name keeps its mark on one line; the note beside it is what wraps */
 nav.trail .trailmenu a > span:first-child { display: inline-flex; align-items: center; white-space: nowrap; flex: none; }
-nav.trail .trailmenu a:hover, nav.trail .trailmenu a:focus-visible { background: var(--raise); color: var(--accent); outline: none; }
+nav.trail .trailmenu a:hover, nav.trail .trailmenu a:focus-visible { background: var(--raise); color: var(--accent); }
 nav.trail .trailmenu a[data-here="true"], nav.trail .trailmenu a[aria-current="page"] { color: var(--accent); }
 nav.trail .trailmenu a[data-here="true"]::after, nav.trail .trailmenu a[aria-current="page"]::after { content: "here"; margin-inline-start: auto; color: var(--muted); font-size: var(--fs-xs); }
 nav.trail .trailmenu a[data-here="true"] .s, nav.trail .trailmenu a[aria-current="page"] .s { display: none; }
@@ -309,7 +309,7 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 .qchip .s { margin-inline-start: 2px; }
 .qsearchwrap { position: relative; margin-inline-start: auto; flex: 1 1 220px; max-width: 320px; min-width: 180px; }
 .qsearch { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: var(--r-carve); padding: 4px 26px 4px 9px; font-size: var(--fs-sm); }
-.qsearch:focus { outline: none; border-color: var(--brass); }
+.qsearch:focus { border-color: var(--brass); }
 .qsearchclear { position: absolute; top: 50%; inset-inline-end: 4px; transform: translateY(-50%); width: 20px; height: 20px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: var(--fs-base); line-height: 1; }
 .qsearchclear:hover { color: var(--text); }
 @media (max-width: 760px) { .qsearchwrap { margin-inline-start: 0; max-width: none; flex-basis: 100%; } }
@@ -344,7 +344,7 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 #queuetable .qprog b { font-variant-numeric: tabular-nums; font-weight: var(--fw-semi); }
 
 /* the queue's voyage card: carved modal frame with pinned header/footer and scrolling body */
-.qv-dialog { position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 200); width: min(1080px, calc(100vw - 2rem)); height: fit-content; max-height: 90vh; overflow: hidden; outline: none;
+.qv-dialog { position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 200); width: min(1080px, calc(100vw - 2rem)); height: fit-content; max-height: 90vh; overflow: hidden;
              padding: 0; border: 1px solid var(--brass-dim); border-radius: var(--r-carve-lg); background: var(--bg); color: var(--text);
              box-shadow: 0 24px 70px color-mix(in srgb, var(--black) 65%, transparent); }
 .qv-dialog::backdrop, .qv-backdrop { background: color-mix(in srgb, var(--black) 66%, transparent); backdrop-filter: blur(2px); }
@@ -596,7 +596,7 @@ svg.journey .j-tp { fill: var(--accent); font-size: var(--fs-xs); font-weight: v
 @media (max-width: 700px) { .domainhero { grid-template-columns: 1fr; } .domainhero img { height: 180px; } }
 .discdoors { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 4px 0 18px; }
 .discdoor { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); text-decoration: none; color: var(--text); transition: border-color .15s ease, transform .15s ease; }
-.discdoor:hover, .discdoor:focus-visible { border-color: var(--accent); transform: translateY(-2px); outline: none; }
+.discdoor:hover, .discdoor:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
 .discdoor img { display: block; width: 100%; height: 190px; object-fit: cover; opacity: .92; }
 .discdoor .db { padding: 10px 12px 12px; }
 .discdoor .dk { display: block; color: var(--accent); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; }
@@ -606,74 +606,13 @@ svg.journey .j-tp { fill: var(--accent); font-size: var(--fs-xs); font-weight: v
 .chiplist { margin: 6px 0 0; padding-inline-start: 18px; font-size: var(--fs-sm); line-height: 1.45; }
 .chiplist li { margin: 0 0 5px; }
 .chipbody { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; }
-/* Sleeper Service, the museum Orbital (components/islands/Museum.tsx): wall text beside a plate, exhibit labels as a
-   museum hangs them, and the floor plan with the threshold drawn across it */
-.museumhall { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
-.museumhall .hallplate { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-md); }
-.museumhall p { font-size: var(--fs-sm); line-height: 1.55; margin: 6px 0 0; }
-@media (max-width: 760px) { .museumhall { grid-template-columns: 1fr; } }
-.placards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin: 14px 0 18px; }
-.placards.single { grid-template-columns: minmax(0, 720px); }
-.placard { border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: var(--r-md); background: var(--panel); padding: 14px 16px; }
-.placard.sealed { border-inline-start-color: var(--muted); background: repeating-linear-gradient(135deg, var(--panel) 0 14px, transparent 14px 16px); }
-.placard h3 { margin: 0; font-family: var(--serif); font-size: var(--fs-md); font-weight: var(--fw-semi); letter-spacing: .01em; }
-.placard h3 a { color: var(--text); text-decoration: none; }
-.placard h3 a:hover { color: var(--accent); }
-.placard .pmeta { margin-top: 2px; color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; }
-.placard p { margin: 8px 0 0; font-size: var(--fs-sm); line-height: 1.55; }
-.placard .pwhy { font-style: italic; color: var(--muted); }
-.placard .pcredit { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--muted); }
-.placard .ppills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.placard .pnote { font-size: var(--fs-xs); color: var(--muted); }
-.floorplan { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 10px 0 18px; }
-.floorplan .room { flex: 1 1 140px; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--panel); color: var(--text); text-decoration: none; }
-.floorplan .room:hover { border-color: var(--accent); }
-.floorplan .room.empty { opacity: .6; }
-.floorplan .room.sealed { border-style: dashed; background: repeating-linear-gradient(135deg, var(--panel) 0 10px, transparent 10px 12px); }
-.floorplan .threshold { flex: 0 0 auto; display: flex; align-items: center; padding: 0 2px; border-inline-start: 3px double var(--accent); }
-.floorplan .threshold span { writing-mode: vertical-rl; transform: rotate(180deg); color: var(--accent); font-size: var(--fs-xs); letter-spacing: .1em; }
-.discdoor.sealedwing img { filter: grayscale(.6) brightness(.8); }
-/* 19 November, the carving (UI.md): Sleeper Service is cut as a museum. A door, a wall label and a room are the kit's
-   .bay; the text on them is set in the display face, a label's dates and a door's kind in small capitals, and the
-   credit line stands under an incised rule. A door lights, it does not lift. */
-/* `main a` would colour a door's and a room's words as a link (and underline them on hover): they are wall labels, in paper */
-.discdoor.bay, .floorplan .room.bay { color: var(--text); text-decoration: none; }
-.discdoor.bay:hover b, .discdoor.bay:focus-visible b, .floorplan .room.bay:hover b, .floorplan .room.bay:focus-visible b { color: var(--accent); }
-.discdoor.bay:hover, .discdoor.bay:focus-visible { transform: none; }
-.discdoor.bay b { font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); line-height: 1.1; }
-.discdoor.bay .dk { color: var(--brass); font-family: var(--display); font-size: var(--fs-md); text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .12em; }
-.discdoor.bay p { color: var(--cream-2); font-family: var(--display); font-size: var(--fs-md); line-height: 1.42; }
-.museumhall.bay { padding: 18px 20px; }
-.museumhall .hallplate { border-radius: var(--r-carve); border: 1px solid var(--brass-dim); }
-.museumhall h2 { margin: 0 0 4px; color: var(--text); font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); text-transform: none; letter-spacing: .005em; line-height: 1.12; }
-.museumhall p { font-family: var(--display); font-size: var(--fs-lg); line-height: 1.45; color: var(--cream-2); }
-.museumhall p.note { font-size: var(--fs-md); color: var(--muted); font-style: italic; }
-.placard.bay { padding: 18px 20px; border-color: var(--brass-dim); border-radius: var(--r-carve); }
-.placard.bay.sealed { border-style: dashed; border-color: var(--ash); }
-.placard.bay h3 { font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium); line-height: 1.12; text-shadow: 0 -1px 0 color-mix(in srgb, var(--black) 85%, transparent); }
-.placard.bay .pmeta { margin-top: 4px; color: var(--brass); font-family: var(--display); font-size: var(--fs-md); text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .12em; }
-.placard.bay p { font-family: var(--display); font-size: var(--fs-md); line-height: 1.5; color: var(--cream-2); }
-.placard.bay .pwhy { color: var(--muted); font-style: italic; }
-.placard.bay .pcredit { border-top: 0; padding-top: 14px; background: var(--incised); color: var(--muted); font-family: var(--display); font-size: var(--fs-base); font-style: italic; }
-.placard.bay .pnote { font-family: var(--sans); font-size: var(--fs-xs); font-style: normal; color: var(--muted); }
-.floorplan .room.bay { border-color: var(--brass-dim); border-radius: var(--r-carve); }
-.floorplan .room.bay.sealed { border-style: dashed; border-color: var(--ash); }
-.floorplan .room.bay b { font-family: var(--display); font-size: var(--fs-lg); font-weight: var(--fw-medium); }
-.floorplan .threshold span { font-family: var(--display); font-size: var(--fs-md); font-variant-caps: all-small-caps; letter-spacing: .14em; }
-.lenders .bay { padding: 16px 18px 18px; }
-.lenders h2 { color: var(--text); font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium); text-transform: none; letter-spacing: 0; }
-.lenders h2 .note { margin-inline-start: 8px; color: var(--muted); font-family: var(--sans); font-size: var(--fs-sm); font-weight: var(--fw-normal); }
-.lenders p { font-family: var(--display); font-size: var(--fs-md); line-height: 1.45; color: var(--cream-2); }
-.lenders p.note { color: var(--muted); font-style: italic; }
-.lenders { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
-.lenders .flag { height: 14px; vertical-align: -2px; }
 .qt { display: flex; flex-direction: column; gap: 14px; }
 .qtchain { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
 .qtchain header h3 { margin: 0 0 2px; font-size: var(--fs-base); }
 .qtchain header p { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-sm); }
 .qtladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
 .qtstep { display: flex; flex-direction: column; gap: 4px; text-align: start; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); padding: 9px 10px; cursor: pointer; font: inherit; }
-.qtstep:hover, .qtstep:focus-visible { border-color: var(--accent); background: var(--raise); outline: none; }
+.qtstep:hover, .qtstep:focus-visible { border-color: var(--accent); background: var(--raise); }
 .qtstep .n { color: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-semi); }
 .qtstep b { font-size: var(--fs-sm); }
 .qtstep .adds { color: var(--muted); font-size: var(--fs-xs); line-height: 1.35; flex: 1; }
@@ -1168,52 +1107,6 @@ main a.pc2-more:hover { color: var(--black); }
 [data-voyage="induction"] .row > div { flex: 1; min-width: 280px; }
 [data-voyage="induction"] .k { font-size: var(--fs-sm); color: var(--muted); }
 
-/* governance: the viable system model, S5 to S1 (layout only; the cards, badges, buttons and alert are shadcn's) */
-#govbands { display: grid; gap: 12px; }
-.govband { border-inline-start: 4px solid var(--line); }
-.govband[data-sys="S5"] { border-inline-start-color: var(--accent); }
-.govband[data-sys="S4"] { border-inline-start-color: var(--blue); }
-.govband[data-sys="S3"] { border-inline-start-color: var(--bad); }
-.govband[data-sys="S2"] { border-inline-start-color: var(--good); }
-.govhead { display: flex; gap: 12px; align-items: center; }
-.govhead h2 { margin: 0; }
-.govkey { font-size: var(--fs-2xl); font-weight: var(--fw-bold); color: var(--muted); font-family: var(--serif); min-width: 38px; }
-.govchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.govchip { font-size: var(--fs-xs); }
-.govlive { font-size: var(--fs-sm); display: grid; gap: 8px; }
-.govstats { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-.govstat { display: flex; flex-direction: column; text-decoration: none; color: inherit; }
-.govstat > b { font-size: var(--fs-2xl); font-weight: var(--fw-semi); }
-.govstat span { color: var(--muted); font-size: var(--fs-sm); }
-.govstat.big > b { font-size: var(--fs-4xl); }
-.govstat.warn > b { color: var(--accent); }
-.govstat.ok > b { color: var(--good); }
-.govlines { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0 6px 16px; font-size: var(--fs-xs); }
-.govvoy { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.govsep { width: 14px; }
-.govlints { margin: 0; padding-inline-start: 18px; }
-/* the queue's cycle on the Liberty Machine page (LibertyMachineCycle.tsx): six steps, one a system, this tab's marked */
-#libertymachinecycle { display: grid; gap: 12px; min-width: 0; }
-.cyclesteps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.cyclesteps li { border: 1px solid var(--line); border-radius: var(--r-md); min-width: 0; display: flex; transition: border-color var(--t-field) var(--ease-field); }
-.cyclesteps li:hover, .cyclesteps li:focus-within { border-color: var(--accent); }
-.cyclesteps li.here { border-color: var(--accent); background: var(--raise); }
-.cyclesteps .cyclesteplink { display: grid; gap: 4px; align-content: start; width: 100%; padding: 8px 10px; color: inherit; text-decoration: none; }
-.cyclesteps .cyclestephead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--fs-md); }
-.cyclesteps .s { color: var(--muted); font-size: var(--fs-sm); }
-.cyclesteps .cyclestepwhat { font-size: var(--fs-xs); opacity: .82; line-height: 1.35; }
-#libertymachinecycle table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
-#libertymachinecycle th { padding: 5px 8px; color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-medium); text-align: start; text-transform: uppercase; letter-spacing: .04em; border-bottom: 1px solid var(--line); white-space: nowrap; }
-#libertymachinecycle td { padding: 7px 8px; border-top: 1px solid var(--line); vertical-align: top; }
-#libertymachinecycle td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-#libertymachinecycle td .s, #libertymachinecycle td.s { color: var(--muted); font-size: var(--fs-sm); }
-#libertymachinecycle td.over, #libertymachinecycle td.over .s { color: var(--bad); }
-#libertymachinecycle tr.now > td { background: var(--raise); }
-#libertymachinecycle .govstat > b { overflow-wrap: anywhere; }
-#libertymachinecycle .govstat { max-width: 360px; }
-@media (max-width: 1100px) { .cyclesteps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .cyclesteps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.govexc { color: var(--text); }
 
 /* the Stars tab's class grid (cells shaded toward the mark, green where lit) */
 #starclassgrid td.cen { text-align: center; font-variant-numeric: tabular-nums; font-size: var(--fs-sm);
@@ -1406,58 +1299,6 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
   .pagejump > * { flex: none; }
 }
 
-/* Governance: S3 control and acquisition (UI.md, "Governance"): the page's three tabs, the S3 control tab's panels,
-   acquisition's five bands one level down */
-#governance .gview { display: none; }
-#governance .gview.active { display: grid; gap: 12px; min-width: 0; }
-#governance .gvintro { margin: 4px 0 0; max-width: 980px; }
-#governance .panel > h2 { color: var(--text); margin-bottom: 4px; }
-#governance .panellead { margin: 0 0 10px; max-width: 92ch; line-height: 1.45; }
-#governance :is(#company, [id^="company-"], #s5feedback, #proposals, #provider-chamber, #s5-live, #libertymachinecycle, #s5-intake) {
-  scroll-margin-top: calc(var(--pin-top, 0px) + 56px);
-}
-#govcontrol, #govacq, #govacq .govbands { display: grid; gap: 12px; min-width: 0; }
-#governance td.warn, #governance td.warn b { color: var(--accent); }
-#governance .bad { color: var(--bad); }
-.govsub { margin: 12px 0 4px; font-size: var(--fs-sm); font-weight: var(--fw-semi); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-/* S2's page (15 November): the helm's seats as cards, and the coordinator's two tables read as a worklist */
-.s2stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 18px; }
-@media (max-width: 1100px) { .s2stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .s2stats { grid-template-columns: minmax(0, 1fr); } }
-.s2seats { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
-.s2seat { flex: 1 1 200px; max-width: 320px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px 10px; display: grid; gap: 3px; background: var(--panel); }
-.s2seat.held { border-inline-start: 3px solid var(--good); }
-.s2seat .k { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.s2seat .s { font-size: var(--fs-sm); }
-.s2lanes td, .s2members td { vertical-align: top; }
-.s2lanes th, .s2lanes td { padding-inline-end: 12px; }
-.s2lanes td.num, .s2lanes th.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.s2lanes td { min-width: 84px; }
-.s2lanes td:nth-child(4) { min-width: 190px; max-width: 300px; }
-.s2lanes td .mono { overflow-wrap: anywhere; }
-.s2status { margin-inline-start: auto; }
-.s2lanes td:last-child { min-width: 240px; }
-.s2lanes td:first-child { min-width: 110px; }
-.s2rule { border: 1px solid var(--line); border-inline-start: 3px solid var(--accent); border-radius: var(--r-md); padding: 8px 12px; background: var(--raise); }
-.s2rule p { margin: 6px 0 0; max-width: 92ch; }
-.s2members td:first-child { white-space: nowrap; }
-.s2members td:last-child { min-width: 240px; }
-/* at tablet width the lane table's seven columns are wider than the page: let them wrap rather than widen
-   #govbands (a table's min-content is its cells', and a grid track takes it) */
-@media (max-width: 1000px) {
-  .s2lanes td, .s2lanes th { min-width: 0 !important; }
-  .s2lanes th:nth-child(2), .s2lanes td:nth-child(2) { display: none; }  /* the kind is in the lane's own note */
-  .s2lanes td:nth-child(4), .s2lanes td:last-child { max-width: none; }
-  .s2members td:last-child { min-width: 0; }
-}
-@media (max-width: 760px) { .s2members td:first-child { white-space: normal; } }
-.govacqline { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
-.ctlscroll { max-height: 460px; overflow-y: auto; }
-.ctlscroll thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
-.acqmeter { height: 8px; border-radius: var(--r-pill); background: var(--track); overflow: hidden; margin: 8px 0 4px; }
-.acqmeter > span { display: block; height: 100%; background: var(--good); }
-.govbooks { display: grid; gap: 2px; padding: 4px 0 4px 16px; font-size: var(--fs-xs); }
-.fittable tr.sel td { background: var(--raise); }
 /* a fitout's selection: declared weights and filters, the funnel, and the counts with their rules */
 .selchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .selchip { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 2px 10px; font-size: var(--fs-sm); background: var(--raise); }
@@ -1507,7 +1348,7 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .bdaterange input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--panel); cursor: pointer; }
 .bdaterange input[type=range]::-moz-range-track { background: none; border: 0; }
 .bdaterange input[type=range]::-moz-range-thumb { pointer-events: auto; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 2px solid var(--panel); cursor: pointer; }
-.bdaterange input[type=range]:focus { outline: none; }
+.bdaterange input[type=range]:focus:not(:focus-visible) { outline: none; }
 .bdaterange input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bdnum { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bdnum b { font-size: var(--fs-lg); }
@@ -1720,7 +1561,7 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .hflip .hface { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hflip .hback { transform: rotateY(180deg); padding: 0; gap: 0; overflow: hidden; align-content: start; }
 .hflipbtn { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(6px); color: var(--accent); font: inherit; font-size: var(--fs-sm); letter-spacing: .04em; cursor: pointer; transition: background .2s, border-color .2s; }
-.hflipbtn:hover, .hflipbtn:focus-visible { background: color-mix(in srgb, var(--bg) 92%, transparent); border-color: var(--accent); outline: none; }
+.hflipbtn:hover, .hflipbtn:focus-visible { background: color-mix(in srgb, var(--bg) 92%, transparent); border-color: var(--accent); }
 .hflipicon { font-size: 1.1em; line-height: 1; transition: transform var(--t-flip) var(--ease-flip); }
 .hflip.on .hflipicon { transform: rotate(-180deg); }
 .hflip .hback { display: flex; flex-direction: column; }
@@ -2469,429 +2310,25 @@ ol.goaltext { padding-inline-start: 22px; }
 .rt-codehead { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 10px; border-bottom: 1px solid var(--line); background: var(--panel); font-family: var(--mono); font-size: var(--fs-2xs); color: var(--muted); }
 .rt-codelang { text-transform: lowercase; letter-spacing: .04em; }
 .rt-codecopy { background: none; border: 1px solid transparent; border-radius: var(--r-carve); padding: 1px 6px; font-family: var(--mono); font-size: var(--fs-2xs); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); cursor: pointer; transition: color var(--t-field) var(--ease-field), border-color var(--t-field) var(--ease-field); }
-.rt-codecopy:hover, .rt-codecopy:focus-visible { outline: none; color: var(--accent); border-color: var(--line); }
+.rt-codecopy:hover, .rt-codecopy:focus-visible { color: var(--accent); border-color: var(--line); }
 .rt-codeblock .rt-pre { margin: 0; border: 0; border-radius: 0; }
 .rt-code { font-family: var(--mono); font-size: .9em; background: var(--raise); border-radius: var(--r-carve); padding: .05em .3em; }
 
-/* the chat console: a carved drawer at the bottom of every page (11 November) */
-.console { position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; z-index: var(--z-console, 80); pointer-events: none; }
-.consolebar { pointer-events: auto; position: relative; display: flex; align-items: center; gap: 14px;
-  width: 100%; height: 54px; padding: 0 18px; border: 0; cursor: pointer; text-align: start;
-  background: var(--wood-10); color: var(--parchment); box-shadow: 0 -10px 24px color-mix(in srgb, var(--black) 35%, transparent); }
-.consolebar > * { position: relative; z-index: 1; }
-.consoleplate { display: flex; flex-direction: column; line-height: 1.2; }
-.consoletitle { font-weight: var(--fw-bold); letter-spacing: .10em; text-transform: uppercase; font-size: var(--fs-sm);
-  color: var(--brass-glow); text-shadow: 0 1px 0 var(--wood), 0 -1px 0 color-mix(in srgb, var(--parchment) 25%, transparent); }
-.consolenote { font-size: var(--fs-xs); color: var(--cream-1); opacity: .9; }
-.consolemeter { margin-inline-start: auto; color: var(--parchment); }
-.consolemeter .note, .consolemeter b { color: var(--parchment); }
-.consolechevron { font-size: var(--fs-md); color: var(--brass-glow); margin-inline-start: 10px; }
-.consolepanel { pointer-events: auto; display: grid; grid-template-rows: auto 1fr auto; height: 0;
-  overflow: hidden; background: var(--panel); border-top: 3px solid var(--wood-18);
-  box-shadow: 0 -18px 40px color-mix(in srgb, var(--black) 45%, transparent); transition: height .32s cubic-bezier(.22,.9,.24,1); }
-.console.open .consolepanel { height: min(var(--consoleh, 72vh), 94vh); }
-.consolehead { display: flex; gap: 10px; align-items: center; padding: 9px 16px;
-  border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--wood-10), var(--wood-edge)); color: var(--parchment); }
-.consolehead .note { color: var(--cream-1); }
-.consolepick :is(select,[data-slot="select-trigger"]) { margin-inline-start: 6px; background: var(--wood); color: var(--parchment); border: 1px solid var(--wood-20);
-  border-radius: 5px; padding: 3px 6px; font: inherit; }
-.consolbtn { background: var(--wood-15); color: var(--brass-glow); border: 1px solid var(--wood-20); border-radius: 5px;
-  padding: 4px 10px; cursor: pointer; font: inherit; text-decoration: none; }
-.consolbtn:hover { background: var(--wood-18); }
-.consolbtn.primary { background: var(--brass-1); border-color: var(--brass); color: var(--cream-6); }
-.consolbtn:disabled { opacity: .5; cursor: default; }
-.consolebody { display: flex; min-height: 0; }
-.consolechat { flex: 1 1 auto; overflow-y: auto; padding: 12px 16px; min-width: 0; }
-/* the chat's ScrollArea (ui-sdk, 2 December): the root takes the place the chat had, the chat itself is its viewport */
-.consolechatarea { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
-.consolechatarea > .consolechat { flex: 1 1 0; min-height: 0; }
-.consolejump:not([data-visible]) { opacity: 0; pointer-events: none; }
-/* The drawer keeps its own scroll (15 November, Justin: "the scrolling the chat terminal is broken. I think it's
-   scrolling the page behind the terminal"): at the end of a column the wheel went on to the page under it. */
-.consolechat, .consoledebug, .consolesetlist, .consolepastlist, .consolebody, .cab-pane, .trydeckbody, .trydecklist, .tc-dock-body { overscroll-behavior: contain; }
-.consoleerr { color: var(--bad); }
-
-.consolstar { background: none; border: 0; padding: 0 2px; font-size: var(--fs-lg); line-height: 1; cursor: pointer; color: var(--brass-1); }
-.consolstar:hover { color: var(--brass-glow); }
-.consolstar.on { color: var(--brass-glow); }
-.consolstar:disabled { opacity: .4; cursor: default; }
-.consoledebug { flex: 0 0 42%; min-width: 0; overflow-y: auto; padding: 12px 16px; border-inline-start: 1px solid var(--wood-18); }
-.consoledebug pre { max-height: 190px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-sm); margin: 4px 0 8px; color: var(--cream-1); }
-.consoleinput { display: flex; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
-.consoleinput input, .consoleinput textarea { flex: 1 1 auto; background: var(--bg); color: var(--text); border: 1px solid var(--line);
-  border-radius: 6px; padding: 8px 10px; font: inherit; }
-/* the toolbar wraps rather than push the whole console wider than the screen (it hid the questions and notes panels
-   off to one side on a narrow window) */
-.consolehead { flex-wrap: wrap; row-gap: 8px; }
-@media (max-width: 760px) {
-  .consolechat, .consolechatarea { flex: 1 1 0; min-height: 64px; }
-  .consolebody { flex-direction: column; overflow-y: auto; }
-  .console.open .consolepanel { height: min(var(--consoleh, 84vh), 94vh); }
-}
-
-/* ---- the console in Eduardo Risso's idiom (11 November, Justin: "the chat modal needs to be in the style
-   of risso"): near-black, heavy ink, one light source, brass. The drawer is built column-reverse so the
-   handle sits below the panel and the panel rises above it. The carving (styles/carving.css, "the chrome")
-   cuts the rail's scale, the strapwork and the display face on top of this ground. */
-.console { display: flex; flex-direction: column-reverse; }
-.consolebar {
-  background: var(--wood-black);
-  border-top: 1px solid var(--brass);
-  box-shadow: 0 -1px 0 var(--wood-edge), 0 -14px 30px color-mix(in srgb, var(--black) 55%, transparent);
-  height: 58px;
-}
-.consoletitle {
-  color: var(--parchment); letter-spacing: .16em;
-  text-shadow: 0 1px 0 var(--black), 0 0 18px color-mix(in srgb, var(--brass) 35%, transparent);
-}
-.consolenote { color: var(--sand-4); }
-.consolechevron { color: var(--brass-hi); }
-.consolemeter .note, .consolemeter b { color: var(--cream-4); }
-.consolepanel {
-  background: var(--wood-black); border-top: 1px solid var(--brass);
-  box-shadow: 0 -20px 50px color-mix(in srgb, var(--black) 60%, transparent);
-  color: var(--parchment);
-}
-.consolehead {
-  background: var(--wood-black); border-bottom: 1px solid var(--wood-edge); color: var(--parchment);
-  border-top: 2px solid var(--black);
-}
-.consolehead .note { color: var(--sand); }
-.consolepick :is(select,[data-slot="select-trigger"]) {
-  background: var(--wood-black); color: var(--parchment); border: 1px solid var(--brass-dim); border-radius: 2px;
-}
-.consolbtn {
-  background: transparent; color: var(--brass-hi); border: 1px solid var(--brass-dim); border-radius: 2px;
-  letter-spacing: .06em; text-transform: uppercase; font-size: var(--fs-xs);
-}
+/* Closed chat console launcher anchor & shared button primitive (.consolbtn is also used outside the drawer). */
+.console { position: fixed; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; z-index: var(--z-console, 80); pointer-events: none; display: flex; flex-direction: column-reverse; }
+.tc-dock-body { overscroll-behavior: contain; }
+.consolbtn { background: transparent; color: var(--brass-hi); border: 1px solid var(--brass-dim); border-radius: 2px; padding: 4px 10px; cursor: pointer; font: inherit; font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
 .consolbtn:hover { background: var(--wood-3); border-color: var(--brass); }
 .consolbtn.primary { background: var(--brass); border-color: var(--brass-pale); color: var(--wood-black); font-weight: var(--fw-bold); }
 .consolbtn.primary:hover { background: var(--brass-pale); }
-.consolechat { background: var(--wood-black); }
-.consoleinput { border-top: 1px solid var(--wood-edge); background: var(--wood-black); }
-.consoleinput input, .consoleinput textarea {
-  background: var(--card-ink); color: var(--parchment); border: 1px solid var(--wood-edge); border-radius: 2px;
-}
-.consoleinput input:focus, .consoleinput textarea:focus { outline: none; border-color: var(--brass); }
-.consoleerr { color: var(--copper); }
-
-/* the thinking switch: brass when the model will reason, ink when it will not, inert where it has no
-   reasoning mode at all */
-.consoleswitch { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; user-select: none;
-  color: var(--sand); font-size: var(--fs-xs); letter-spacing: .06em; text-transform: uppercase; }
-.consoleswitch input { position: absolute; opacity: 0; width: 0; height: 0; }
-.consoleswitchtrack { position: relative; display: inline-block; width: 34px; height: 16px; border-radius: 2px;
-  background: var(--card-ink); border: 1px solid var(--wood-edge); transition: background .18s, border-color .18s; }
-.consoleswitchthumb { position: absolute; top: 1px; inset-inline-start: 1px; width: 12px; height: 12px; border-radius: 1px;
-  background: var(--wood-16); transition: transform .18s, background .18s; }
-.consoleswitch.on .consoleswitchtrack { background: var(--wood-3); border-color: var(--brass); }
-.consoleswitch.on .consoleswitchthumb { transform: translateX(17px); background: var(--brass-pale); }
-[dir="rtl"] .consoleswitch.on .consoleswitchthumb { transform: translateX(-17px); }
-.consoleswitch.on .consoleswitchlabel { color: var(--brass-hi); }
-.consoleswitch:focus-within .consoleswitchtrack { outline: 1px solid var(--brass); outline-offset: 2px; }
-.consoleswitch.inert { opacity: .5; cursor: not-allowed; }
-
-/* ---- the console as a reading surface (12 November, Justin: "make the chat terminal much more readable
-   for someone that will spend a lot of time reading the answers"): a measured column of real paragraphs,
-   hairlines between turns, brass labels, and the machine's numbers kept out of the prose. */
-.consolepanel { position: relative; }
-/* the drawer's top edge is its handle: drag it, or focus it and use ↑ ↓ */
-.consoleresize { position: absolute; top: -4px; inset-inline-start: 0; inset-inline-end: 0; height: 11px; z-index: 4;
-  cursor: ns-resize; touch-action: none; }
-.consoleresize::after { content: ''; position: absolute; top: 5px; inset-inline-start: 50%; width: 46px; height: 3px;
-  border-radius: 2px; transform: translateX(-50%); background: var(--wood-edge); transition: width .15s, background .15s; }
-.consoleresize:hover::after, .consoleresize:focus-visible::after { width: 74px; background: var(--brass); }
-.consoleresize:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.console.resizing .consolepanel { transition: none; }
-/* The drawer slides; it does not grow (22 November, the snap). It used to open by animating its height, which laid the
-   whole thread out again on every frame of the 320ms. Now it always has its height and rides up on a transform: in over
-   --t-drawer-in, easing to a hard stop, out a little quicker. It slides behind the rail (the rail is above it), and once
-   down it is hidden, so nothing in it can be tabbed to and its shadow does not show over the rail. */
-.consolebar { z-index: 2; }
-.consolepanel { height: min(var(--consoleh, 72dvh), 94dvh); transform: translateY(100%); visibility: hidden;
-  transition: transform var(--t-drawer-out) cubic-bezier(.4, 0, 1, 1), visibility 0s linear var(--t-drawer-out); }
-.console.open .consolepanel { transform: none; visibility: visible;
-  transition: transform var(--t-drawer-in) var(--ease-field), visibility 0s; }
-@media (max-width: 760px) {
-  :root { --consolebar-h: 0px; }
-  .consolepanel { height: min(var(--consoleh, 82dvh), 92dvh); }
-}
-@media (prefers-reduced-motion: reduce) { .consolepanel, .console.open .consolepanel { transition: none; } }
-
-.consolechat { padding: 0 34px; scrollbar-width: thin; scrollbar-color: var(--wood-edge) transparent;
-  background: radial-gradient(ellipse 62% 70% at 50% 0%, color-mix(in srgb, var(--brass) 5.5%, transparent), transparent 70%), var(--wood-black); }
-.consolechat::-webkit-scrollbar { width: 10px; }
-.consolechat::-webkit-scrollbar-thumb { background: var(--wood-7); border: 2px solid var(--wood-black); border-radius: 5px; }
-.consolechat::-webkit-scrollbar-thumb:hover { background: var(--wood-12); }
-
-/* one column of readable width, whatever the window: about 76 characters at the reader's own size */
-.consoletranscript { max-width: 76ch; margin: 0 auto; padding: 6px 0 14px; font-size: var(--consolefs, var(--fs-console)); }
-/* The reading column is 76 characters in a console that may be twice as wide. A table that needs more
-   keeps its left edge on the text and grows into the empty margin on its right, as far as the chat's own
-   edge (half the column plus half the chat is exactly that point), before it starts to scroll. */
-.consolechat { container-type: inline-size; }
-@supports (width: 1cqw) { .consolemsgtext .rt-tablewrap { max-width: calc((100% + 100cqw) / 2); } }
-.consolemsg { padding: 18px 0 20px; border-top: 1px solid var(--wood-4); }
-.consolemsg:first-child { border-top: 0; padding-top: 10px; }
-.consolemsghead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 7px; }
-.consolemsgwho { min-width: 0; max-width: 72%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .15em; text-transform: uppercase; color: var(--brass); }
-.consolemsg.is-you .consolemsgwho { color: var(--sand-dim); }
-.consolemsgend { margin-inline-start: auto; font-size: var(--fs-xs); letter-spacing: .04em; color: var(--sand-2); font-variant-numeric: tabular-nums; }
-.consolemsgend.warn { color: var(--copper); }
-.consolemsgend.dim { color: var(--sand-1); }
-
-.consolemsgtext { color: var(--parchment); font-size: 1em; line-height: 1.72; overflow-wrap: anywhere; text-wrap: pretty; }
-.consolemsg.is-you .consolemsgtext { color: var(--sand-5); font-size: .94em; line-height: 1.65; }
-.consolemsgtext > :first-child { margin-top: 0; }
-.consolemsgtext > :last-child { margin-bottom: 0; }
-.consolemsgtext p { margin: 0 0 .95em; }
-.consolemsgtext strong, .consolemsgtext b { color: var(--cream-5); font-weight: var(--fw-semi); }
-.consolemsgtext em, .consolemsgtext i { color: var(--cream-4); }
-.consolemsgtext code.rt-code { font-size: .86em; background: var(--wood-3); border: 1px solid var(--wood-7); padding: .06em .36em; color: var(--cream-3); }
-.consolemsgtext pre.rt-pre { background: var(--wood-black); border: 1px solid var(--wood-5); color: var(--cream-2); padding: 10px 12px; margin: .7em 0 1em; }
-.consolemsgtext .rt-codeblock { border-color: var(--wood-5); background: var(--wood-black); }
-.consolemsgtext .rt-codehead { background: var(--wood-2); border-bottom-color: var(--wood-5); color: var(--sand-dim); }
-.consolemsgtext .rt-codecopy { color: var(--sand-2); }
-.consolemsgtext .rt-codecopy:hover, .consolemsgtext .rt-codecopy:focus-visible { color: var(--brass-pale); border-color: var(--brass-dim); }
-.consolemsgtext .rt-codeblock pre.rt-pre { margin: 0; border: 0; }
-.consolemsgtext a.rt-link { color: var(--verdigris); }
-.consolemsgtext a.rt-link:hover { color: var(--brass-pale); }
-.consolemsgtext ul.rt-list, .consolemsgtext ol.rt-list { margin: .35em 0 .95em; padding-inline-start: 1.3em; }
-.consolemsgtext li { margin: .28em 0; padding-inline-start: .1em; }
-.consolemsgtext li::marker { color: var(--brass-8); }
-.consolemsgtext blockquote.rt-bq { margin: .7em 0; padding-inline-start: .9em; border-inline-start: 2px solid var(--wood-12); color: var(--cream-2); }
-.consolemsgtext .rt-h { margin: 1.35em 0 .45em; font-size: 1.02em; font-weight: var(--fw-bold); color: var(--parchment); }
-.consolemsgtext .rt-h[data-l="1"] { font-size: 1.14em; }
-.consolemsgtext .rt-h[data-l="2"] { font-size: 1.07em; }
-.consolemsgtext .rt-h[data-l="4"] { font-size: .9em; text-transform: uppercase; letter-spacing: .09em; color: var(--brass); }
-
-/* the machine's own numbers: one quiet line under the answer, never inside it */
-.consolemeta { display: flex; flex-wrap: wrap; align-items: baseline; margin: 11px 0 0; font-size: var(--fs-xs);
-  line-height: 1.6; color: var(--sand-2); font-variant-numeric: tabular-nums; }
-.consolemeta > span:not(:last-child)::after { content: '·'; margin-inline-start: 7px; color: var(--wood-12); }
-.consolemeta .ok { color: var(--green-5); }
-.consolemeta .warn { color: var(--copper); }
-.consolemeta .think { color: var(--brass-8); }
-.consolemeta .dim { color: var(--sand-1); }
-
-/* the reasoning: a disclosure of its own, set back so it never reads as part of the answer */
-.consolethink { margin: 12px 0 0; }
-.consolethink.first { margin: 0 0 10px; } /* the thinking comes before the work and the answer, as it happened */
-.consolethink > summary { width: fit-content; cursor: pointer; font-size: var(--fs-xs); letter-spacing: .12em;
-  text-transform: uppercase; color: var(--sand-dim); user-select: none; }
-.consolethink > summary:hover { color: var(--brass); }
-.consolethink > summary .note { color: var(--sand-1); text-transform: none; letter-spacing: 0; }
-.consolethink pre { margin: 8px 0 0; padding: 10px 12px; max-height: 300px; overflow: auto;
-  white-space: pre-wrap; overflow-wrap: anywhere; font: var(--fs-sm)/1.6 var(--mono);
-  color: var(--sand); background: var(--wood-black); border: 1px solid var(--wood-5); border-inline-start: 2px solid var(--wood-edge); border-radius: 2px; }
-
-.consoleintro { padding: 34px 0 18px; }
-.consoleintro .consolemsgwho { display: block; margin-bottom: 8px; }
-.consoleintro .note { margin: 0; color: var(--sand-dim); font-size: var(--fs-md); }
-.consolewarn { margin: 10px 0 0; color: var(--copper); font-size: var(--fs-md); }
-
-/* the toolbar's second row, and the reader's own type size */
-.consoleheadbreak { flex-basis: 100%; height: 0; }
-.consolereading { display: inline-flex; gap: 4px; margin-inline-start: auto; }
-.consolereading .consolbtn { padding: 3px 8px; letter-spacing: 0; text-transform: none; font-size: var(--fs-sm); }
-
-/* the composer belongs to the same column as the answer, so the eye never jumps sideways */
-.consoleinput { max-width: 76ch; width: 100%; margin: 0 auto; font-size: var(--consolefs, var(--fs-console)); }
-.consoleinput input, .consoleinput textarea { padding: 9px 12px; }
-.consoleinput .consolbtn { font-size: var(--fs-xs); }
-/* the input grows with what is typed (21 November): Shift+Enter for a new line, about eight lines before it scrolls;
-   the buttons keep to its last line */
-.consoleinput { align-items: flex-end; }
-.consoleinput textarea { resize: none; display: block; min-width: 0; max-height: 220px; overflow-y: auto; line-height: 1.45; }
-.consoleinput textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.consoleinput .consolbtn { min-height: 38px; }
-
-@media (max-width: 760px) {
-  .consolechat { padding: 0 16px; }
-  .consoletranscript { max-width: none; }
-  .consolemsg { padding: 15px 0 17px; }
-  .consoleinput { max-width: none; padding: 10px 16px; }
-}
-
-/* ---- the console as three sections (13 November, Justin: "sections you can click … like an accordion pop
-   2/3 or 1/3 or all 3"): the bar is three plates — past chats, the chat, settings — and each opens its own
-   column of the drawer, alone or beside the others. The chat takes the larger share when it is open. */
-.consolebar { padding: 0; gap: 0; cursor: default; }
-.consolebar::after {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--wood-black) 90%, transparent) 0%, color-mix(in srgb, var(--wood-black) 60%, transparent) 28%, color-mix(in srgb, var(--wood-black) 42%, transparent) 50%, color-mix(in srgb, var(--wood-black) 60%, transparent) 72%, color-mix(in srgb, var(--wood-black) 90%, transparent) 100%);
-}
-.consoleseg { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; gap: 12px; padding: 0 18px;
-  background: none; border: 0; color: inherit; font: inherit; text-align: start; cursor: pointer;
-  transition: background .18s, box-shadow .18s; }
-.consoleseg + .consoleseg { border-inline-start: 1px solid color-mix(in srgb, var(--brass) 22%, transparent); }
-.consoleseg.mid { flex-grow: 2; }
-.consoleseg.set { justify-content: flex-end; text-align: end; }
-.consoleseg:hover { background: color-mix(in srgb, var(--brass) 7%, transparent); }
-.consoleseg[aria-pressed="true"] { background: color-mix(in srgb, var(--brass) 11%, transparent); box-shadow: inset 0 2px 0 var(--brass); }
-.consoleseg:focus-visible { outline: 1px solid var(--brass); outline-offset: -4px; }
-.consoleseg .consoleplate { min-width: 0; }
-.consoleseg .consolenote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.consolesegicon { flex: none; color: var(--brass-hi); font-size: var(--fs-lg); line-height: 1; }
-.consoleseg[aria-pressed="false"] .consolesegicon { color: var(--sand-dim); }
-
-.consolepanel { display: flex; flex-direction: column; }
-.consolecols { flex: 1 1 auto; min-height: 0; display: flex; }
-.consolecol { flex: 0 1 0; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
-  visibility: hidden; transition: flex-grow var(--t-drawer-in) var(--ease-field), visibility 0s linear var(--t-drawer-in); }
-.consolecol.on { flex-grow: 1; visibility: visible; transition: flex-grow var(--t-drawer-in) var(--ease-field), visibility 0s; }
-.consolemain.on { flex-grow: 2.2; container-type: inline-size; }
-.consolecol.on ~ .consolecol.on { border-inline-start: 1px solid var(--wood-edge); }
-.console.resizing .consolecol { transition: none; }
-.console.opening .consolecol { transition: none; } /* the drawer rides up already laid out (ChatConsole, `opening`) */
-.consolemain .consolebody { flex: 1 1 auto; }
-@container (max-width: 920px) {
-  .consolemain .consolebody { flex-direction: column; }
-  .consolemain .consolechat, .consolemain .consolechatarea { flex: 1 1 0; min-height: 120px; }
-  .consolemain .consoledebug { flex: 0 0 auto; max-height: 38%; width: 100%; border-inline-start: 0; border-top: 1px solid var(--wood-edge); }
-}
-.consoletitlebtn { min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: 0; border-bottom: 1px dotted transparent; padding: 2px 4px; color: var(--sand); font: inherit; font-size: var(--fs-sm); cursor: pointer; transition: color var(--t-field) var(--ease-field), border-color var(--t-field) var(--ease-field); }
-.consoletitlebtn:hover, .consoletitlebtn:focus-visible { outline: none; color: var(--parchment); border-bottom-color: var(--brass-dim); }
-.consoletitleform { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-.consoletitleform input { width: 20ch; max-width: 34vw; background: var(--wood-black); color: var(--parchment); border: 1px solid var(--brass); border-radius: var(--r-carve); padding: 2px 6px; font: inherit; font-size: var(--fs-sm); }
-.consoletitleform input:focus { outline: none; }
-.consoleundo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 6px 8px; padding: 6px 9px; border: 1px solid var(--brass-dim); border-radius: var(--r-carve); background: var(--wood-2); color: var(--parchment); font-size: var(--fs-xs); }
-.consoleundo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consolecols:not(:has(.consolemain.on)) :is(.consolesetlist, .consolepastlist, .cab-pane) > *,
-.consolecols:not(:has(.consolemain.on)) .consolepastsearch > * { max-width: 68ch; width: 100%; margin-inline: auto; }
-.consolbtn.on { border-color: var(--brass); color: var(--brass-glow); background: color-mix(in srgb, var(--brass) 12%, transparent); }
-.consolemin { padding-inline: 8px; }
-
-/* each column's head is the same height, so the three line up as one rail */
-.consolecolhead, .consolemain .consolehead { min-height: 46px; flex-wrap: nowrap; }
-.consolecolhead { display: flex; align-items: center; gap: 10px; padding: 8px 16px;
-  background: var(--wood-black); border-top: 2px solid var(--black); border-bottom: 1px solid var(--wood-edge); }
-.consolecolhead b, .consolesetname, .consolepastgroupname {
-  color: var(--brass); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .14em; text-transform: uppercase; }
-.consolecolhead .note { color: var(--sand-2); font-variant-numeric: tabular-nums; }
-.consolecolhead .consolbtn { margin-inline-start: auto; white-space: nowrap; }
-.consolecolhead .consolbtn + .consolbtn { margin-inline-start: 0; }
-.consolemain .consolehead { overflow-x: auto; scrollbar-width: none; }
-.consolemain .consolehead .consolbtn { white-space: nowrap; flex: none; }
-.consoleheadgap { flex: 1 1 auto; }
-.consolemodel { min-width: 0; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  background: none; border: 0; padding: 2px 0; color: var(--parchment); font: inherit; font-size: var(--fs-md); cursor: pointer;
-  border-bottom: 1px dotted var(--brass-dim); }
-.consolemodel:hover { color: var(--parchment); border-bottom-color: var(--brass); }
-/* the model's down arrow and the five most recent models (15 November): the name still opens the switch page,
-   the arrow opens the short list. Fixed to the arrow because the panel clips its own overflow. */
-.consolemodelwrap { display: flex; align-items: center; gap: 2px; min-width: 0; max-width: 46%; background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: start; }
-.consolemodelwrap:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
-.consolemodelwrap .consolemodel { max-width: none; flex: 0 1 auto; }
-.consolecaret { flex: 0 0 auto; background: none; border: 0; border-radius: 2px; padding: 4px 7px;
-  color: var(--brass); font: inherit; font-size: var(--fs-sm); line-height: 1; cursor: pointer; }
-.consolemodelwrap:hover .consolecaret, .consolemodelwrap[aria-expanded="true"] .consolecaret { color: var(--parchment); background: var(--wood); }
-.consolemenu { position: fixed; z-index: var(--z-popover, 120); width: min(320px, calc(100vw - 16px)); max-height: 60dvh; overflow-y: auto;
-  padding: 6px; background: var(--card-ink); border: 1px solid var(--brass-dim); border-radius: 3px;
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--black) 65%, transparent), 0 0 0 1px var(--black); }
-.consolemenuhead { display: block; padding: 4px 8px 6px; color: var(--sand-dim); font-size: var(--fs-xs);
-  letter-spacing: .06em; text-transform: uppercase; }
-.consolemenuitem { display: flex; align-items: baseline; gap: 7px; width: 100%; text-align: start;
-  background: none; border: 0; border-radius: 2px; padding: 7px 8px; color: var(--parchment); font: inherit; font-size: var(--fs-md);
-  cursor: pointer; }
-.consolemenuitem:hover, .consolemenuitem:focus-visible { background: var(--wood); outline: none; }
-.consolemenuitem .cdot { align-self: center; }
-.consolemenuname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consolemenusub { margin-inline-start: auto; flex: 0 0 auto; color: var(--sand-dim); font-size: var(--fs-sm); }
-.consolemenunone { display: block; padding: 6px 8px; color: var(--sand-dim); font-size: var(--fs-md); }
-.consolemenumore { border-top: 1px solid var(--wood-5); border-radius: 0 0 2px 2px; margin-top: 4px; padding-top: 9px;
-  color: var(--brass-hi); }
-
-/* left: past chats */
-.consolepastlist { flex: 1 1 auto; overflow-y: auto; padding: 8px 8px 16px; background: var(--wood-black);
-  scrollbar-width: thin; scrollbar-color: var(--wood-edge) transparent; }
-.consolepastempty { margin: 14px 8px; color: var(--sand-dim); font-size: var(--fs-md); line-height: 1.5; }
-.consolepastgroup + .consolepastgroup { margin-top: 14px; }
-.consolepastgroupname { display: block; padding: 6px 8px 4px; color: var(--sand-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consolepastrow { display: flex; align-items: stretch; border-inline-start: 2px solid transparent; border-radius: 1px; }
-.consolepastrow:hover { background: var(--card-ink); }
-.consolepastrow.active { border-inline-start-color: var(--brass); background: var(--wood-2); }
-.consolepastopen { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; padding: 7px 8px; background: none; border: 0;
-  color: var(--parchment); font: inherit; text-align: start; cursor: pointer; }
-.consolepastopen:disabled { cursor: default; opacity: .5; }
-.consolepastopen:focus-visible, .consolepastdel:focus-visible { outline: 1px solid var(--brass); outline-offset: -2px; }
-.consolepasttitle { font-size: var(--fs-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consolepaststar { color: var(--brass); margin-inline-end: 5px; }
-.consolepastmeta { font-size: var(--fs-xs); color: var(--sand-2); font-variant-numeric: tabular-nums; }
-.consolepastlast { font-size: var(--fs-sm); color: var(--sand); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consolepastdel { flex: none; background: none; border: 0; color: var(--sand-1); cursor: pointer; padding: 0 10px; font-size: var(--fs-lg); }
-.consolepastdel:hover { color: var(--copper); }
-.consolepastlist .consolewarn { margin: 6px 8px 10px; }
-
-/* the catalogue (13 November, Justin: "past chats need to have a folder concept for cataloguing"): a folder is a
-   foldable group with a hairline head; a chat is dragged onto one, or filed with its folder button */
-.consolepastsearch { padding: 8px 10px; background: var(--wood-black); border-bottom: 1px solid var(--wood-3); }
-.consolepastsearch input, .consolefolderform input { width: 100%; min-width: 0; box-sizing: border-box; background: var(--card-ink);
-  color: var(--parchment); border: 1px solid var(--wood-edge); border-radius: 2px; padding: 6px 9px; font: inherit; font-size: var(--fs-md); }
-.consolepastsearch input:focus, .consolefolderform input:focus { outline: none; border-color: var(--brass); }
-.consolefolder { border-radius: 2px; transition: background .15s, box-shadow .15s; }
-.consolefolder + .consolefolder { margin-top: 8px; }
-.consolefolder.drop { background: color-mix(in srgb, var(--brass) 8%, transparent); box-shadow: inset 0 0 0 1px var(--brass); }
-.consolefolderhead { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--wood-4); }
-.consolefoldername { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 7px; padding: 7px 6px;
-  background: none; border: 0; cursor: pointer; font: inherit; text-align: start; color: var(--brass);
-  font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .14em; text-transform: uppercase; }
-.consolefoldername:hover { color: var(--brass-pale); }
-.consolefolder.unfiled .consolefoldername { color: var(--sand-dim); }
-.consolefoldercaret { width: 9px; flex: none; color: var(--sand-dim); letter-spacing: 0; }
-.consolefoldertext { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consolefoldercount { color: var(--sand-1); font-weight: var(--fw-normal); letter-spacing: 0; font-variant-numeric: tabular-nums; }
-.consolefolderact { flex: none; background: none; border: 0; color: var(--sand-1); cursor: pointer; padding: 2px 6px; font-size: var(--fs-md); opacity: 0;
-  transition: opacity .15s; }
-.consolefolderhead:hover .consolefolderact, .consolefolderact:focus-visible { opacity: 1; }
-.consolefolderact:hover { color: var(--brass-hi); }
-.consolefolderempty { margin: 6px 10px 4px 22px; font-size: var(--fs-sm); color: var(--sand-1); }
-.consolefolderform { display: flex; align-items: center; gap: 6px; padding: 6px 4px; }
-.consolefolderform.inrow { padding: 2px 8px 8px 10px; }
-.consolefolderform .consolbtn { flex: none; padding: 4px 9px; }
-.consolepastrow[draggable="true"] { cursor: grab; }
-.consolepastrow[draggable="true"]:active { cursor: grabbing; }
-.consolepastfile { flex: none; display: grid; place-items: center; background: none; border: 0; color: var(--sand-1); cursor: pointer; padding: 0 4px;
-  opacity: 0; transition: opacity .15s, color .15s; }
-.consolepastrow:hover .consolepastfile, .consolepastfile:focus-visible, .consolepastfile.on { opacity: 1; }
-.consolepastfile:hover, .consolepastfile.on { color: var(--brass-hi); }
-@media (hover: none) { .consolepastfile, .consolefolderact { opacity: 1; } }
-
-/* right: settings, a row a control */
-.consolesetlist { flex: 1 1 auto; overflow-y: auto; padding: 4px 16px 16px; background: var(--wood-black);
-  display: grid; align-content: start; scrollbar-width: thin; scrollbar-color: var(--wood-edge) transparent; }
-.consolesetrow { display: grid; gap: 7px; justify-items: start; padding: 12px 0; border-bottom: 1px solid var(--wood-3); }
-.consolesetname { color: var(--sand-dim); }
-.consolesetrow > :is(select,[data-slot="select-trigger"]), .consolesetline :is(select,[data-slot="select-trigger"]) { width: 100%; min-width: 0; background: var(--wood-black); color: var(--parchment);
-  border: 1px solid var(--brass-dim); border-radius: 2px; padding: 5px 7px; font: inherit; font-size: var(--fs-md); }
-.consolesetrow > :is(select,[data-slot="select-trigger"]):focus, .consolesetline :is(select,[data-slot="select-trigger"]):focus { outline: none; border-color: var(--brass); }
-.consolesetline { display: flex; align-items: center; gap: 8px; width: 100%; }
-.consolesetline :is(select,[data-slot="select-trigger"]) { flex: 1 1 auto; }
-.consolesetline .consolbtn { padding: 3px 9px; letter-spacing: 0; text-transform: none; font-size: var(--fs-sm); }
-/* the settings on ui-sdk (components/ConsoleControls.tsx, 2 December): the select's trigger in the old native select's
-   look, its list in the drawer's wood, the checkbox, the sampler's sliders, and the switch's track as a button */
-.consoleselect { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; text-align: start;
-  background: var(--wood-black); color: var(--parchment); border: 1px solid var(--brass-dim); border-radius: 2px; padding: 5px 7px;
-  font: inherit; font-size: var(--fs-md); cursor: pointer; }
-.consoleselect:focus-visible, .consoleselect[data-open] { outline: none; border-color: var(--brass); }
-.consoleselect[data-disabled] { opacity: .5; cursor: not-allowed; }
-.consoleselect > [data-slot="select-value"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consoleselectcaret { color: var(--brass-dim); flex: none; }
-.consolesetline .consoleselect { flex: 1 1 auto; width: auto; }
-.consoleselectlist { z-index: var(--z-popover, 120); min-width: var(--anchor-width); max-height: min(360px, var(--available-height)); overflow-y: auto;
-  padding: 4px; background: var(--wood-black); color: var(--parchment); border: 1px solid var(--brass-dim); border-radius: 2px;
-  box-shadow: 0 14px 34px -10px var(--black); font-size: var(--fs-md); }
-.consoleselectitem { display: block; padding: 5px 8px; border-radius: 2px; cursor: pointer; white-space: nowrap; }
-.consoleselectitem[data-highlighted] { background: var(--wood-3); color: var(--brass-glow); }
-.consoleselectitem[data-selected] { color: var(--brass-hi); }
-.consoleselectitem[data-disabled] { opacity: .45; cursor: not-allowed; }
+.consolbtn:disabled { opacity: .5; cursor: default; }
 /* every select on the site (components/ui/select.tsx, ui-sdk, 10 December): the trigger stands where a native select
    stood, so the `select` rules in the page sheets match it too (they read :is(select,[data-slot="select-trigger"])); these
    rules only give the button a select's bones, in a layer and at no specificity, so a page's own rules and the utilities win, and the list the console's wood */
 @layer components {
   :where(.uiselect) { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; max-width: 100%;
     text-align: start; font: inherit; color: inherit; cursor: pointer; }
-  :where(.uiselect:focus-visible, .uiselect[data-open]) { outline: none; border-color: var(--brass); }
+  :where(.uiselect:focus-visible, .uiselect[data-open]) { border-color: var(--brass); }
   :where(.uiselect[data-disabled]) { opacity: .5; cursor: not-allowed; }
   :where(.uiselect > [data-slot="select-value"]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
@@ -2916,77 +2353,6 @@ ol.goaltext { padding-inline-start: 22px; }
 .uitip[data-starting-style], .uitip[data-ending-style] { opacity: 0; }
 .uitip[data-instant] { transition: none; }
 @media (prefers-reduced-motion: reduce) { .uitip { transition: none; } }
-.consoleswitchtrack { padding: 0; cursor: pointer; }
-.consoleswitchtrack:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
-.consolecheck { cursor: pointer; }
-.consolecheckbox { display: inline-grid; place-items: center; flex: none; width: 15px; height: 15px; padding: 0; border-radius: 2px; cursor: pointer;
-  background: var(--card-ink); border: 1px solid var(--wood-edge); color: var(--brass-pale); font-size: 11px; line-height: 1; }
-.consolecheckbox[data-checked] { border-color: var(--brass); background: var(--wood-3); }
-.consolecheckbox:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
-.consoleslider { width: 100%; min-width: 0; }
-.consoleslidercontrol { display: flex; align-items: center; height: 18px; cursor: pointer; touch-action: none; }
-.consoleslidertrack { position: relative; width: 100%; height: 3px; border-radius: 2px; background: var(--wood-3); }
-.consolesliderfill { position: absolute; height: 100%; border-radius: 2px; background: var(--brass-dim); }
-.consoleslidethumb { width: 12px; height: 12px; border-radius: 1px; background: var(--brass-pale); border: 1px solid var(--brass); }
-.consoleslidethumb:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
-.consolesetwhy { font-size: var(--fs-sm); line-height: 1.45; color: var(--sand-2); font-variant-numeric: tabular-nums; }
-.consolesetline .consolesetwhy { flex: none; }
-/* the prompt tab (16 November): the settings column's second view, and the model's own default above ours */
-.consoleprompt { display: grid; gap: 14px; padding: 12px 0 4px; }
-.consolepromptblock { display: grid; gap: 8px; }
-.consoleprompthead { color: var(--brass); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .14em; text-transform: uppercase; }
-.consoleprompthead span { color: var(--sand-2); font-size: var(--fs-sm); font-weight: var(--fw-normal); letter-spacing: 0; text-transform: none; margin-inline-start: 6px; }
-.consoleprompttext { margin: 0; padding: 9px 11px; background: var(--wood-black); border: 1px solid var(--wood-edge); border-radius: 2px;
-  color: var(--sand-3); font: var(--fs-sm)/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 280px; overflow: auto; }
-.consolepromptheadbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.consolepromptfmt { display: grid; gap: 10px; padding: 10px 12px; background: var(--wood-black); border: 1px solid var(--wood-edge); border-radius: 3px; max-height: 360px; overflow: auto; }
-.consoleprompttools summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; cursor: pointer; color: var(--brass); font: var(--fw-semi) var(--fs-xs)/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; list-style: none; }
-.consoleprompttools summary::-webkit-details-marker { display: none; }
-.consoleprompttools summary::before { content: '▸'; display: inline-block; margin-inline-end: 2px; transition: transform .12s ease; }
-.consoleprompttools[open] summary::before { transform: rotate(90deg); }
-.consoleprompttoolnames { color: var(--sand-2); font: var(--fw-normal) var(--fs-xs)/1.4 var(--mono); text-transform: none; letter-spacing: 0; }
-.consoleprompttoollist { display: grid; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--wood-edge); }
-.consoleprompttoolrow { display: grid; gap: 2px; padding: 5px 8px; background: rgba(255,255,255,.02); border-radius: 2px; }
-.consoleprompttoolsig { font: var(--fs-xs)/1.35 var(--mono); color: var(--sand-2); }
-.consoleprompttoolsig code { color: var(--cream-3); font-weight: var(--fw-semi); }
-.consoleprompttooldesc { font: var(--fs-xs)/1.4 var(--sans); color: var(--sand-3); }
-.consolepromptturns { display: grid; gap: 6px; }
-.consolepromptturn { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: baseline; padding: 6px 8px; border-left: 2px solid var(--wood-edge); background: rgba(255,255,255,.018); border-radius: 0 2px 2px 0; }
-.consolepromptturn.is-question { border-left-color: var(--brass); }
-.consolepromptturn.is-answer { border-left-color: var(--sand-2); }
-.consolepromptturn.is-tool_call, .consolepromptturn.is-tool_response { border-left-color: var(--cream-3); }
-.consolepromptturnlbl { font: var(--fw-bold) 10.5px/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--sand-2); }
-.consolepromptturn.is-question .consolepromptturnlbl { color: var(--brass); }
-.consolepromptturnbody { font: var(--fs-sm)/1.45 var(--sans); color: var(--cream-3); white-space: pre-wrap; word-break: break-word; }
-.consolepromptturn.is-tool_call .consolepromptturnbody, .consolepromptturn.is-tool_response .consolepromptturnbody { font-family: var(--mono); font-size: var(--fs-xs); }
-.consolepromptbox { display: grid; gap: 8px; }
-.consolepromptbox textarea { width: 100%; min-width: 0; box-sizing: border-box; resize: vertical; background: var(--wood-black);
-  color: var(--parchment); border: 1px solid var(--brass-dim); border-radius: 2px; padding: 8px 9px; font: inherit; font-size: var(--fs-md); line-height: 1.5; }
-.consolepromptbox textarea:focus { outline: none; border-color: var(--brass); }
-.consolepromptbox textarea:disabled { color: var(--sand-2); border-color: var(--wood-edge); }
-.consolepromptbox textarea::placeholder { color: var(--sand-1); }
-/* the pane's why-lines wrap inside the column: the settings rows' rule holds them at their natural width,
-   which is right for "A− 15.5px A+" and wrong for a sentence */
-.consoleprompt .consolesetline { flex-wrap: wrap; align-items: flex-start; }
-.consoleprompt .consolesetline .consolesetwhy { flex: 1 1 auto; min-width: 0; }
-
-/* the sampler's four (15 November): a name, a rail, the number it is at */
-.consolesampling { display: grid; gap: 8px; width: 100%; }
-.consolesample { display: grid; grid-template-columns: 86px 1fr 44px; align-items: center; gap: 9px; cursor: pointer; }
-.consolesamplename { color: var(--sand-dim); font-size: var(--fs-sm); }
-.consolesample input[type=range] { width: 100%; min-width: 0; margin: 0; padding: 0; accent-color: var(--brass); }
-.consolesample:focus-within .consolesamplename { color: var(--brass-hi); }
-.consolesampleval { color: var(--brass-hi); font-size: var(--fs-sm); text-align: end; }
-
-@media (max-width: 760px) {
-  /* stacked: the open sections share the drawer's height, top to bottom */
-  .consolecols { flex-direction: column; }
-  .consolecol:not(.on) { display: none; }
-  .consolecol.on ~ .consolecol.on { border-inline-start: 0; border-top: 1px solid var(--wood-edge); }
-  .consoleseg { padding: 0 10px; gap: 8px; }
-  .consoleseg.past .consoleplate, .consoleseg.set .consoleplate, .consoleseg .consolemeter { display: none; }
-  .consoleseg.mid { flex-grow: 1.6; }
-}
 
 /* ---- the shipyard in the new house style (11 November, Justin: "restyle the shipyard"): a dark yard under
    an Orbital, its three sections as brass plates. Risso's ink ground, Drake's yard, the young Culture's
@@ -3182,7 +2548,7 @@ ol.goaltext { padding-inline-start: 22px; }
   background: var(--wood-black); color: var(--parchment); border: 1px solid var(--brass-dim); border-radius: 2px;
 }
 #shelves .bfacet :is(select,[data-slot="select-trigger"]):focus, #shelves .handtools input:focus {
-  outline: none; border-color: var(--brass); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 25%, transparent);
+  border-color: var(--brass); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 25%, transparent);
 }
 #shelves .bshow { color: var(--brass-hi); }
 /* the shelf groups and the books inside them */
@@ -3298,34 +2664,6 @@ ol.goaltext { padding-inline-start: 22px; }
 .tbackbtn { top: 12px; inset-inline-end: 12px; }
 @media (prefers-reduced-motion: reduce) { .tflip-inner, .tfront { transition: none; } }
 
-/* a tool call in the chat console (ChatConsole.tsx ToolLine, 12 November): the call and what it returned,
-   one line each, in the brass of the console's own switches; an error in the console's red */
-.consoletools { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 6px; }
-.consoletool { padding: 4px 9px; border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent); border-inline-start-width: 3px; border-radius: 6px; background: color-mix(in srgb, var(--wood-3) 55%, transparent); font-family: var(--mono); font-size: var(--fs-xs); line-height: 1.45; }
-.consoletool > summary { cursor: pointer; list-style: none; display: flex; gap: 2px 8px; align-items: baseline; min-width: 0; }
-.consoletool > summary::-webkit-details-marker { display: none; }
-.consoletool > summary::before { content: '▸'; color: var(--brass); flex: none; }
-.consoletool[open] > summary::before { content: '▾'; }
-.consoletoolname { color: var(--brass); flex: none; }
-.consoletoolhead { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.consoletool[open] .consoletoolhead { white-space: normal; overflow-wrap: anywhere; }
-.consoletoolres { color: var(--muted); overflow-wrap: anywhere; margin-top: 6px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, var(--brass) 20%, transparent); display: grid; gap: 4px; max-height: 360px; overflow: auto; }
-.consoletoolfield { display: grid; grid-template-columns: minmax(90px, max-content) 1fr; gap: 8px; }
-.consoletoolfield b { color: var(--brass); font-weight: var(--fw-medium); }
-.consoletoolfield pre { margin: 0; white-space: pre-wrap; font: inherit; }
-.consoletool.bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
-.consoletool.bad .consoletoolhead, .consoletool.bad .consoletoolres { color: var(--bad); }
-/* the supplement panel (25 November): a live, unvetted check beside the page, deliberately not the record */
-.consolesupplement { margin: 2px 0; padding: 8px 10px; border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent); border-radius: 6px; background: color-mix(in srgb, var(--wood-3) 75%, transparent); }
-.consolesupplementhead { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.consolesupplementbadge { font-family: var(--mono); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--brass); border: 1px solid color-mix(in srgb, var(--brass) 55%, transparent); padding: 0 6px; border-radius: 999px; }
-.consolesupplementbody { margin: 6px 0 0; color: var(--text); }
-.consolesupplementsources { margin: 6px 0 0; padding-inline-start: 18px; font-size: var(--fs-xs); }
-.consolesupplementsources a { color: var(--brass); }
-.consolesupplementnote { display: block; margin-top: 6px; font-size: var(--fs-xs); color: var(--muted); font-style: italic; }
-
-/* ---- Ned Kelly's MCP App card in the console (ned_kelly tool, 16 November): the window line, then the three
-   fixed sections — global, local, sports — each a short list of linked, Australia-approved headlines. */
 
 /* ---- the one expedition on the Expeditions landing (Launch.tsx, 12 November): its phases, the fleet, the
    master charter signed off row by row, and every goal's part. The page's own ink, brass and bone. */
@@ -3524,7 +2862,7 @@ ol.goaltext { padding-inline-start: 22px; }
 .dronelaunch { display: grid; gap: 6px; align-content: start; }
 .dronelabel { font-size: var(--fs-sm); color: var(--muted); margin-top: 6px; }
 .dronetext { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 10px; font: inherit; font-size: var(--fs-md); resize: vertical; }
-.dronetext:focus { outline: none; border-color: var(--accent); }
+.dronetext:focus { border-color: var(--accent); }
 .dronelaunchrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
 .dronesteps { width: 70px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 5px 8px; font: inherit; font-size: var(--fs-md); }
 
@@ -3992,126 +3330,6 @@ main:has(.records) { padding-bottom: 0; }
   .record-passport { padding: 14px 14px 16px; }
 }
 
-/* ---- the chat as Claude's and Codex's read (21 November, Justin: "snapping things closed, scrolling to the bottom of
-   the chat", then "Build all five") */
-/* the way back to the newest line: held to the scroll box's bottom edge while the reader is scrolled up */
-.consolejumpwrap { position: sticky; bottom: 14px; height: 0; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
-.consolejump { pointer-events: auto; transform: translateY(-100%); display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 13px; border: 1px solid var(--brass-dim); border-radius: 999px; background: var(--panel); color: var(--brass-pale);
-  font-size: var(--fs-xs); letter-spacing: .06em; cursor: pointer; box-shadow: 0 8px 22px -8px var(--black); }
-.consolejump:hover, .consolejump:focus-visible { outline: none; border-color: var(--brass); color: var(--brass-glow); }
-.consolejump.new { border-color: var(--brass); box-shadow: 0 0 14px -4px var(--brass), 0 8px 22px -8px var(--black); }
-.consolejump svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-/* a turn folds by its head: folded, one line of it */
-.consolemsg:not(.is-live) > .consolemsghead { cursor: pointer; user-select: none; }
-.consolefold { flex: none; align-self: center; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-inline-start: -2px;
-  padding: 0; border: 0; background: transparent; color: var(--sand-1); cursor: pointer; }
-.consolefold svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .15s; }
-.consolemsg.folded .consolefold svg { transform: rotate(-90deg); }
-.consolemsghead:hover .consolefold, .consolefold:focus-visible { color: var(--brass); }
-.consolemsg.folded { padding: 9px 0 10px; }
-.consolemsg.folded .consolemsghead { margin-bottom: 3px; }
-.consolemsgfolded { color: var(--sand-2); font-size: .9em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* copy, retry, edit: under each message */
-.consolemsgacts { display: flex; gap: 2px; margin: 8px 0 0 -8px; }
-.consolemsgacts button { border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--sand-2);
-  font-size: var(--fs-xs); letter-spacing: .06em; padding: 2px 8px; cursor: pointer; }
-.consolemsgacts button:hover:not(:disabled), .consolemsgacts button:focus-visible { outline: none; color: var(--brass-pale); border-color: var(--wood-12); }
-.consolemsgacts button:disabled { opacity: .4; cursor: default; }
-/* with a mouse, the stats and the actions show on the message the pointer is over (and the newest message) */
-@media (hover: hover) {
-  .consolemsg:not(.is-live) .consolemeta, .consolemsgacts { opacity: 0; transition: opacity .15s; }
-  .consolemsg:hover .consolemeta, .consolemsg:focus-within .consolemeta, .consolemsg:last-of-type .consolemeta,
-  .consolemsg:hover .consolemsgacts, .consolemsg:focus-within .consolemsgacts { opacity: 1; }
-}
-/* an edit under way: said above the input, with its way out */
-.consoleediting { max-width: 76ch; width: 100%; margin: 0 auto; padding: 6px 16px 0; display: flex; align-items: center; gap: 10px;
-  font-size: var(--fs-xs); color: var(--brass-pale); }
-.consoleediting .consolbtn { font-size: var(--fs-xs); padding: 2px 8px; }
-@media (prefers-reduced-motion: reduce) { .consolefold svg, .consolemsgacts, .consolemeta { transition: none; } }
-/* the Try asks' two tabs (22 November): the asks in the model's own lessons, and those it never read */
-.consoletrytabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.consoletrytab { border: 1px solid var(--line, rgba(201, 169, 97, .35)); background: transparent; color: var(--sand-2); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; padding: 3px 10px; cursor: pointer; }
-.consoletrytab.on { color: var(--brass); border-color: var(--brass); }
-.consoletryseen { margin-inline-start: 6px; color: var(--sand-4); font-size: var(--fs-xs); }
-
-/* The Try deck (22 November, TryDeck.tsx): a five-tool ship is asked from it, a kind of question at a time. Each ask wears
-   how well she knew it: a filled mark for read word for word (the brass), a half for a lesson that is close (verdigris),
-   an open one for new to her (sand), the same three the turns and the tally wear. It is bounded and scrolls inside
-   itself, so the thread above keeps its room. */
-.trydeck { flex: none; display: flex; flex-direction: column; max-width: 76ch; width: 100%; margin: 0 auto; padding: 8px 0 0; max-height: 60%;
-  font-size: var(--consolefs, var(--fs-console)); }
-.trydeck > * { flex: none; }
-/* the deck's head stays; its body scrolls as a whole when the drawer is too short for it, and the asks shrink to the room
-   the body has, down to two rows. The foot (what she read of the ask under the hand, and this chat's tally) stays at the
-   bottom of what is seen, never spilling onto the bar below it. Folded, the body is gone and the head is the deck. */
-.trydeckbody { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; scrollbar-color: var(--wood-edge) transparent; }
-.trydeckbody[hidden] { display: none; }
-.trydeckbody > * { flex: none; }
-.trydeckbody > .trydecklist { flex: 1 1 auto; min-height: 5.6em; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: 4px;
-  scrollbar-width: thin; scrollbar-color: var(--wood-edge) transparent; }
-.trydeckfoot { position: sticky; bottom: 0; z-index: 1; margin-top: 6px; padding-bottom: 4px; background: var(--wood-black); }
-.trydeckfold { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 2px; margin: -4px 0; color: inherit; font: inherit; cursor: pointer; }
-.trydeckfold svg { width: 11px; height: 11px; flex: none; fill: none; stroke: var(--brass); stroke-width: 1.8; transition: transform var(--t-field) var(--ease-field); }
-.trydeck.folded .trydeckfold svg { transform: rotate(-90deg); }
-.trydeckfold:hover .trydecktitle, .trydeckfold:focus-visible .trydecktitle { color: var(--brass-glow); }
-.trydeckfold:focus-visible { outline: 1px solid var(--brass); outline-offset: 2px; }
-.trydeck.folded { padding-bottom: 6px; }
-.trydeck.folded .trydecknote { color: var(--sand-2); }
-.trydeck.folded .trydecknote b { color: var(--parchment); font-variant-numeric: tabular-nums; }
-.trydeck.folded .trydecknote i { font-style: normal; }
-.trydeck.folded .trydecknote .lvl-word i { color: var(--brass-hi); }
-.trydeck.folded .trydecknote .lvl-near i { color: var(--verdigris); }
-.trydeck.folded .trydecknote .lvl-new i { color: var(--sand); }
-@media (prefers-reduced-motion: reduce) { .trydeckfold svg { transition: none; } }
-.trydeckhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.trydecktitle { color: var(--brass); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .14em; text-transform: uppercase; }
-.trydecknote { flex: 1 1 200px; min-width: 0; font-size: var(--fs-xs); color: var(--sand-4); }
-.trydecktabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.trydeckcount { margin-inline-start: 6px; color: var(--sand-4); font-variant-numeric: tabular-nums; }
-.consoletrytab.on .trydeckcount { color: var(--brass-hi); }
-.trydeckabout { margin-top: 8px; font-size: var(--fs-xs); color: var(--sand-2); line-height: 1.5; }
-.trydeckabout b { color: var(--brass); font-weight: var(--fw-semi); }
-.trydeckfilter { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.consoletrytab[data-state="on"] { color: var(--brass); border-color: var(--brass); }
-.trydeckfilter i, .trydeckask i, .trydecktally i, .consolelevel { font-style: normal; }
-.trydeckfilter .lvl-word i, .trydeckask.lvl-word i, .trydecktally .lvl-word i { color: var(--brass-hi); }
-.trydeckfilter .lvl-near i, .trydeckask.lvl-near i, .trydecktally .lvl-near i { color: var(--verdigris); }
-.trydeckfilter .lvl-new i, .trydeckask.lvl-new i, .trydecktally .lvl-new i { color: var(--sand); }
-.trydecklist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.trydeckask { display: inline-flex; align-items: baseline; gap: 6px; text-align: start; line-height: 1.35; padding: 5px 11px; }
-.trydeckask:disabled { opacity: .5; cursor: default; }
-.trydeckask.lvl-word { border-color: color-mix(in srgb, var(--brass) 55%, transparent); }
-.trydeckask.lvl-near { border-color: color-mix(in srgb, var(--verdigris) 45%, transparent); }
-.trydeckpeek { padding-top: 6px; min-height: 3.2em; font-size: var(--fs-xs); line-height: 1.5; color: var(--cream-2); }
-.trydeckkey { color: var(--sand-4); }
-@media (hover: none) { .trydeckhover { display: none; } }
-.trydecktally { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--wood-edge);
-  font-size: var(--fs-xs); color: var(--sand-2); }
-.trydecktally b { color: var(--parchment); font-variant-numeric: tabular-nums; }
-.deckbar { align-items: center; justify-content: space-between; }
-.deckbar .note { color: var(--sand-4); }
-.consolelevel.lvl-word { color: var(--brass-hi); }
-.consolelevel.lvl-near { color: var(--verdigris); }
-.consolelevel.lvl-new, .consolelevel.lvl-none { color: var(--sand); }
-.consoleright { color: var(--moss); }
-@media (max-width: 560px) {
-  .trydeck { max-height: 66%; padding-inline: 14px; }
-  .trydeckpeek { min-height: 2.6em; }
-  /* the kinds in one row you swipe along, not five rows that take the asks' room */
-  .trydecktabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -14px; padding-inline: 14px; }
-  .trydecktabs::-webkit-scrollbar { display: none; }
-  .trydecktabs .consoletrytab { flex: none; white-space: nowrap; }
-}
-.deckbar .note { font-size: var(--fs-sm); }
-/* a short window: the kinds in one row you swipe along and the line about the kind on one line, so the asks keep their room */
-@media (max-height: 700px) {
-  .trydecktabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .trydecktabs::-webkit-scrollbar { display: none; }
-  .trydecktabs .consoletrytab { flex: none; white-space: nowrap; }
-  .trydeckabout { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
 
 /* ---- Mobile ergonomics, touch targets, reduced motion & defensive table overflow ---- */
 @media (max-width: 640px) {
@@ -4159,9 +3377,6 @@ main:has(.records) { padding-bottom: 0; }
 .uimodal { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 2rem); overflow: auto; transition: opacity var(--t-field, 180ms) ease, scale var(--t-field, 180ms) ease; }
 .uimodal[data-starting-style], .uimodal[data-ending-style] { opacity: 0; scale: .98; }
 @media (prefers-reduced-motion: reduce) { .uiveil, .uimodal { transition: none; } }
-/* the question box grows with its text (ui-sdk Textarea autoResize); empty, it stays one line rather than sizing to a
-   long placeholder */
-.consoleinput textarea:placeholder-shown { field-sizing: fixed; }
 
 /* The small steps at a phone's width (2 December, the UI audit's second round: on a record page 74% of the text was
    under 13px on a 375px screen). The labels and notes read at 13 and 14px there; the miniature cards' own steps

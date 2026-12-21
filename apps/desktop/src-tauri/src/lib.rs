@@ -555,23 +555,67 @@ fn retry_engine_bootstrap(state: tauri::State<'_, Arc<EngineState>>) -> EngineCo
     state.snapshot()
 }
 
-#[tauri::command]
-fn open_external_url(url: String) -> Result<(), String> {
-    let allowed = url.starts_with("https://github.com/Nothing-up/")
-        || url.starts_with("https://huggingface.co/")
-        || url.starts_with("https://nothingup.org");
-    if !allowed {
+const ALLOWED_EXTERNAL_HOSTS: &[&str] = &["nothingup.org", "www.nothingup.org", "github.com"];
+const FORBIDDEN_URL_CHARS: &[char] = &['&', '|', '^', '%', '<', '>', '"', '\'', '`', ';', '\r', '\n'];
+
+fn validate_external_url(raw: &str) -> Result<String, String> {
+    if raw.is_empty() {
+        return Err("URL must not be empty.".to_string());
+    }
+    if raw
+        .chars()
+        .any(|c| c.is_control() || c.is_whitespace() || FORBIDDEN_URL_CHARS.contains(&c))
+    {
+        return Err("URL contains disallowed control, whitespace, or shell characters.".to_string());
+    }
+    if !raw.starts_with("https://") {
+        return Err("Only https:// URLs are allowed.".to_string());
+    }
+
+    let authority = raw["https://".len()..]
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or("");
+    if authority.contains('@') {
+        return Err("URL userinfo is not allowed.".to_string());
+    }
+
+    let parsed = url::Url::parse(raw).map_err(|_| "URL is not valid.".to_string())?;
+    if parsed.scheme() != "https" {
+        return Err("Only https:// URLs are allowed.".to_string());
+    }
+    if !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("URL userinfo is not allowed.".to_string());
+    }
+    if parsed.port().is_some() {
+        return Err("Non-default URL ports are not allowed.".to_string());
+    }
+
+    let host = parsed
+        .host_str()
+        .ok_or_else(|| "URL must include a valid host.".to_string())?
+        .to_ascii_lowercase();
+    if !ALLOWED_EXTERNAL_HOSTS.contains(&host.as_str()) {
         return Err("URL origin is not on the Nothing Up Desktop allowlist.".to_string());
     }
 
+    Ok(parsed.to_string())
+}
+
+#[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let validated = validate_external_url(&url)?;
+
     #[cfg(target_os = "macos")]
-    let spawn_res = Command::new("/usr/bin/open").arg(&url).spawn();
+    let spawn_res = Command::new("/usr/bin/open").arg(&validated).spawn();
 
     #[cfg(target_os = "windows")]
-    let spawn_res = Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+    let spawn_res = Command::new("rundll32.exe")
+        .args(["url.dll,FileProtocolHandler", &validated])
+        .spawn();
 
     #[cfg(all(unix, not(target_os = "macos")))]
-    let spawn_res = Command::new("xdg-open").arg(&url).spawn();
+    let spawn_res = Command::new("xdg-open").arg(&validated).spawn();
 
     spawn_res
         .map(|_| ())
@@ -661,4 +705,52 @@ pub fn run() {
             }
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_external_url;
+
+    #[test]
+    fn allows_valid_allowlisted_https_urls() {
+        assert_eq!(
+            validate_external_url("https://nothingup.org/factory"),
+            Ok("https://nothingup.org/factory".to_string())
+        );
+        assert_eq!(
+            validate_external_url("https://www.nothingup.org/"),
+            Ok("https://www.nothingup.org/".to_string())
+        );
+        assert_eq!(
+            validate_external_url("https://github.com/Nothing-up/engine"),
+            Ok("https://github.com/Nothing-up/engine".to_string())
+        );
+    }
+
+    #[test]
+    fn rejects_spoofed_hosts_userinfo_and_non_https_schemes() {
+        assert!(validate_external_url("https://nothingup.org.evil.com").is_err());
+        assert!(validate_external_url("https://nothingup.org@evil.com").is_err());
+        assert!(validate_external_url("https://user:pass@nothingup.org/factory").is_err());
+        assert!(validate_external_url("http://nothingup.org/factory").is_err());
+        assert!(validate_external_url("javascript:alert(1)").is_err());
+        assert!(validate_external_url("file:///etc/passwd").is_err());
+        assert!(validate_external_url("https://evil.com/nothingup.org").is_err());
+        assert!(validate_external_url("https://nothingup.org:8443/factory").is_err());
+    }
+
+    #[test]
+    fn rejects_shell_metacharacters_and_control_chars() {
+        assert!(validate_external_url("https://nothingup.org/?a=1&calc.exe").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=1|whoami").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=^x").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=%PATH%").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=<script>").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=\"x\"").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a='x'").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=`id`").is_err());
+        assert!(validate_external_url("https://nothingup.org/?a=1;id").is_err());
+        assert!(validate_external_url("https://nothingup.org/\r\nX-Test: 1").is_err());
+        assert!(validate_external_url("https://nothingup.org/factory ").is_err());
+    }
 }

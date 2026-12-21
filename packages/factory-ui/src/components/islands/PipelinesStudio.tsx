@@ -6,6 +6,8 @@
 // and push deterministic `.npy` + `.bytes` tar chunks straight into Hugging Face shard buckets (`hf://buckets/...`).
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { factoryApi } from '../../lib/factoryApi';
+import { useFactoryPipelines } from '../../lib/hooks/useFactoryWorkflows';
 import '../../styles/bench.css';
 import { Select } from '../ui/select';
 
@@ -28,11 +30,7 @@ import {
 export type { PipelineSource, ShardManifestSummary, ContentPipelineRecord, PipelineTemplate } from '../../lib/pipelinesModel';
 
 export default function PipelinesStudio() {
-  const [catalogue, setCatalogue] = useState<CatalogueReply | null>(null);
-  const [mine, setMine] = useState<ContentPipelineRecord[]>([]);
-  const [shared, setShared] = useState<ContentPipelineRecord[]>([]);
-  const [needsLogin, setNeedsLogin] = useState(false);
-  const [username, setUsername] = useState<string | null>(null);
+  const { catalogue, mine, shared, needsLogin, username, reload: loadAll } = useFactoryPipelines({ pollMs: 2500 });
 
   // Active editor state
   const [editingId, setEditingId] = useState<string>('');
@@ -57,34 +55,6 @@ export default function PipelinesStudio() {
   const [busy, setBusy] = useState<'' | 'save' | 'upload' | 'run'>('');
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const loadAll = useCallback(async () => {
-    try {
-      const [catRes, listRes] = await Promise.all([
-        fetch('/api/factory/pipelines/catalogue'),
-        fetch('/api/factory/pipelines'),
-      ]);
-      if (catRes.ok) {
-        const catData = (await catRes.json()) as CatalogueReply;
-        setCatalogue(catData);
-      }
-      if (listRes.ok) {
-        const listData = (await listRes.json()) as ListPipelinesReply;
-        setNeedsLogin(Boolean(listData.login));
-        setUsername(listData.username ?? null);
-        setMine(listData.mine ?? []);
-        setShared(listData.shared ?? []);
-      } else if (listRes.status === 401) {
-        setNeedsLogin(true);
-      }
-    } catch {
-      // Offline / dev fallback
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
-
   // Pre-fill initial template sources once catalogue arrives if user has not started editing yet.
   useEffect(() => {
     if (!catalogue?.templates?.length || editingId || sources.length > 0) return;
@@ -99,16 +69,6 @@ export default function PipelinesStudio() {
       setSources(usHealth.sources.map((s) => ({ ...s })));
     }
   }, [catalogue, editingId, sources.length]);
-
-  // Poll every 2.5s whenever one of the user's pipelines is actively running (`fetching` / `sharding` / `pushing_hf`).
-  const hasRunning = useMemo(() => mine.some((p) => p.status === 'running'), [mine]);
-  useEffect(() => {
-    if (!hasRunning) return;
-    const timer = window.setInterval(() => {
-      void loadAll();
-    }, 2500);
-    return () => window.clearInterval(timer);
-  }, [hasRunning, loadAll]);
 
   const applyTemplate = useCallback((tpl: PipelineTemplate) => {
     setEditingId('');
@@ -193,35 +153,31 @@ export default function PipelinesStudio() {
     setBusy('save');
     setNotice(null);
     try {
-      const res = await fetch('/api/factory/pipelines/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...(editingId ? { pipeline_id: editingId } : {}),
-          template_id: selectedTemplateId || undefined,
-          name,
-          region,
-          vertical,
-          wing,
-          licence_id: licenceId,
-          visibility,
-          target_sizes: targetSizes,
-          modalities,
-          custom_hf_uri: bucketMode === 'byo' ? customHfUri.trim() : null,
-          sources: sources.filter((s) => s.kind !== 'upload' || Boolean(s.upload_id)),
-        }),
+      const res = await factoryApi.savePipeline<MutationReply>({
+        ...(editingId ? { pipeline_id: editingId } : {}),
+        template_id: selectedTemplateId || undefined,
+        name,
+        region,
+        vertical,
+        wing,
+        licence_id: licenceId,
+        visibility,
+        target_sizes: targetSizes,
+        modalities,
+        custom_hf_uri: bucketMode === 'byo' ? customHfUri.trim() : null,
+        sources: sources.filter((s) => s.kind !== 'upload' || Boolean(s.upload_id)),
       });
       if (res.status === 401) {
         window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
         return null;
       }
-      const data = (await res.json()) as MutationReply;
-      if (!data.ok || !data.pipeline) {
-        if (data.login) {
+      const data = res.data;
+      if (!res.ok || !data?.ok || !data.pipeline) {
+        if (data?.login) {
           window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
           return null;
         }
-        setNotice({ ok: false, text: data.error ?? 'Could not save pipeline' });
+        setNotice({ ok: false, text: data?.error ?? res.error ?? 'Could not save pipeline' });
         return null;
       }
       setEditingId(data.pipeline.pipeline_id);
@@ -290,14 +246,10 @@ export default function PipelinesStudio() {
           rights: uploadRights,
         };
       }
-      const res = await fetch('/api/factory/pipelines/upload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json()) as MutationReply;
-      if (!data.ok || !data.pipeline) {
-        setNotice({ ok: false, text: data.error ?? 'Upload failed' });
+      const res = await factoryApi.uploadPipelineFile<MutationReply>(payload);
+      const data = res.data;
+      if (!res.ok || !data?.ok || !data.pipeline) {
+        setNotice({ ok: false, text: data?.error ?? res.error ?? 'Upload failed' });
         return;
       }
       setSources(data.pipeline.sources);
@@ -322,17 +274,13 @@ export default function PipelinesStudio() {
     setBusy('run');
     setNotice(null);
     try {
-      const res = await fetch('/api/factory/pipelines/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          pipeline_id: saved.pipeline_id,
-          ...(bucketMode === 'byo' && hfToken.trim() ? { hf_token: hfToken.trim() } : {}),
-        }),
+      const res = await factoryApi.runPipeline<MutationReply>({
+        pipeline_id: saved.pipeline_id,
+        ...(bucketMode === 'byo' && hfToken.trim() ? { hf_token: hfToken.trim() } : {}),
       });
-      const data = (await res.json()) as MutationReply;
-      if (!data.ok || !data.pipeline) {
-        setNotice({ ok: false, text: data.error ?? 'Pipeline run refused' });
+      const data = res.data;
+      if (!res.ok || !data?.ok || !data.pipeline) {
+        setNotice({ ok: false, text: data?.error ?? res.error ?? 'Pipeline run refused' });
         return;
       }
       setHfToken(''); // clear ephemeral token from state immediately after dispatch
@@ -350,11 +298,7 @@ export default function PipelinesStudio() {
 
   const deleteOne = useCallback(
     async (pid: string) => {
-      await fetch('/api/factory/pipelines/delete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pipeline_id: pid }),
-      });
+      await factoryApi.deletePipeline(pid);
       if (editingId === pid) setEditingId('');
       await loadAll();
     },
@@ -514,21 +458,14 @@ export default function PipelinesStudio() {
       return;
     }
     try {
-      const res = await fetch('/api/factory/pipelines/yaml', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'parse', yaml: yamlText }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { ok?: boolean; error?: string; yaml?: string };
-        if (data.ok) {
-          if (data.yaml) setYamlText(data.yaml);
-          setYamlStatus({ ok: true, text: 'Valid pipeline.yaml — zero-RCE & SPDX commercial_clean checks passed.' });
-        } else {
-          setYamlStatus({ ok: false, text: data.error || 'YAML validation failed.' });
-        }
-        return;
+      const data = await factoryApi.parsePipelineYaml<{ ok?: boolean; error?: string; yaml?: string }>(yamlText);
+      if (data.ok) {
+        if (data.yaml) setYamlText(data.yaml);
+        setYamlStatus({ ok: true, text: 'Valid pipeline.yaml — zero-RCE & SPDX commercial_clean checks passed.' });
+      } else {
+        setYamlStatus({ ok: false, text: data.error || 'YAML validation failed.' });
       }
+      return;
     } catch { /* offline fallback below */ }
     if (!/^\s*name\s*:/m.test(yamlText) || !/^\s*sources\s*:/m.test(yamlText)) {
       setYamlStatus({ ok: false, text: 'YAML must include top-level `name:` and `sources:` keys.' });

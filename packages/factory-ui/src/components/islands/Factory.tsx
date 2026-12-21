@@ -10,6 +10,7 @@ import {
   detectControlTokenStandard,
   type ControlTokenStandardKey,
 } from '../../lib/scratchPlannerModel';
+import { factoryApi } from '../../lib/factoryApi';
 import { readFactoryDraft } from '../../lib/factoryDraft';
 import { useLogin } from '../../lib/login';
 import { useApi } from '../../lib/useApi';
@@ -131,9 +132,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
     let active = true;
     (async () => {
       try {
-        const res = await fetch('/api/factory/templates', { credentials: 'same-origin', cache: 'no-store' });
-        if (!res.ok) return;
-        const data = (await res.json()) as { templates?: Array<{ id: string; spec?: Record<string, unknown> }> };
+        const data = await factoryApi.getTemplates<{ templates?: Array<{ id: string; spec?: Record<string, unknown> }> }>();
         const hit = data.templates?.find((t) => t.id === '100m-c6-ned-kelly');
         if (active && hit?.spec) {
           const clone = JSON.parse(JSON.stringify(hit.spec)) as Record<string, unknown>;
@@ -154,11 +153,8 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
 
   const refreshScreenStatus = useCallback(async () => {
     try {
-      const res = await fetch('/api/factory/hull-screen/status', { credentials: 'same-origin', cache: 'no-store' });
-      if (res.ok) {
-        const data = (await res.json()) as HullScreenStatus;
-        setScreenStatus(data);
-      }
+      const data = await factoryApi.getHullScreenStatus<HullScreenStatus>();
+      setScreenStatus(data);
     } catch {
       // backend may be offline
     }
@@ -195,26 +191,21 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
     setScreenLaunching(true);
     setScreenError('');
     try {
-      const res = await fetch('/api/factory/hull-screen/launch', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          ship: shipClassId,
-          quote_usd: shipClass.hullScreen.estTotalUsd,
-          hard_cap_usd: shipClass.hullScreen.hardCapUsd,
-          confirmed: true,
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
+      const res = await factoryApi.launchHullScreen<{
         launched?: boolean;
         error?: string;
         screen_id?: string;
         status?: HullScreenStatus;
-      };
-      if (!res.ok || !data.launched) {
-        setScreenError(data.error || `Launch failed (${res.status} ${res.statusText})`);
-        if (data.status) setScreenStatus(data.status);
+      }>({
+        ship: shipClassId,
+        quote_usd: shipClass.hullScreen.estTotalUsd,
+        hard_cap_usd: shipClass.hullScreen.hardCapUsd,
+        confirmed: true,
+      });
+      const data = res.data;
+      if (!res.ok || !data?.launched) {
+        setScreenError(data?.error || res.error || `Launch failed (${res.status})`);
+        if (data?.status) setScreenStatus(data.status);
         return;
       }
       setScreenConfirmOpen(false);
@@ -294,13 +285,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       setRegistering(true);
       setRegisterResult(null);
       try {
-        const res = await fetch('/api/factory/register', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ spec, sail, mode: 'advanced' }),
-        });
-        const data = (await res.json().catch(() => ({}))) as {
+        const res = await factoryApi.registerRun<{
           registered?: boolean;
           run_id?: string;
           name?: string;
@@ -308,12 +293,13 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
           job?: { job_id?: string; position?: number; lane?: string; error?: string } | null;
           error?: string;
           login?: boolean;
-        };
-        if (!res.ok || !data.registered) {
+        }>({ spec, sail, mode: 'advanced' }, { credentials: 'same-origin' });
+        const data = res.data;
+        if (!res.ok || !data?.registered) {
           setRegisterResult({
             registered: false,
-            error: data.error || `Request failed (${res.status} ${res.statusText})`,
-            login: data.login,
+            error: data?.error || res.error || `Request failed (${res.status})`,
+            login: data?.login,
           });
           return;
         }
@@ -610,17 +596,8 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
 
   const runPreflight = useCallback(async (payload: Record<string, unknown>) => {
     try {
-      const res = await fetch('/api/factory/inspect', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ spec: payload }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as PreflightResult;
-        setPreflight(data);
-      } else {
-        setPreflight(null);
-      }
+      const data = await factoryApi.inspectSpec<PreflightResult>(payload);
+      setPreflight(data);
     } catch {
       setPreflight(null);
     }

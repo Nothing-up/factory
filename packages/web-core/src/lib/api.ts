@@ -108,6 +108,7 @@ export function cacheNote(res: Response): CacheNote | null {
 interface Options {
   signal?: AbortSignal;
   credentials?: RequestCredentials;
+  cache?: RequestCache;
   /** A 2xx with an empty body returns null instead of throwing (the few routes that answer with nothing). */
   allowEmpty?: boolean;
   headers?: Record<string, string>;
@@ -152,17 +153,14 @@ export async function fromSnapshot(url: string, why: string | null, signal?: Abo
   }
 }
 
-/** The raw text of a 2xx answer, for the caller that wants to compare it before it parses (useApi). A GET of a read in
- *  lib/snapshot.ts that fails falls back to the build's dated copy, when there is one. */
-async function requestText(method: 'GET' | 'POST', url: string, body: unknown, opt: Options): Promise<{ text: string; status: number; cache: CacheNote | null }> {
-  const headers: Record<string, string> = { ...desktopAuthHeaders(), ...opt.headers };
-  const init: RequestInit = { method, headers, signal: opt.signal, credentials: opt.credentials };
-  if (method === 'POST') {
-    headers['content-type'] = 'application/json';
-    init.body = JSON.stringify(body === undefined ? {} : body);
-  }
+async function executeRequest(
+  method: 'GET' | 'POST',
+  url: string,
+  init: RequestInit,
+  opt: Options,
+): Promise<{ text: string; status: number; cache: CacheNote | null }> {
   const live = publicUrl(url);
-  const isApi = live.startsWith('/api/');
+  const isApi = live.startsWith('/api/') || /^https?:\/\/[^/]+\/api\//.test(live);
   let res: Response;
   try {
     res = await fetch(live, init);
@@ -194,6 +192,44 @@ async function requestText(method: 'GET' | 'POST', url: string, body: unknown, o
   return { text, status: res.status, cache: cacheNote(res) };
 }
 
+/** The raw text of a 2xx answer, for the caller that wants to compare it before it parses (useApi). A GET of a read in
+ *  lib/snapshot.ts that fails falls back to the build's dated copy, when there is one. */
+async function requestText(method: 'GET' | 'POST', url: string, body: unknown, opt: Options): Promise<{ text: string; status: number; cache: CacheNote | null }> {
+  const headers: Record<string, string> = { ...desktopAuthHeaders(), ...opt.headers };
+  const init: RequestInit = { method, headers, signal: opt.signal, credentials: opt.credentials, cache: opt.cache };
+  if (method === 'POST') {
+    headers['content-type'] = 'application/json';
+    init.body = JSON.stringify(body === undefined ? {} : body);
+  }
+  return executeRequest(method, url, init, opt);
+}
+
+/** POST a FormData payload (uploads) without forcing `content-type: application/json`, letting the browser set
+ *  the multipart boundary. Applies `publicUrl()` and `desktopAuthHeaders()` and normalizes errors into `ApiError`. */
+export async function multipartPost<T = unknown>(
+  url: string,
+  formData: FormData,
+  opt: Omit<Options, 'headers'> & { headers?: Record<string, string> } = {},
+): Promise<T> {
+  const headers: Record<string, string> = { ...desktopAuthHeaders() };
+  if (opt.headers) {
+    for (const [k, v] of Object.entries(opt.headers)) {
+      if (k.toLowerCase() !== 'content-type') headers[k] = v;
+    }
+  }
+  const init: RequestInit = {
+    method: 'POST',
+    headers,
+    body: formData,
+    signal: opt.signal,
+    credentials: opt.credentials,
+    cache: opt.cache,
+  };
+  const { text, status } = await executeRequest('POST', url, init, opt);
+  if (!text && opt.allowEmpty) return null as T;
+  return parseJson<T>(text, status);
+}
+
 async function request<T>(method: 'GET' | 'POST', url: string, body: unknown, opt: Options): Promise<T> {
   const { text, status } = await requestText(method, url, body, opt);
   if (!text && opt.allowEmpty) return null as T;
@@ -203,6 +239,7 @@ async function request<T>(method: 'GET' | 'POST', url: string, body: unknown, op
 export const api = {
   get: <T = unknown>(url: string, opt: Options = {}): Promise<T> => request<T>('GET', url, undefined, opt),
   post: <T = unknown>(url: string, body?: unknown, opt: Options = {}): Promise<T> => request<T>('POST', url, body, opt),
+  postForm: <T = unknown>(url: string, formData: FormData, opt: Options = {}): Promise<T> => multipartPost<T>(url, formData, opt),
   /** GET, returning the raw text of a 2xx (a non-2xx still throws an ApiError). */
   text: (url: string, opt: Options = {}): Promise<{ text: string; status: number; cache: CacheNote | null }> => requestText('GET', url, undefined, opt),
 };

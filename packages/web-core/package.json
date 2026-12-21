@@ -15,6 +15,7 @@
     "./carving.css": "./src/styles/carving.css",
     "./carving-base.css": "./src/styles/carving-base.css",
     "./components/IslandErrorBoundary": "./src/components/IslandErrorBoundary.tsx",
+    "./components/AuthPrimitives": "./src/components/AuthPrimitives.tsx",
     "./components/PasskeyManager": "./src/components/PasskeyManager.tsx",
     "./components/EnrollPasskeyCard": "./src/components/EnrollPasskeyCard.tsx",
     "./components/ui/classes": "./src/components/ui/classes.ts",

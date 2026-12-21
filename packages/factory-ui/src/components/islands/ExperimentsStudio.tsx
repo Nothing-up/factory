@@ -4,6 +4,8 @@
 // before committing to a full pretrain or fine-tune.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { factoryApi } from '../../lib/factoryApi';
+import { useFactoryJobs } from '../../lib/hooks/useFactoryWorkflows';
 import { writeFactoryDraft } from '../../lib/factoryDraft';
 import '../../styles/bench.css';
 import { Select } from '../ui/select';
@@ -187,6 +189,11 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
   const [liveQueueTotals, setLiveQueueTotals] = useState<{ queued: number; at_sea: number } | null>(null);
   const [liveSignedIn, setLiveSignedIn] = useState<boolean | null>(null);
   const [liveIsOperator, setLiveIsOperator] = useState<boolean>(false);
+  const { reload: reloadJobsHook, cancel: cancelFactoryJob } = useFactoryJobs<LiveQueueJob[]>({
+    credentials: 'same-origin',
+    cache: 'no-store',
+    pollMs: 0,
+  });
   const [queueLoading, setQueueLoading] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [reopeningLane, setReopeningLane] = useState<string | null>(null);
@@ -196,12 +203,13 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
   const loadLiveQueue = useCallback(async (showSpinner = false) => {
     if (showSpinner) setQueueLoading(true);
     try {
-      const res = await fetch('/api/factory/jobs', { credentials: 'same-origin', cache: 'no-store' });
+      const res = await reloadJobsHook(showSpinner);
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) setLiveSignedIn(false);
         return;
       }
-      const data = (await res.json()) as LiveJobsPayload;
+      const data = res.data as LiveJobsPayload | null;
+      if (!data) return;
       if (data.login) {
         setLiveSignedIn(false);
         return;
@@ -221,21 +229,19 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
     } finally {
       if (showSpinner) setQueueLoading(false);
     }
-  }, []);
+  }, [reloadJobsHook]);
 
   const reopenLane = useCallback(
     async (laneName: string) => {
       setReopeningLane(laneName);
       try {
-        const res = await fetch(`/api/factory/lanes/${encodeURIComponent(laneName)}/open`, {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ why: 're-opened via Experiments Studio' }),
-        });
-        const data = (await res.json().catch(() => ({}))) as { opened?: boolean; error?: string };
-        if (!res.ok || !data.opened) {
-          setNotice({ ok: false, text: data.error || `Could not re-open ${laneName} lane.` });
+        const res = await factoryApi.reopenLane<{ opened?: boolean; error?: string }>(
+          laneName,
+          're-opened via Experiments Studio',
+        );
+        const data = res.data;
+        if (!res.ok || !data?.opened) {
+          setNotice({ ok: false, text: data?.error || res.error || `Could not re-open ${laneName} lane.` });
         } else {
           setNotice({ ok: true, text: `Re-opened ${laneName} lane and reset breaker failure count.` });
           await loadLiveQueue(false);
@@ -253,24 +259,19 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
     async (row: LiveHistoryRow) => {
       setRetryingHistId(row.id);
       try {
-        const res = await fetch('/api/factory/jobs/retry', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            run_id: row.run || undefined,
-            text: row.text,
-            lane: row.lane || undefined,
-          }),
-        });
-        const data = (await res.json().catch(() => ({}))) as {
+        const res = await factoryApi.retryJob<{
           retried?: boolean;
           already_queued?: boolean;
           already_at_sea?: boolean;
           error?: string;
-        };
-        if (!res.ok || (!data.retried && !data.already_queued && !data.already_at_sea)) {
-          setNotice({ ok: false, text: data.error || `Could not retry ${row.text}.` });
+        }>({
+          run_id: row.run || undefined,
+          text: row.text,
+          lane: row.lane || undefined,
+        });
+        const data = res.data;
+        if (!res.ok || (!data?.retried && !data?.already_queued && !data?.already_at_sea)) {
+          setNotice({ ok: false, text: data?.error || res.error || `Could not retry ${row.text}.` });
         } else if (data.already_queued || data.already_at_sea) {
           setNotice({ ok: true, text: `${row.text} is already ${data.already_at_sea ? 'running' : 'queued'}.` });
           await loadLiveQueue(false);
@@ -299,15 +300,10 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
     async (jobId: string) => {
       setCancellingId(jobId);
       try {
-        const res = await fetch('/api/factory/jobs/cancel', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ job_id: jobId }),
-        });
-        const data = (await res.json().catch(() => ({}))) as { cancelled?: boolean; error?: string };
-        if (!res.ok || !data.cancelled) {
-          setNotice({ ok: false, text: data.error || `Could not cancel job ${jobId}.` });
+        const res = await cancelFactoryJob(jobId);
+        const data = res.data;
+        if (!res.ok || !data?.cancelled) {
+          setNotice({ ok: false, text: data?.error || res.error || `Could not cancel job ${jobId}.` });
         } else {
           setNotice({ ok: true, text: `Cancelled queued job ${jobId.slice(0, 10)}.` });
           await loadLiveQueue(false);
@@ -318,7 +314,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
         setCancellingId(null);
       }
     },
-    [loadLiveQueue],
+    [cancelFactoryJob, loadLiveQueue],
   );
 
   const activeGoal = useMemo(() => offered.find((g) => g.id === goalId) ?? offered[0], [goalId, offered]);
@@ -521,14 +517,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
               },
             };
 
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const txt = await res.text();
-      let data: {
+      const res = await factoryApi.postExperiment<{
         launched?: boolean;
         registered?: boolean;
         screen_id?: string;
@@ -539,14 +528,8 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
           hard_cap_usd?: number;
           arms?: Array<{ hull_id: string; label: string; run_id: string; queue_line: string; target_tokens?: number }>;
         };
-      } = {};
-      if (txt) {
-        try {
-          data = JSON.parse(txt);
-        } catch {
-          data = { error: txt.slice(0, 220) };
-        }
-      }
+      }>(endpoint, body);
+      const data = res.data ?? {};
       if (!res.ok) {
         setLaunchedScreen(null);
         setNotice({

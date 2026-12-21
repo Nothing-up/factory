@@ -9,7 +9,7 @@ import {
   unpackQ4_0,
   type GDNBundleManifest,
   type LoadedQ4Tensor,
-} from "../src/lib/nedkelly/gpu/gdn_runtime";
+} from "../src/lib/runtime/gdn/gdn_runtime";
 
 function packQ4_0JS(mat: Float32Array, rows: number, cols: number, groupSize = 32): LoadedQ4Tensor {
   const wordsPerRow = cols / 8;

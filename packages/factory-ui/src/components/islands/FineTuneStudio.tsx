@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ScreenFirst from './ScreenFirst';
+import { factoryApi } from '../../lib/factoryApi';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { ContentPipelineRecord } from './PipelinesStudio';
 import HfModelCatalogue from './HfModelCatalogue';
@@ -103,14 +104,13 @@ export default function FineTuneStudio() {
     }
     if (draft.attachedPipelineIds.length) setAttachedPipelineIds(draft.attachedPipelineIds);
 
-    fetch('/api/factory/pipelines')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: { mine?: ContentPipelineRecord[]; shared?: ContentPipelineRecord[] } | null) => {
-        if (!data) return;
-        const all = [...(data.mine || []), ...(data.shared || [])];
+    void factoryApi
+      .getPipelines<{ mine?: ContentPipelineRecord[]; shared?: ContentPipelineRecord[] }>()
+      .then((res) => {
+        if (!res.ok || !res.data) return;
+        const all = [...(res.data.mine || []), ...(res.data.shared || [])];
         setPipelines(all);
-      })
-      .catch(() => { /* offline */ });
+      });
   }, []);
 
   const chooseMode = (next: SurfaceMode) => {
@@ -130,14 +130,8 @@ export default function FineTuneStudio() {
     setTicketState(null);
     writeFactoryDraft({ hfRepoId: cleaned });
     try {
-      const res = await fetch(`/api/factory/hf/preflight?repo=${encodeURIComponent(cleaned)}`);
-      if (res.ok) {
-        const data = (await res.json()) as HfPreflightData;
-        setHfData(data);
-      } else {
-        const direct = await fallbackBrowserHfPreflight(cleaned);
-        setHfData(direct);
-      }
+      const data = await factoryApi.getHfPreflight<HfPreflightData>(cleaned);
+      setHfData(data);
     } catch {
       try {
         const direct = await fallbackBrowserHfPreflight(cleaned);
@@ -256,23 +250,14 @@ export default function FineTuneStudio() {
     if (!hfData) return;
     setTicketState(null);
     try {
-      const res = await fetch('/api/factory/hf/request-support', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          repo_id: hfData.repo_id,
-          model_type: hfData.model_type,
-          architectures: hfData.architectures,
-          params_label: hfData.params_label,
-          license_tag: hfData.license_tag,
-        }),
+      const data = await factoryApi.requestHfSupport<{ ok?: boolean; ticket_id?: string }>({
+        repo_id: hfData.repo_id,
+        model_type: hfData.model_type,
+        architectures: hfData.architectures,
+        params_label: hfData.params_label,
+        license_tag: hfData.license_tag,
       });
-      if (res.ok) {
-        const data = (await res.json()) as { ok?: boolean; ticket_id?: string };
-        setTicketState({ ok: true, text: `Support ticket logged (${data.ticket_id || 'queued'}).` });
-      } else {
-        setTicketState({ ok: false, text: 'Backend offline — use the pre-filled GitHub Issue button instead.' });
-      }
+      setTicketState({ ok: true, text: `Support ticket logged (${data.ticket_id || 'queued'}).` });
     } catch {
       setTicketState({ ok: false, text: 'Backend offline — use the pre-filled GitHub Issue button instead.' });
     }
@@ -322,19 +307,14 @@ export default function FineTuneStudio() {
             }
           : undefined,
       };
-      const res = await fetch('/api/factory/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const txt = await res.text();
-      if (!res.ok || !txt) {
+      const res = await factoryApi.registerRun<{ registered?: boolean; error?: string; run_id?: string }>(payload);
+      if (!res.ok || !res.data) {
         setSubmitMessage({
           ok: false,
           text: 'Live queue API (:8787) is offline — your fine-tune configuration is valid and ready once `thorp dash` is running.',
         });
       } else {
-        const data = JSON.parse(txt) as { registered?: boolean; error?: string; run_id?: string };
+        const data = res.data;
         if (data.registered) {
           setSubmitMessage({ ok: true, text: `Fine-tune queued (run ${data.run_id || 'registered'}).` });
         } else {

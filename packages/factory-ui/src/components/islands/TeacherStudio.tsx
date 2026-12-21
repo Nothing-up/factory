@@ -6,7 +6,8 @@
 // like any other field; previews and launches go to the same queue as the Intermediate page, and nothing is hired here.
 
 import { useCallback, useMemo, useState } from 'react';
-import { TeachingJobs, useTeachingJobs, useTeachingOptions } from './IntermediateFactory';
+import { factoryApi } from '../../lib/factoryApi';
+import { TeachingJobs, useTeachingJobs, useTeachingOptions } from '../TeachingJobs';
 import { Select } from '../ui/select';
 import { Tip } from '../ui/tooltip';
 
@@ -89,13 +90,9 @@ export default function TeacherStudio({ size, spec, value, onChange }: Props) {
       try {
         const body: Record<string, unknown> = { size, spec, teach, mode: 'advanced' };
         if (mode === 'launch') body.max_cost_usd = Number(maxCost);
-        const res = await fetch(`/api/factory/teaching/${mode}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        });
-        const data = (await res.json()) as { ok?: boolean; error?: string; errors?: string[]; job?: { job_id: string } };
-        if (!data.ok) setSaid({ ok: false, text: (data.errors ?? [data.error ?? 'refused']).join(' · ') });
+        const res = await factoryApi.submitTeachingAction<{ ok?: boolean; error?: string; errors?: string[]; job?: { job_id: string } }>(mode, body);
+        const data = res.data;
+        if (!res.ok || !data?.ok) setSaid({ ok: false, text: (data?.errors ?? [data?.error ?? res.error ?? 'refused']).join(' · ') });
         else {
           setSaid({ ok: true, text: `${mode === 'preview' ? 'Preview' : 'Lessons'} queued (${data.job?.job_id.slice(-8)}).` });
           void reload();

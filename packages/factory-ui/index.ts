@@ -9,13 +9,10 @@ export { default as FineTuneStudio } from './src/components/islands/FineTuneStud
 export { default as ExperimentsStudio } from './src/components/islands/ExperimentsStudio';
 export { default as ScreenFirst } from './src/components/islands/ScreenFirst';
 export { default as PipelinesStudio, type ContentPipelineRecord } from './src/components/islands/PipelinesStudio';
-export { default as IntermediateFactory } from './src/components/islands/IntermediateFactory';
 export { default as TrainingPipeline } from './src/components/islands/TrainingPipeline';
 export { default as TeacherStudio } from './src/components/islands/TeacherStudio';
 export { default as HfModelCatalogue } from './src/components/islands/HfModelCatalogue';
 export { default as LibraryPicker, type LibrarySelection } from './src/components/islands/LibraryPicker';
-export { default as BrowserTrainer } from './src/components/islands/BrowserTrainer';
-export { default as BeginnerBench, computeTokeniserStats } from './src/components/islands/BeginnerBench';
 export { default as SimpleScratchBench } from './src/components/islands/SimpleScratchBench';
 export {
   allocateLibrary,
@@ -59,4 +56,4 @@ export {
   type GDNTensorEntry,
   type LoadedQ4Tensor,
   type NothingUpGDNRuntime,
-} from './src/lib/nedkelly/gpu/gdn_runtime';
+} from './src/lib/runtime/gdn/gdn_runtime';

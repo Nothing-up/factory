@@ -235,22 +235,27 @@ export default function FactoryShell({
         </div>
 
         <nav className="nu-shell-tabs" aria-label="Factory surfaces">
-          {modes.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              className={`nu-shell-tab${tab === m.id || (m.id === 'local' && tab === 'hardware') ? ' active' : ''}`}
-              onClick={() => {
-                setTab(m.id);
-                if (m.id === 'local') void refreshHardware();
-              }}
-              title={m.summary}
-            >
-              {m.label}
-            </button>
-          ))}
+          {modes.map((m) => {
+            const active = tab === m.id || (m.id === 'local' && tab === 'hardware');
+            return (
+              <button
+                key={m.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                className={`nu-shell-tab${active ? ' active' : ''}`}
+                onClick={() => {
+                  setTab(m.id);
+                  if (m.id === 'local') void refreshHardware();
+                }}
+                title={m.summary}
+              >
+                {m.label}
+              </button>
+            );
+          })}
           <button
             type="button"
+            aria-current={tab === 'runs' ? 'page' : undefined}
             className={`nu-shell-tab${tab === 'runs' ? ' active' : ''}`}
             onClick={() => {
               setTab('runs');
@@ -350,6 +355,14 @@ export default function FactoryShell({
               <h2>Local Hardware &amp; Honest Fleet Ceiling</h2>
               {hwError && (!engineState || engineState.status === 'ready') && (
                 <p className="nu-shell-err">Engine error: {hwError}</p>
+              )}
+              {hw === null && !hwError && !engineState && (
+                <div className="lull" role="status" aria-live="polite">
+                  <i className="rose" aria-hidden="true" />
+                  <b>Detecting local hardware</b>
+                  <span className="seam" aria-hidden="true" />
+                  <span>Checking CPU, RAM, and MLX/CUDA accelerators…</span>
+                </div>
               )}
               {hw && (
                 <>

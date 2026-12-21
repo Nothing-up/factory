@@ -7,6 +7,7 @@
 // collection keys themselves.
 
 import { useEffect, useMemo, useState } from 'react';
+import { useLibraryEligibility } from '../../lib/hooks/useFactoryWorkflows';
 import snapshot from '../../data/library-eligibility.json';
 import '../../styles/libpick.css';
 import { Tip } from '../ui/tooltip';
@@ -63,29 +64,9 @@ export default function LibraryPicker({
   value: LibrarySelection;
   onChange: (next: LibrarySelection) => void;
 }) {
-  const [live, setLive] = useState<Eligibility | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { data: rawLive, loading } = useLibraryEligibility<Eligibility>(modelClass, posture);
   const [openWing, setOpenWing] = useState<string>('');
-
-  useEffect(() => {
-    let on = true;
-    setLoading(true);
-    const qs = new URLSearchParams({ model_class: modelClass, licence: posture });
-    fetch(`/api/factory/library-eligibility?${qs.toString()}`)
-      .then((r) => (r.ok ? (r.json() as Promise<Eligibility>) : null))
-      .then((d) => {
-        if (on) setLive(d && Array.isArray(d.wings) && !d.error ? d : null);
-      })
-      .catch(() => {
-        if (on) setLive(null);
-      })
-      .finally(() => {
-        if (on) setLoading(false);
-      });
-    return () => {
-      on = false;
-    };
-  }, [modelClass, posture]);
+  const live = rawLive && Array.isArray(rawLive.wings) ? rawLive : null;
 
   const data: Eligibility = live ?? SNAP.modes[posture];
   const fromSnapshot = !live;

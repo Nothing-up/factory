@@ -1,6 +1,15 @@
 // @nothingup/web-core — shared UI primitives, auth/API client, and error boundary across site, factory-ui, and liberty-machine.
 
 export { IslandErrorBoundary, withErrorBoundary } from './src/components/IslandErrorBoundary';
+export {
+  PasskeySignInButton,
+  formatPasskeyError,
+  authMutedStyle,
+  authInputStyle,
+  authPrimaryBtnStyle,
+  authSecondaryBtnStyle,
+  authLinkBtnStyle,
+} from './src/components/AuthPrimitives';
 export { buttonVariants } from './src/components/ui/button-variants';
 export { badgeVariants } from './src/components/ui/badge-variants';
 export { toggleVariants } from './src/components/ui/toggle-variants';
@@ -10,7 +19,7 @@ export * from './src/components/ui/select';
 export * from './src/components/ui/tooltip';
 export * from './src/components/ui/modal';
 
-export { api, ApiError, desktopBridge, desktopAuthHeaders, publicUrl, type DesktopBridge } from './src/lib/api';
+export { api, ApiError, multipartPost, desktopBridge, desktopAuthHeaders, publicUrl, type DesktopBridge } from './src/lib/api';
 export { useApi, useRoute, sectionProps } from './src/lib/useApi';
 export * from './src/lib/login';
 export * from './src/lib/passkey';
