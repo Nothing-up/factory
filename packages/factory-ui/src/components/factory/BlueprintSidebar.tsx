@@ -9,6 +9,7 @@ import {
 import { asObj } from '../../lib/factoryMath';
 import type { Problem } from '../../lib/runSchema';
 import { Tip, type PreflightResult } from './FactoryPrimitives';
+import { SailConfirmModal } from './SailConfirmModal';
 
 export interface RegisterResult {
   registered: boolean;
@@ -161,38 +162,29 @@ export function BlueprintSidebar({
       </div>
 
       {sailConfirmOpen ? (
-        <div className="ff-screen-confirm" role="alertdialog" aria-label="Confirm voyage launch">
-          <div className="ff-screen-confirm-body">
-            <strong>
+        <SailConfirmModal
+          variant="blueprint"
+          ariaLabel="Confirm voyage launch"
+          title={
+            <>
               Queue {String(spec.name ?? 'voyage')} ({(preflight?.run_id ?? clientRunId).slice(0, 12) || '…'}) to sail?
-            </strong>
-            <p>
+            </>
+          }
+          description={
+            <>
               Hardware: <strong>{Number(spec.cards ?? 1)}× {String(spec.gpu ?? 'Mac')}</strong> · Licence:{' '}
               <strong>{String(asObj(spec.data).licence ?? 'research')}</strong> · Vocab:{' '}
               <strong>{vocabSize.toLocaleString()}</strong> ({String(asObj(spec.tokeniser).kind ?? 'spm-bpe')}).
               Enqueues on the <code>{spec.gpu || model.backend === 'torch' ? 'vast' : 'mac'}</code> lane under your
               signed-in account.
-            </p>
-          </div>
-          <div className="ff-screen-confirm-actions">
-            <button
-              type="button"
-              className="ff-btn ff-btn-launch"
-              disabled={registering}
-              onClick={() => void submitFactoryRegister(true)}
-            >
-              {registering ? 'Queueing…' : 'Confirm & Queue to Sail'}
-            </button>
-            <button
-              type="button"
-              className="ff-btn quiet"
-              disabled={registering}
-              onClick={() => setSailConfirmOpen(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
+            </>
+          }
+          busy={registering}
+          confirmLabel="Confirm & Queue to Sail"
+          busyLabel="Queueing…"
+          onConfirm={() => void submitFactoryRegister(true)}
+          onCancel={() => setSailConfirmOpen(false)}
+        />
       ) : null}
 
       {registerResult ? (

@@ -18,6 +18,8 @@ import {
   useTrainingQuota,
 } from '../../lib/hooks/useFactoryWorkflows';
 import { Select } from '../ui/select';
+import { useComposeDraft } from '../factory/useSpecDraft';
+import { ScratchWingAllocator } from '../factory/WingAllocationPanel';
 import '../../styles/bench.css';
 import {
   formatDuration,
@@ -60,38 +62,6 @@ import {
 
 export interface SimpleScratchBenchProps {
   onSwitchToAdvanced?: () => void;
-}
-
-function bookcaseStateBadge(bc: BookcaseAllocation): { text: string; cls: string } {
-  if (bc.isExcluded) return { text: 'Excluded', cls: 'ss-pill-muted' };
-  if (bc.state === 'empty') return { text: 'Populating', cls: 'ss-pill-muted' };
-  if (bc.state === 'included') return { text: `1.0× · ${formatTokenCount(bc.allocatedTokens)}`, cls: 'ss-pill-ok' };
-  if (bc.state === 'sampled') {
-    const pct = Math.max(1, Math.round(bc.sampleFrac * 100));
-    return {
-      text: `Sampled ${formatTokenCount(bc.allocatedTokens)} (${pct}%)`,
-      cls: 'ss-pill-trim',
-    };
-  }
-  if (bc.state === 'repeated') {
-    return { text: `${bc.passes.toFixed(1)}× pass · ${formatTokenCount(bc.allocatedTokens)}`, cls: 'ss-pill-ok' };
-  }
-  if (bc.state === 'capped_4x') {
-    return { text: `4.0× cap · ${formatTokenCount(bc.allocatedTokens)}`, cls: 'ss-pill-warn' };
-  }
-  return { text: 'Held in reserve', cls: 'ss-pill-muted' };
-}
-
-function wingStatusBadge(w: WingAllocation): { text: string; cls: string } {
-  if (!w.selected) return { text: 'Off', cls: 'ss-pill-muted' };
-  if (w.status === 'trimmed') return { text: 'Auto-trimmed to fit', cls: 'ss-pill-trim' };
-  if (w.status === 'balanced') {
-    return {
-      text: w.effectivePasses > 1.02 ? `Balanced · ${w.effectivePasses.toFixed(1)}× pass` : 'Balanced · 1.0×',
-      cls: 'ss-pill-ok',
-    };
-  }
-  return { text: `4× cap · ${formatTokenCount(w.gapTokens)} gap`, cls: 'ss-pill-warn' };
 }
 
 function formatMemory(mb: number): string {
@@ -148,8 +118,6 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
   const [quickNotice, setQuickNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   // Preflight, credits & jobs
-  const [compose, setCompose] = useState<ComposeReply | null>(null);
-  const [composing, setComposing] = useState(false);
   const { quota: liveQuota, reload: loadQuota } = useTrainingQuota<QuotaApiReply>();
   const [sailing, setSailing] = useState(false);
   const [sailed, setSailed] = useState<RegisterReply | null>(null);
@@ -250,7 +218,6 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     [computeTier, hull.actualParams, targetTokens],
   );
   const selectedQuote = quotes.selected_quote;
-  const customerPrice = compose?.describe?.quotes?.tiers?.find((t) => t.id === selectedQuote.id)?.price;
 
   const shardedSelectedUserPacks = useMemo(
     () =>
@@ -326,31 +293,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     [computeTier, domainTags, enableReasoning, enableToolCalling, hull.model.preset, licence, name, plan.allocatedTokens, plan.bookcases, plan.shares, purposes, shardedSelectedUserPacks, targetParams, targetTokens, tokenRegime],
   );
 
-  useEffect(() => {
-    let alive = true;
-    const timer = window.setTimeout(() => {
-      setComposing(true);
-      factoryApi
-        .composeSpec<ComposeReply>(composePayload)
-        .then((data) => {
-          if (alive && data && data.valid !== false) {
-            setCompose(data);
-          } else if (alive) {
-            setCompose(null);
-          }
-        })
-        .catch(() => {
-          if (alive) setCompose(null);
-        })
-        .finally(() => {
-          if (alive) setComposing(false);
-        });
-    }, 200);
-    return () => {
-      alive = false;
-      window.clearTimeout(timer);
-    };
-  }, [composePayload]);
+  const { compose, composing } = useComposeDraft<ComposeReply>(composePayload, 200);
+  const customerPrice = compose?.describe?.quotes?.tiers?.find((t) => t.id === selectedQuote.id)?.price;
 
   // Credits resolution
   const credits: CreditsInfo = useMemo(() => {
@@ -950,110 +894,14 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         )}
 
         {/* Interactive 5 Wings -> 5 Rooms -> Bookcases Matcher */}
-        <div className="ss-wings-list" data-testid="scratch-library-wings">
-          {plan.wings.map((w) => {
-            const isOpen = openWing === w.key;
-            const badge = wingStatusBadge(w);
-            const activeBcCount = w.rooms.reduce(
-              (acc, r) => acc + r.bookcases.filter((b) => b.allocatedTokens > 0).length,
-              0,
-            );
-            const totalBcCount = w.rooms.reduce((acc, r) => acc + r.bookcases.length, 0);
-            return (
-              <Collapsible
-                key={w.key}
-                open={isOpen}
-                onOpenChange={(o) => setOpenWing(o ? w.key : '')}
-                render={<div className={`ss-wing-card${w.selected ? '' : ' is-off'}`} />}
-              >
-                <div className="ss-wing-head">
-                  <label className="ss-wing-check">
-                    <input type="checkbox" checked={w.selected} onChange={() => toggleWing(w.key)} />
-                    <span className="ss-wing-title">
-                      <strong>{w.name}</strong>
-                      <em>{w.about}</em>
-                    </span>
-                  </label>
-
-                  <div className="ss-wing-stats">
-                    <span className="ss-wing-numbers">
-                      {w.selected ? (
-                        <>
-                          <b>{Math.round(w.targetShare * 100)}%</b> · using <b>{formatTokenCount(w.allocatedTokens)}</b> of{' '}
-                          {formatTokenCount(w.availableTokens)} unique ({activeBcCount}/{totalBcCount} bookcases)
-                        </>
-                      ) : (
-                        <>{formatTokenCount(w.availableTokens)} unique available</>
-                      )}
-                    </span>
-                    <span className={`ss-pill ${badge.cls}`}>{badge.text}</span>
-                    <CollapsibleTrigger className="bench-link-btn">
-                      {isOpen ? 'Hide rooms' : `Inspect ${w.rooms.length} rooms`}
-                    </CollapsibleTrigger>
-                  </div>
-                </div>
-
-                <CollapsiblePanel className="ss-rooms-panel">
-                  {w.rooms.map((room) => (
-                    <div key={room.roomKey} className="ss-room-block">
-                      <div className="ss-room-head">
-                        <div>
-                          <strong>{room.name}</strong>
-                          <span>{room.about}</span>
-                        </div>
-                        <span className="ss-room-tok">
-                          {formatTokenCount(room.allocatedTokens)} / {formatTokenCount(room.availableTokens)} unique
-                        </span>
-                      </div>
-
-                      <div className="ss-bookcases-grid">
-                        {room.bookcases.map((bc) => {
-                          const st = bookcaseStateBadge(bc);
-                          return (
-                            <div
-                              key={bc.bookcaseKey}
-                              className={`ss-bc-row${bc.allocatedTokens > 0 ? ' is-active' : ''}${bc.isExcluded ? ' is-excluded' : ''}`}
-                            >
-                              <div className="ss-bc-info">
-                                <b>
-                                  {bc.name}
-                                  {bc.isDomainMatch && <i className="ss-domain-dot">domain</i>}
-                                  {bc.isPinned && <i className="ss-pin-dot">pinned</i>}
-                                </b>
-                                <small>{formatTokenCount(bc.availableTokens)} unique</small>
-                              </div>
-                              <div className="ss-bc-actions">
-                                <span className={`ss-pill ${st.cls}`}>{st.text}</span>
-                                <button
-                                  type="button"
-                                  className="ss-mini-btn"
-                                  aria-pressed={bc.isPinned}
-                                  onClick={() => togglePinBookcase(bc.bookcaseKey)}
-                                  title="Prioritise this bookcase first inside its wing"
-                                >
-                                  {bc.isPinned ? 'Unpin' : 'Pin'}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="ss-mini-btn"
-                                  aria-pressed={bc.isExcluded}
-                                  onClick={() => toggleExcludeBookcase(bc.bookcaseKey)}
-                                  title="Exclude this bookcase from the mix"
-                                >
-                                  {bc.isExcluded ? 'Restore' : 'Skip'}
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </CollapsiblePanel>
-              </Collapsible>
-            );
-          })}
-        </div>
+        <ScratchWingAllocator
+          wings={plan.wings}
+          openWing={openWing}
+          setOpenWing={setOpenWing}
+          toggleWing={toggleWing}
+          togglePinBookcase={togglePinBookcase}
+          toggleExcludeBookcase={toggleExcludeBookcase}
+        />
 
         {/* Custom / Regional HF Shard Packs (collapsible) */}
         <Collapsible

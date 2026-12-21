@@ -59,3 +59,7 @@ export const shortModel = (m: string | null | undefined): string =>
 // a book's year as a fifty-year period label: 1891 -> "1850–1899", before 1500 -> "before 1500"
 export const periodOf = (y: number | null | undefined): string =>
   y == null ? 'undated' : y < 1500 ? 'before 1500' : `${Math.floor(y / 50) * 50}–${Math.floor(y / 50) * 50 + 49}`;
+// currency & GPU hour formatters shared across settings/billing panels
+export const fmtAud = (n: number): string => `A$${n.toFixed(2)}`;
+export const fmtUsd = (n: number): string => `US$${n.toFixed(2)}`;
+export const fmtHours = (h: number): string => (h < 0.1 && h > 0 ? '<0.1h' : `${h.toFixed(1)}h`);

@@ -86,6 +86,10 @@ import {
 } from '../factory/FactoryPrimitives';
 import { HullScreenSection } from '../factory/HullScreenSection';
 import { BlueprintSidebar, type RegisterResult } from '../factory/BlueprintSidebar';
+import { useSpecDraft } from '../factory/useSpecDraft';
+import { HullSelectorSection } from '../factory/HullSelectorSection';
+import { FactoryWingMakeup } from '../factory/WingAllocationPanel';
+import { EvalVerifierSection } from '../factory/EvalVerifierSection';
 
 function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props) {
   const [shipClassId, setShipClassId] = useState<ShipClassId>('ned-100m');
@@ -100,8 +104,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
     }
     return composeShipSpec('base-b', 'pretrain', 'ned-100m');
   });
-  const [preflight, setPreflight] = useState<PreflightResult | null>(null);
-  const [clientRunId, setClientRunId] = useState<string>('');
+  const { clientRunId, preflight, setPreflight } = useSpecDraft(spec, 260);
   const [note, setNote] = useState(() => {
     if (scratchOnly) {
       const draft = readFactoryDraft();
@@ -583,32 +586,6 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
   const text = useMemo(() => JSON.stringify(doc, null, 2) + '\n', [doc]);
   const fileName = `${String(spec.name || 'ned-kelly-ship').replace(/[^\w.@-]+/g, '-') || 'ned-kelly-ship'}.json`;
 
-  // Instant client-side SHA-1 run_id + optional live meta-device preflight override
-  useEffect(() => {
-    let cancelled = false;
-    void computeRunIdClient(spec).then((id) => {
-      if (!cancelled) setClientRunId(id);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [spec]);
-
-  const runPreflight = useCallback(async (payload: Record<string, unknown>) => {
-    try {
-      const data = await factoryApi.inspectSpec<PreflightResult>(payload);
-      setPreflight(data);
-    } catch {
-      setPreflight(null);
-    }
-  }, []);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void runPreflight(spec);
-    }, 260);
-    return () => window.clearTimeout(timer);
-  }, [spec, runPreflight]);
 
   const copy = async (): Promise<void> => {
     try {
@@ -772,365 +749,43 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       <div className="ff-main">
         <div className="ff-controls">
           {/* Card 1: Hull & Layer Pattern */}
-          <section className={`ff-card bay${hullLocked ? ' ff-card-locked' : ''}`}>
-            <div className="ff-cardhead">
-              <Tip tip={FIELD_TIPS['model.pattern']}>
-                <h2 className="ff-cardtitle">{experimentsOnly ? '1. Hull Experiments' : '1. Hull & Layer Pattern'}</h2>
-              </Tip>
-              <div className="ff-cardhead-right">
-                {hullLocked ? (
-                  <Tip
-                    tip={{
-                      title: `Hull locked to ${baseName}${experimentsOnly ? '' : ` (${activeBase.code})`}`,
-                      summary:
-                        baseId === 'base-a'
-                          ? `${activeBase.label} is already pretrained, so its layer stack and dimensions cannot be changed — only Fit-Out settings apply.`
-                          : experimentsOnly
-                            ? `Fit-Out (${fitoutId}) branches from a trained ${shipClass.shortName} checkpoint, so the experiment's hull dimensions stay fixed.`
-                            : `Fit-Out (${fitoutId}) branches from an existing ${activeBase.code} checkpoint, so hull dimensions stay fixed.`,
-                      why: experimentsOnly
-                        ? 'Choose Pretrain Base to design or edit the experiment hull.'
-                        : 'Switch to Base B + Pretrain Base to design or edit a new hull.',
-                    }}
-                    align="right"
-                  >
-                    <span className="ff-badge locked">{experimentsOnly ? 'Locked to hull' : `Locked to ${activeBase.code}`}</span>
-                  </Tip>
-                ) : null}
-                <span className="ff-cardsub">
-                  {layers}L · w={width} · hd={headDim} · FFN={ffnHidden} ({ffnAligned ? 'aligned' : 'unaligned'})
-                </span>
-              </div>
-            </div>
-
-            {!hullLocked ? (
-              <div className="ff-segrow">
-                {shipClass.hulls.map((h) => (
-                  <Tip key={h.id} tip={h.tip}>
-                    <button
-                      type="button"
-                      className={`ff-seg${activeHullId === h.id ? ' active' : ''}`}
-                      onClick={() => applyHull(h)}
-                    >
-                      <span>{h.label}</span>
-                      <span className="ff-segbadge">{h.badge}</span>
-                      {experimentsOnly && h.estimate ? (
-                        <span className="ff-seg-est">
-                          ~${h.estimate.usd} · {h.estimate.hours}
-                        </span>
-                      ) : null}
-                    </button>
-                  </Tip>
-                ))}
-              </div>
-            ) : (
-              <div className="ff-lockbar">
-                <span>
-                  Architecture is fixed to <strong>{baseName}</strong>
-                  {experimentsOnly ? '' : <> (<code>{activeBase.code}</code>)</>}. Hover any layer below to inspect it.
-                </span>
-                <button
-                  type="button"
-                  className="ff-btn quiet"
-                  onClick={() => {
-                    setBaseId('base-b');
-                    setFitoutId('pretrain');
-                    setSpec(composeShipSpec('base-b', 'pretrain', shipClassId));
-                    setNote(
-                      experimentsOnly
-                        ? `Switched to ${shipClass.shortName} Pretrain Base to edit the experiment hull.`
-                        : `Switched to ${shipClass.shortName} Base B + Pretrain Base to edit the hull.`,
-                    );
-                  }}
-                >
-                  {experimentsOnly ? 'Edit Hull →' : 'Edit on Base B →'}
-                </button>
-              </div>
-            )}
-
-            {/* Visual Layer Stack Ribbon */}
-            <div className="ff-ribbon" aria-label="Layer stack">
-              {layerTokens.map((lt) => (
-                <Tip key={lt.idx} tip={lt.tip}>
-                  <div className={`ff-layer ff-layer-${lt.kind}`}>
-                    <span className="ff-layer-idx">{lt.idx}</span>
-                    <span className="ff-layer-lbl">{lt.label}</span>
-                  </div>
-                </Tip>
-              ))}
-            </div>
-
-            <div className="ff-numgrid">
-              <label className="ff-field">
-                <Tip tip={FIELD_TIPS['model.layers']}>
-                  <span className="ff-lbl">Layers</span>
-                </Tip>
-                <input
-                  type="number"
-                  min={1}
-                  max={64}
-                  disabled={hullLocked}
-                  value={layers}
-                  onChange={(e) => setModelField('layers', Math.max(1, Number(e.target.value) || 1))}
-                />
-              </label>
-              <label className="ff-field">
-                <Tip tip={FIELD_TIPS['model.width']}>
-                  <span className="ff-lbl">Width</span>
-                </Tip>
-                <input
-                  type="number"
-                  step={64}
-                  min={64}
-                  disabled={hullLocked}
-                  value={width}
-                  onChange={(e) => setModelField('width', Math.max(64, Number(e.target.value) || 64))}
-                />
-              </label>
-              <label className="ff-field">
-                <Tip tip={FIELD_TIPS['model.heads']}>
-                  <span className="ff-lbl">Heads</span>
-                </Tip>
-                <input
-                  type="number"
-                  min={1}
-                  disabled={hullLocked}
-                  value={heads}
-                  onChange={(e) => setModelField('heads', Math.max(1, Number(e.target.value) || 1))}
-                />
-              </label>
-              <label className="ff-field">
-                <Tip tip={FIELD_TIPS['model.kv_heads']}>
-                  <span className="ff-lbl">KV Heads</span>
-                </Tip>
-                <input
-                  type="number"
-                  min={1}
-                  disabled={hullLocked}
-                  value={kvHeads}
-                  onChange={(e) => setModelField('kv_heads', Math.max(1, Number(e.target.value) || 1))}
-                />
-              </label>
-              <label className="ff-field">
-                <Tip tip={FIELD_TIPS['model.head_dim']}>
-                  <span className="ff-lbl">Head Dim</span>
-                </Tip>
-                <input
-                  type="number"
-                  step={16}
-                  min={16}
-                  disabled={hullLocked}
-                  value={headDim}
-                  onChange={(e) => setModelField('head_dim', Math.max(16, Number(e.target.value) || 64))}
-                />
-              </label>
-              <label className="ff-field">
-                <Tip tip={FIELD_TIPS['model.ffn_ratio']}>
-                  <span className="ff-lbl">FFN Ratio</span>
-                </Tip>
-                <input
-                  type="number"
-                  step={0.125}
-                  min={1}
-                  disabled={hullLocked}
-                  value={ffnRatio}
-                  onChange={(e) => setModelField('ffn_ratio', Math.max(1, Number(e.target.value) || 2.7))}
-                />
-              </label>
-            </div>
-
-            {/* Tokeniser selector + Experiments link */}
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'flex-end',
-                justifyContent: 'space-between',
-                gap: 12,
-                marginTop: 14,
-                paddingTop: 12,
-                borderTop: '1px dashed rgba(201, 162, 74, 0.2)',
-              }}
-            >
-              <label className="ff-field" style={{ minWidth: 260, flex: '1 1 260px' }}>
-                <span className="ff-lbl">Tokeniser (Vocab &amp; Encoding)</span>
-                <Select
-                  value={`${String(asObj(spec.tokeniser).kind ?? 'byte-bpe')}:${vocabSize}`}
-                  onChange={(e) => {
-                    const [kind, vStr] = e.target.value.split(':');
-                    const vocab = Number(vStr) || 32768;
-                    setSpec((prev) => ({
-                      ...prev,
-                      tokeniser: { ...asObj(prev.tokeniser), kind, vocab },
-                    }));
-                  }}
-                >
-                  <option value="spm-bpe:8192">Lean 8k SPM-BPE (8,192 · Ned Kelly 7M)</option>
-                  <option value="spm-bpe:16384">Balanced 16k SPM-BPE (16,384 · Legacy 16k)</option>
-                  <option value="byte-bpe:32768">Unified 32k Byte-BPE (32,768 · Recommended 100M &amp; 500M · HF/GGUF parity)</option>
-                  <option value="spm-bpe:32768">Wide 32k SPM-BPE (32,768 · SentencePiece)</option>
-                  <option value="byte-bpe:49152">Technical 49k Byte-BPE (49,152 · On-Premise 1B)</option>
-                  <option value="byte-bpe:65536">Frontier 65k Byte-BPE (65,536 · Cloud &gt;1B)</option>
-                </Select>
-              </label>
-
-              {(() => {
-                const tokObj = asObj(spec.tokeniser);
-                const dataObj = asObj(spec.data);
-                const curSymbols = Array.isArray(tokObj.symbols)
-                  ? (tokObj.symbols as string[])
-                  : controlTokensFor('nothingup-qwen3', { toolCalling: true, reasoning: true });
-                const curStd = detectControlTokenStandard(curSymbols);
-                const curTool = dataObj.tool_calling === undefined ? true : Boolean(dataObj.tool_calling);
-                const curReas = dataObj.reasoning === undefined ? true : Boolean(dataObj.reasoning);
-                const applyStandard = (stdId: ControlTokenStandardKey, tc: boolean, re: boolean) => {
-                  const nextSymbols = controlTokensFor(stdId, { toolCalling: tc, reasoning: re });
-                  setSpec((prev) => ({
-                    ...prev,
-                    tokeniser: { ...asObj(prev.tokeniser), symbols: nextSymbols },
-                    data: { ...asObj(prev.data), tool_calling: tc, reasoning: re },
-                  }));
-                };
-                return (
-                  <label className="ff-field" style={{ minWidth: 260, flex: '1 1 260px' }} data-testid="advanced-control-token-standard">
-                    <span className="ff-lbl">Control Token Standard</span>
-                    <Select
-                      value={curStd}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        if (val !== 'custom') {
-                          applyStandard(val as ControlTokenStandardKey, curTool, curReas);
-                        }
-                      }}
-                    >
-                      {CONTROL_TOKEN_STANDARDS.map((std) => (
-                        <option key={std.id} value={std.id}>
-                          {std.label}
-                        </option>
-                      ))}
-                      {curStd === 'custom' && <option value="custom">Custom symbols ({curSymbols.length} pieces)</option>}
-                    </Select>
-                  </label>
-                );
-              })()}
-
-              <a
-                href="/factory/scratch#screen"
-                className="ff-btn"
-                style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
-              >
-                Compare hulls or tokenisers: screen first →
-              </a>
-            </div>
-
-            {(() => {
-              const tokObj = asObj(spec.tokeniser);
-              const dataObj = asObj(spec.data);
-              const curSymbols = Array.isArray(tokObj.symbols)
-                ? (tokObj.symbols as string[])
-                : controlTokensFor('nothingup-qwen3', { toolCalling: true, reasoning: true });
-              const curStd = detectControlTokenStandard(curSymbols);
-              const activeStdId: ControlTokenStandardKey = curStd === 'custom' ? 'nothingup-qwen3' : curStd;
-              const curTool = dataObj.tool_calling === undefined ? true : Boolean(dataObj.tool_calling);
-              const curReas = dataObj.reasoning === undefined ? true : Boolean(dataObj.reasoning);
-              const applyStandard = (stdId: ControlTokenStandardKey, tc: boolean, re: boolean) => {
-                const nextSymbols = controlTokensFor(stdId, { toolCalling: tc, reasoning: re });
-                setSpec((prev) => ({
-                  ...prev,
-                  tokeniser: { ...asObj(prev.tokeniser), symbols: nextSymbols },
-                  data: { ...asObj(prev.data), tool_calling: tc, reasoning: re },
-                }));
-              };
-              return (
-                <div
-                  style={{
-                    marginTop: 10,
-                    padding: '10px 12px',
-                    border: '1px solid rgba(201, 162, 74, 0.18)',
-                    background: 'rgba(11, 10, 9, 0.45)',
-                    display: 'grid',
-                    gap: 8,
-                  }}
-                >
-                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                    <span style={{ fontSize: 11.5, color: '#a8977a' }}>
-                      Active special control tokens ({curSymbols.length}):
-                    </span>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <button
-                        type="button"
-                        className="ff-btn"
-                        aria-pressed={curTool}
-                        style={{
-                          padding: '3px 9px',
-                          fontSize: 11,
-                          borderColor: curTool ? '#c9a24a' : undefined,
-                          color: curTool ? '#fff8ec' : undefined,
-                        }}
-                        onClick={() => applyStandard(activeStdId, !curTool, curReas)}
-                      >
-                        {curTool ? '✓ ' : ''}Tool Calling
-                      </button>
-                      <button
-                        type="button"
-                        className="ff-btn"
-                        aria-pressed={curReas}
-                        style={{
-                          padding: '3px 9px',
-                          fontSize: 11,
-                          borderColor: curReas ? '#c9a24a' : undefined,
-                          color: curReas ? '#fff8ec' : undefined,
-                        }}
-                        onClick={() => applyStandard(activeStdId, curTool, !curReas)}
-                      >
-                        {curReas ? '✓ ' : ''}Reasoning
-                      </button>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                    {curSymbols.map((tok) => (
-                      <code
-                        key={tok}
-                        style={{
-                          fontSize: 10.5,
-                          padding: '2px 6px',
-                          border: '1px solid rgba(201, 162, 74, 0.25)',
-                          background: 'rgba(201, 162, 74, 0.06)',
-                          color: '#e8dcc4',
-                        }}
-                      >
-                        {tok}
-                      </code>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* 3-Arm Fixed-Cost Hull Screen (Ned Kelly 100M Base B only — Base A is control) */}
-            {shipClass.hullScreen && baseId !== 'base-a' ? (
-              <HullScreenSection
-                shipClass={shipClass}
-                shipClassId={shipClassId}
-                activeHullId={activeHullId}
-                hullLocked={hullLocked}
-                founderQuotaUsd={founderQuotaUsd}
-                screenConfirmOpen={screenConfirmOpen}
-                setScreenConfirmOpen={setScreenConfirmOpen}
-                screenLaunching={screenLaunching}
-                screenError={screenError}
-                setScreenError={setScreenError}
-                screenStatus={screenStatus}
-                confirmAndLaunchScreen={confirmAndLaunchScreen}
-                refreshScreenStatus={refreshScreenStatus}
-                applyHull={applyHull}
-                setBaseId={setBaseId}
-                setFitoutId={setFitoutId}
-                setSpec={setSpec}
-                setNote={setNote}
-              />
-            ) : null}
-          </section>
+          <HullSelectorSection
+            experimentsOnly={experimentsOnly}
+            shipClass={shipClass}
+            shipClassId={shipClassId}
+            baseId={baseId}
+            baseName={baseName}
+            activeBase={activeBase}
+            fitoutId={fitoutId}
+            activeHullId={activeHullId}
+            hullLocked={hullLocked}
+            layers={layers}
+            width={width}
+            heads={heads}
+            kvHeads={kvHeads}
+            headDim={headDim}
+            ffnHidden={ffnHidden}
+            ffnRatio={ffnRatio}
+            ffnAligned={ffnAligned}
+            vocabSize={vocabSize}
+            layerTokens={layerTokens}
+            spec={spec}
+            setSpec={setSpec}
+            setBaseId={setBaseId}
+            setFitoutId={setFitoutId}
+            setNote={setNote}
+            setModelField={setModelField}
+            applyHull={applyHull}
+            founderQuotaUsd={founderQuotaUsd}
+            screenConfirmOpen={screenConfirmOpen}
+            setScreenConfirmOpen={setScreenConfirmOpen}
+            screenLaunching={screenLaunching}
+            screenError={screenError}
+            setScreenError={setScreenError}
+            screenStatus={screenStatus}
+            confirmAndLaunchScreen={confirmAndLaunchScreen}
+            refreshScreenStatus={refreshScreenStatus}
+          />
 
           {/* Card 2: Pretraining & Post-Training Pipeline */}
           <section className="ff-card bay">
@@ -1296,204 +951,17 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
               ) : null}
 
               {/* Content Makeup structured by the 5 canonical Library Wings (matching /library/wings) */}
-              {(() => {
-                const libSize = SHIP_TO_LIB_SIZE[shipClassId];
-                const libData = libraryApi.data;
-                const libReading = libData?.reading?.[libSize];
-                const hasDrawn = Boolean(libReading && libReading.tokens_read > 0);
-                const hasStages = Boolean(baseId === 'base-b' && phases && phases.length > 1);
-                const effectiveView = hasStages
-                  ? wingView === 'drawn' && !hasDrawn
-                    ? 'weighted'
-                    : wingView
-                  : 'drawn';
-                const targetShares = libData?.targets?.[libSize]?.shares ?? FALLBACK_TARGETS[libSize];
-                const wingDefs: LibraryWingDef[] = libData?.wings?.length
-                  ? libData.wings
-                  : CANONICAL_WING_KEYS.map((k) => ({
-                      key: k,
-                      name: LIBRARY_WING_LINKS[k].label,
-                      aim: LIBRARY_WING_LINKS[k].tip.summary,
-                    }));
-
-                const stageIdx =
-                  effectiveView === 'stage-0'
-                    ? 0
-                    : effectiveView === 'stage-1'
-                      ? 1
-                      : effectiveView === 'stage-2'
-                        ? 2
-                        : null;
-                const phaseShares =
-                  hasStages && phases && effectiveView !== 'drawn'
-                    ? computePhaseWingShares(phases, stageIdx)
-                    : null;
-                const voyageTokens = SHIP_DEFAULT_TOKENS[shipClassId][baseId];
-                const stageSpan =
-                  stageIdx !== null && phases?.[stageIdx]
-                    ? Number(phases[stageIdx].until_frac ?? 1) -
-                      (stageIdx > 0 ? Number(phases[stageIdx - 1].until_frac ?? 0) : 0)
-                    : 1;
-                const viewTokens =
-                  effectiveView === 'drawn' && hasDrawn && libReading
-                    ? libReading.tokens_read
-                    : voyageTokens * stageSpan;
-
-                return (
-                  <div className="ff-wings">
-                    <div className="ff-wings-head">
-                      <span className="ff-wings-title">
-                        Content Makeup ·{' '}
-                        {effectiveView === 'drawn'
-                          ? hasDrawn && libData?.sizes?.[libSize]?.charter
-                            ? `${libData.sizes[libSize].charter!.name} (${fmtTok(viewTokens)} drawn)`
-                            : `${libSize} aim (${fmtTok(viewTokens)})`
-                          : effectiveView === 'weighted'
-                            ? `3-stage weighted mix (${fmtTok(viewTokens)})`
-                            : `Stage ${(stageIdx ?? 0) + 1} mix (${fmtTok(viewTokens)})`}
-                      </span>
-                      {hasStages ? (
-                        <Tabs value={effectiveView} onValueChange={(v) => { if (v) setWingView(v as typeof wingView); }}>
-                        <TabsList className="ff-wings-tabs" aria-label="Content makeup view">
-                          {(
-                            [
-                              ['weighted', 'All Stages'],
-                              ['stage-0', 'S1'],
-                              ['stage-1', 'S2'],
-                              ['stage-2', 'S3'],
-                              ...(hasDrawn ? ([['drawn', 'Library Drawn']] as const) : []),
-                            ] as const
-                          ).map(([key, label]) => (
-                            <TabsTab
-                              key={key}
-                              value={key}
-                              className={`ff-cadence-pill${effectiveView === key ? ' active' : ''}`}
-                            >
-                              {label}
-                            </TabsTab>
-                          ))}
-                        </TabsList>
-                        </Tabs>
-                      ) : null}
-                    </div>
-
-                    <ul className="lp-bars ff-wing-bars" aria-label={`Content makeup by Library wing for ${experimentsOnly ? shipClass.shortName : activeBase.label}`}>
-                      {wingDefs.map((w) => {
-                        const wk = w.key as CanonicalWingKey;
-                        const drawnRow = libReading?.by_wing?.[w.key];
-                        const aim = drawnRow?.target ?? targetShares?.[wk] ?? 0;
-                        const share =
-                          phaseShares !== null
-                            ? (phaseShares[wk] ?? 0)
-                            : hasDrawn && drawnRow?.share != null
-                              ? drawnRow.share
-                              : aim;
-                        const tokens =
-                          phaseShares !== null
-                            ? share * viewTokens
-                            : hasDrawn && drawnRow
-                              ? drawnRow.tokens_read
-                              : share * viewTokens;
-                        const activeStageCtx: ContextFilterKey =
-                          stageIdx !== null && phases?.[stageIdx]
-                            ? parseContextParam(String(phases[stageIdx].context ?? 2048))
-                            : 'all';
-                        const stageSupply =
-                          activeStageCtx !== 'all' && drawnRow?.by_context
-                            ? computeRollupStageStats(drawnRow.by_context, activeStageCtx, 'eligible')
-                            : null;
-                        const stageMaxAtCap = stageSupply ? stageSupply.unique * 4 : null;
-                        const stageShort =
-                          stageMaxAtCap !== null && tokens > stageMaxAtCap
-                            ? Math.ceil((tokens - stageMaxAtCap) / 4)
-                            : 0;
-                        const st =
-                          effectiveView === 'drawn' && hasDrawn && drawnRow
-                            ? wingStanding(drawnRow, w.key === libReading?.anchor)
-                            : stageShort > 0
-                              ? { text: `short ${fmtTok(stageShort)} of ${activeStageCtx} text`, kind: 'owes' as const }
-                              : aim > 0
-                                ? Math.abs(share - aim) < 0.025
-                                  ? { text: 'on aim', kind: 'met' as const }
-                                  : share > aim
-                                    ? { text: `+${((share - aim) * 100).toFixed(1)}% vs aim`, kind: 'over' as const }
-                                    : { text: `${((share - aim) * 100).toFixed(1)}% vs aim`, kind: 'owes' as const }
-                                : null;
-                        const wingHref = `/library/wings/${w.key}${buildWingQuery(libSize, activeStageCtx)}`;
-
-                        const byRoom = libReading?.rooms?.[w.key] || {};
-                        const rooms = [
-                          ...(w.rooms || []),
-                          ...(byRoom.unsorted ? [{ key: 'unsorted', name: 'The holding shelf, to sort' }] : []),
-                        ];
-                        const isOpen = openWings.has(w.key);
-                        const wingDrawnTokens = drawnRow?.tokens_read || 0;
-
-                        return (
-                          <Collapsible key={w.key} render={<li className="lp-barwrap" />} open={isOpen && rooms.length > 0} onOpenChange={() => toggleOpenWing(w.key)}>
-                            <div className="lp-barrow ff-wing-row">
-                              <span className="lp-barhead">
-                                {rooms.length > 0 ? (
-                                  <CollapsibleTrigger
-                                    className="lp-open"
-                                    aria-label={`${isOpen ? 'Close' : 'Open'} ${w.name}'s rooms`}
-                                  >
-                                    <span aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
-                                  </CollapsibleTrigger>
-                                ) : null}
-                                <a className="lp-barname" href={wingHref}>
-                                  {w.name}
-                                </a>
-                              </span>
-                              <span className="lp-bar" aria-hidden="true">
-                                <span className="lp-barfill" style={{ width: `${Math.min(100, 100 * share)}%` }} />
-                                {aim > 0 ? (
-                                  <i className="lp-baraim" style={{ left: `${Math.min(100, 100 * aim)}%` }} />
-                                ) : null}
-                              </span>
-                              <span className="lp-barpct">
-                                {fmtPct(share)} <span className="lp-sub">{fmtTok(tokens)}</span>
-                              </span>
-                              <span className="lp-barstand">
-                                {aim > 0 ? <span className="lp-sub">aim {fmtPct(aim)}</span> : null}
-                                {st ? <span className={`lp-chip lp-${st.kind}`}>{st.text}</span> : null}
-                              </span>
-                            </div>
-                              <CollapsiblePanel render={<ul className="lp-rooms" id={`ff-rooms-${w.key}`} aria-label={`${w.name}'s rooms`} />}>
-                                {rooms.map((rm) => {
-                                  const got = byRoom[rm.key] || 0;
-                                  const denom = libReading?.tokens_read || 1;
-                                  return (
-                                    <li key={rm.key} className="lp-barrow lp-roomrow ff-wing-row">
-                                      <a className="lp-barname lp-roomname" href={`/library/wings/${w.key}#room-${rm.key}`}>
-                                        {rm.name}
-                                      </a>
-                                      <span className="lp-bar" aria-hidden="true">
-                                        <span
-                                          className="lp-barfill"
-                                          style={{ width: `${Math.min(100, (100 * got) / denom)}%` }}
-                                        />
-                                      </span>
-                                      <span className="lp-barpct">
-                                        {got ? fmtPct(got / denom) : '—'}{' '}
-                                        <span className="lp-sub">{got ? fmtTok(got) : 'none read'}</span>
-                                      </span>
-                                      <span className="lp-barstand">
-                                        <span className="lp-sub">
-                                          {wingDrawnTokens && got ? `${fmtPct(got / wingDrawnTokens)} of ${w.name}` : ''}
-                                        </span>
-                                      </span>
-                                    </li>
-                                  );
-                                })}
-                              </CollapsiblePanel>
-                          </Collapsible>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                );
-              })()}
+              <FactoryWingMakeup
+                shipClassId={shipClassId}
+                baseId={baseId}
+                libData={libraryApi.data}
+                phases={phases}
+                wingView={wingView}
+                setWingView={setWingView}
+                openWings={openWings}
+                toggleOpenWing={toggleOpenWing}
+                ariaSubject={experimentsOnly ? shipClass.shortName : activeBase.label}
+              />
             </div>
 
             {/* Part B: Post-Training (Decay, Soup & Rocket RLVR) + Target Context Window */}
@@ -1978,243 +1446,26 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
           )}
 
           {/* Card 6: Scoring & Evals (Pretraining vs Post-Training) */}
-          <section className="ff-card bay">
-            {(() => {
-              const fastCount = evalTests.filter((id) => !WRITER_EVAL_IDS.has(id)).length;
-              const genCount = evalTests.filter((id) => WRITER_EVAL_IDS.has(id)).length;
-              const isPretrainRun = fitoutId === 'pretrain' && baseId !== 'base-a';
-              const fitoutLabel = FITOUT_OPTIONS.find((f) => f.id === fitoutId)?.label ?? fitoutId;
-              const rlSteps = rl ? Number(rl.steps ?? 600) : 0;
-              const rlVerifierCount = rl && Array.isArray(rl.verifiers) ? rl.verifiers.length : 0;
-              const quickSteps =
-                fitoutId === 'rocket-rlvr'
-                  ? [50, 100, 150, 200, 300, 600]
-                  : fitoutId === 'decay-soup'
-                    ? [500, 1000, 2000, 3200, 6400]
-                    : [500, 1000, 2500, 5000, 10000, 15000];
-
-              const renderEvalEditor = (scopeLabel: string) => (
-                <>
-                  {/* Suite Presets */}
-                  <div className="ff-segrow">
-                    {EVAL_PRESETS.map((preset) => {
-                      const isActive =
-                        evalTests.length === preset.evaluators.length &&
-                        preset.evaluators.every((id) => evalTests.includes(id));
-                      return (
-                        <Tip key={preset.id} tip={preset.tip}>
-                          <button
-                            type="button"
-                            className={`ff-seg${isActive ? ' active' : ''}`}
-                            onClick={() => applyEvalPreset(preset)}
-                          >
-                            <span>{preset.label}</span>
-                            <span className="ff-segbadge">{preset.badge}</span>
-                          </button>
-                        </Tip>
-                      );
-                    })}
-                  </div>
-
-                  {/* Cadence & Held-Out Set Controls */}
-                  <div className="ff-numgrid ff-eval-grid">
-                    <label className="ff-field">
-                      <Tip tip={FIELD_TIPS['eval.every_steps']}>
-                        <span className="ff-lbl">Full Eval Every (Steps)</span>
-                      </Tip>
-                      <input
-                        type="number"
-                        step={fitoutId === 'rocket-rlvr' ? 50 : 500}
-                        min={10}
-                        value={evalEverySteps}
-                        onChange={(e) => setEvalField('every_steps', Math.max(10, Number(e.target.value) || 500))}
-                      />
-                    </label>
-
-                    <label className="ff-field">
-                      <Tip tip={FIELD_TIPS['eval.light_every_steps']}>
-                        <span className="ff-lbl">Light Pulse (ce_bpb)</span>
-                      </Tip>
-                      <Select
-                        value={String(evalLightSteps)}
-                        onChange={(e) => setLightEvalSteps(Number(e.target.value))}
-                      >
-                        <option value="0">Off (full only)</option>
-                        <option value="100">Every 100 steps</option>
-                        <option value="250">Every 250 steps</option>
-                        <option value="500">Every 500 steps</option>
-                        <option value="1000">Every 1,000 steps</option>
-                        <option value="2000">Every 2,000 steps</option>
-                      </Select>
-                    </label>
-
-                    <label className="ff-field">
-                      <Tip tip={FIELD_TIPS['eval.score_aboard_every']}>
-                        <span className="ff-lbl">Writer Thinning</span>
-                      </Tip>
-                      <Select
-                        value={String(scoreAboardEvery)}
-                        onChange={(e) => setScoreAboardEvery(Number(e.target.value))}
-                      >
-                        <option value="1">Every reading (1×)</option>
-                        <option value="2">Every 2nd reading (2×)</option>
-                        <option value="4">Every 4th reading (4×)</option>
-                        <option value="8">Every 8th reading (8×)</option>
-                      </Select>
-                    </label>
-
-                    <label className="ff-field">
-                      <Tip tip={FIELD_TIPS['eval.sets']}>
-                        <span className="ff-lbl">Held-Out Set</span>
-                      </Tip>
-                      <Select
-                        value={evalSet}
-                        onChange={(e) => setEvalField('sets', [e.target.value])}
-                      >
-                        {EVAL_SET_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </Select>
-                    </label>
-                  </div>
-
-                  {/* Quick Cadence Shortcuts */}
-                  <div className="ff-eval-cadence">
-                    <span className="ff-eval-cadence-lbl">Quick cadence ({scopeLabel}):</span>
-                    {quickSteps.map((steps) => (
-                      <button
-                        key={steps}
-                        type="button"
-                        className={`ff-cadence-pill${evalEverySteps === steps ? ' active' : ''}`}
-                        onClick={() => setEvalField('every_steps', steps)}
-                      >
-                        {steps >= 1000 ? `${steps / 1000}k` : steps}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Grouped Test Chips (5 categories) */}
-                  <div className="ff-eval-groups">
-                    {(['core', 'industry', 'tools', 'reasoning', 'character'] as EvalGroupId[]).map((groupId) => {
-                      const tests = EVAL_CATALOG.filter((t) => t.group === groupId);
-                      return (
-                        <div key={groupId} className="ff-eval-group">
-                          <span className="ff-eval-group-lbl">{EVAL_GROUP_LABELS[groupId]}</span>
-                          <div className="ff-chips">
-                            {tests.map((test) => {
-                              const on = evalTests.includes(test.id);
-                              return (
-                                <Tip key={test.id} tip={test.tip}>
-                                  <button
-                                    type="button"
-                                    className={`ff-vchip ff-eval-chip${on ? ' active' : ''}`}
-                                    onClick={() => toggleEvalTest(test.id)}
-                                  >
-                                    <span>
-                                      {on ? '✓ ' : '+ '}
-                                      {test.label}
-                                    </span>
-                                    <span className={`ff-eval-kind ff-eval-kind-${test.kind}`}>{test.kind}</span>
-                                  </button>
-                                </Tip>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </>
-              );
-
-              return (
-                <>
-                  <div className="ff-cardhead">
-                    <Tip tip={FIELD_TIPS['eval.section']}>
-                      <h2 className="ff-cardtitle">{scratchOnly ? '5' : '6'}. Scoring &amp; Evals</h2>
-                    </Tip>
-                    <div className="ff-cardhead-right">
-                      <span className="ff-cardsub">
-                        {evalTests.length} test{evalTests.length === 1 ? '' : 's'} ({fastCount} fast · {genCount} gen) · every{' '}
-                        {evalEverySteps.toLocaleString()} steps
-                        {evalLightSteps > 0 ? ` · light @ ${evalLightSteps.toLocaleString()}` : ''}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Part A: Pretraining Scoring */}
-                  <div className="ff-subblock">
-                    <div className="ff-subhead">
-                      <span className="smallcaps">
-                        {experimentsOnly ? `Pretraining Scoring · ${shipClass.shortName}` : `Pretraining Scoring · ${activeBase.label} (${activeBase.code})`}
-                      </span>
-                      {baseId === 'base-a' ? (
-                        <span className="ff-badge locked">Completed · Locked</span>
-                      ) : isPretrainRun ? (
-                        <span className="ff-badge good">Active Run</span>
-                      ) : (
-                        <span className="ff-badge">Defined on Pretrain Base</span>
-                      )}
-                    </div>
-
-                    {isPretrainRun ? (
-                      renderEvalEditor('Pretrain Base')
-                    ) : baseId === 'base-a' ? (
-                      <div className="ff-lockbar">
-                        <span>
-                          <strong>{activeBase.label}</strong> (<code>{activeBase.code}</code>) ran full pretraining
-                          evals{' '}
-                          <strong>
-                            {shipClassId === 'ned-7m'
-                              ? 'every 3,000 steps on local MLX'
-                              : '~every 15,000 steps (~60 readings across 909k steps)'}
-                          </strong>{' '}
-                          against <code>hole-cards-unseen</code> (<code>ce_bpb</code>, <code>bpb_split</code>,{' '}
-                          <code>browser_tools</code> aboard, <code>ifeval</code>, <code>bfcl</code>, <code>ratings</code>).
-                        </span>
-                      </div>
-                    ) : (
-                      <p className="ff-muted-note">
-                        Pretraining scoring runs on the <strong>Pretrain Base</strong> stage (default: every{' '}
-                        {shipClassId === 'ned-7m' ? '500' : shipClassId === 'emery-500m' ? '10,000' : '5,000'} steps
-                        {shipClassId === 'ned-7m' ? '' : ', ce_bpb light pulse every 1,000'}). Switch to{' '}
-                        <strong>Pretrain Base</strong> in Section 2 to edit it.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Part B: Post-Training Scoring */}
-                  <div className="ff-subblock ff-subblock-post">
-                    <div className="ff-subhead">
-                      <span className="smallcaps">
-                        Post-Training Scoring · {isPretrainRun ? 'Decay & Soup / Rocket RLVR' : fitoutLabel}
-                      </span>
-                      {!isPretrainRun ? (
-                        <span className="ff-badge good">
-                          {fitoutId === 'rocket-rlvr'
-                            ? `Active · ${rlSteps} RL steps (${rlVerifierCount} live verifiers)`
-                            : 'Active Run'}
-                        </span>
-                      ) : (
-                        <span className="ff-badge">Inactive on Pretrain Base</span>
-                      )}
-                    </div>
-
-                    {!isPretrainRun ? (
-                      renderEvalEditor(fitoutId === 'rocket-rlvr' ? `${fitoutLabel} (${rlSteps} steps)` : fitoutLabel)
-                    ) : (
-                      <p className="ff-muted-note">
-                        Post-training scoring activates when you choose <strong>Decay &amp; Soup</strong> (cooldown evals every ~1k–6.4k steps) or{' '}
-                        <strong>Rocket RLVR</strong> (600-step sprint evals every ~100 steps + live per-step verifiers) in Section 2.
-                      </p>
-                    )}
-                  </div>
-                </>
-              );
-            })()}
-          </section>
+          <EvalVerifierSection
+            scratchOnly={scratchOnly}
+            experimentsOnly={experimentsOnly}
+            shipClass={shipClass}
+            shipClassId={shipClassId}
+            baseId={baseId}
+            activeBase={activeBase}
+            fitoutId={fitoutId}
+            rl={rl}
+            evalTests={evalTests}
+            evalEverySteps={evalEverySteps}
+            evalLightSteps={evalLightSteps}
+            scoreAboardEvery={scoreAboardEvery}
+            evalSet={evalSet}
+            applyEvalPreset={applyEvalPreset}
+            toggleEvalTest={toggleEvalTest}
+            setEvalField={setEvalField}
+            setLightEvalSteps={setLightEvalSteps}
+            setScoreAboardEvery={setScoreAboardEvery}
+          />
 
           {/* Collapsed Advanced / Fleet Specs Drawer */}
           <details className="ff-advanced bay">
