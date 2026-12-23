@@ -144,7 +144,7 @@ export default function FineTuneStudio() {
           commercial_tier: 'red',
           commercial_badge: 'Could not reach Hugging Face Hub',
           commercial_allowed: false,
-          summary: 'Check your connection or start `thorp dash` on :8787.',
+          summary: 'Check your connection or start `nothingup serve` on :8787.',
         });
       }
     } finally {
@@ -171,7 +171,7 @@ export default function FineTuneStudio() {
   const isMultimodalBase = activeModalities.length > 1;
 
   const activeNuBase = useMemo(
-    () => NOTHINGUP_BASES.find((b) => b.id === nuBaseId) || NOTHINGUP_BASES[1],
+    () => NOTHINGUP_BASES.find((b) => b.id === nuBaseId) || NOTHINGUP_BASES[0],
     [nuBaseId],
   );
 
@@ -311,7 +311,7 @@ export default function FineTuneStudio() {
       if (!res.ok || !res.data) {
         setSubmitMessage({
           ok: false,
-          text: 'Live queue API (:8787) is offline — your fine-tune configuration is valid and ready once `thorp dash` is running.',
+          text: 'Live queue API (:8787) is offline — your fine-tune configuration is valid and ready once `nothingup serve` is running.',
         });
       } else {
         const data = res.data;
@@ -322,7 +322,7 @@ export default function FineTuneStudio() {
         }
       }
     } catch {
-      setSubmitMessage({ ok: false, text: 'Queue API unreachable — start `thorp dash` on :8787 to submit.' });
+      setSubmitMessage({ ok: false, text: 'Queue API unreachable — start `nothingup serve` on :8787 to submit.' });
     } finally {
       setSubmitting(false);
     }
@@ -416,7 +416,7 @@ export default function FineTuneStudio() {
                 End-to-End Audited
               </b>
             </div>
-            <span>Ned Kelly 100M · Ned Kelly 7M · Fred Emery 500M</span>
+            <span>Ned Kelly 100M (Charter v12)</span>
             <em>100% SPDX commercial-permissive pretraining + fine-tune passport.</em>
           </button>
 
@@ -748,6 +748,7 @@ export default function FineTuneStudio() {
                       </div>
                       <span>{m.line}</span>
                       <em>{m.about}</em>
+                      {m.used_on && <small className="ftm-used">{m.used_on}</small>}
                       <code className="ftm-code">{m.code}</code>
                     </button>
                   );

@@ -61,39 +61,15 @@ export interface NothingUpBaseCard {
 
 export const NOTHINGUP_BASES: readonly NothingUpBaseCard[] = [
   {
-    id: 'ned-7m-c10',
-    label: 'Ned Kelly Base B',
-    size: '7M',
-    code: '7m@c10',
-    about: 'Compact 4:1 GDN + NoPE local/edge testbed. Ideal for rapid $0 local MLX or sub-dollar cloud verification.',
-    quotes: {
-      lora: { economy: 0.4, balanced: 0.65, fast: 1.2 },
-      full_sft: { economy: 0.55, balanced: 0.9, fast: 1.8 },
-      rlvr: { economy: 0.75, balanced: 1.25, fast: 2.4 },
-    },
-  },
-  {
     id: 'ned-100m-c6',
     label: 'Ned Kelly 100M',
     size: '100M',
-    code: '100m@c6',
-    about: 'Commercial-clean flagship edge model (4:1 GDN+NoPE, Unified 32k Byte-BPE, 4k/8k NoPE). Full SPDX pretraining passport.',
+    code: '100m@c12',
+    about: 'The finished flagship (Charter v12): 65B tokens of audited pretraining, then worked examples, SimPO and RLVR. 4:1 GDN+NoPE, 32k Byte-BPE, 8k context. Public weights from 6 January 2027.',
     quotes: {
       lora: { economy: 0.95, balanced: 1.45, fast: 2.9 },
       full_sft: { economy: 1.35, balanced: 2.1, fast: 4.5 },
       rlvr: { economy: 1.9, balanced: 3.1, fast: 6.4 },
-    },
-  },
-  {
-    id: 'emery-500m-b',
-    label: 'Fred Emery Base B',
-    size: '500M',
-    code: '500m@b',
-    about: 'The first public flagship class (500M, 8k context) with full verified corpus provenance.',
-    quotes: {
-      lora: { economy: 2.4, balanced: 3.9, fast: 7.8 },
-      full_sft: { economy: 4.2, balanced: 6.8, fast: 14.5 },
-      rlvr: { economy: 5.5, balanced: 9.2, fast: 19.0 },
     },
   },
 ];
@@ -116,6 +92,8 @@ export interface FineTuneMethod {
   repair: string;
   rl_mode?: 'rft_then_grpo' | 'grpo' | 'rft' | 'simpo';
   code: string;
+  /** where a Nothing Up model was actually trained this way */
+  used_on?: string;
 }
 export interface FineTuneAddon { id: string; label: string; about: string; status: 'built' | 'planned'; lanes: Record<BaseLane, LaneStatus>; code: string }
 export const METHOD_GROUPS = (methodCatalogue as { groups: { id: string; label: string; about: string }[] }).groups;

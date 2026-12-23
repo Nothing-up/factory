@@ -293,7 +293,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     [computeTier, domainTags, enableReasoning, enableToolCalling, hull.model.preset, licence, name, plan.allocatedTokens, plan.bookcases, plan.shares, purposes, shardedSelectedUserPacks, targetParams, targetTokens, tokenRegime],
   );
 
-  const { compose, composing } = useComposeDraft<ComposeReply>(composePayload, 200);
+  const { compose, composing, failed: composeFailed } = useComposeDraft<ComposeReply>(composePayload, 200);
   const customerPrice = compose?.describe?.quotes?.tiers?.find((t) => t.id === selectedQuote.id)?.price;
 
   // Credits resolution
@@ -480,6 +480,11 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
           balance wings, rooms, and bookcases to hit competitive token-per-parameter targets across a 3-stage context
           curriculum (<code>2k → 4k → 8k</code>).
         </p>
+        <p>
+          This page covers pretraining only. Ned Kelly 100M was pretrained this way and then finished with worked
+          examples, good-or-bad answer pairs and marked practice: those methods are on the{' '}
+          <a href="/factory/finetune">Fine-tune</a> page.
+        </p>
       </header>
 
       {/* STEP 1: CONTINUOUS 100M -> 7B SIZE SLIDER + OPINIONATED HULL & TOKENISER */}
@@ -576,8 +581,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
             </div>
             <div className="ss-arch-metric">
               <span>Optimiser &amp; context</span>
-              <b>AdamW + Muon · 8,192 ctx</b>
-              <small>Muon {hull.optim.muon.lr} / AdamW {hull.optim.lr} · WSD-Slope · {(hull.optim.batch_tokens / 1024).toFixed(0)}k batch</small>
+              <b>AdamW · 8,192 ctx</b>
+              <small>AdamW {hull.optim.lr} · WSD-Slope · {(hull.optim.batch_tokens / 1024).toFixed(0)}k batch</small>
             </div>
           </div>
 
@@ -800,7 +805,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         <h2>3 · Token budget &amp; dynamic Library wings</h2>
         <p className="said">
           Smaller models require far more tokens per parameter than 7B models to compete with world leaders at inference
-          time. Pick your token budget regime below, then adjust the <b>5 Postgres Library wings, rooms, and
+          time. Pick your token budget regime below, then adjust the <b>{plan.wings.length} Postgres Library wings, rooms, and
           bookcases</b> — the matcher automatically trims oversized wings (like English on a 100M model) so small
           curated shelves aren’t drowned out, while enforcing the 4× repetition ceiling.
         </p>
@@ -1168,8 +1173,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
             </div>
           )}
           <div className="bench-fact">
-            <b>{composing ? '…' : 'ready'}</b>
-            <span>preflight</span>
+            <b>{composing ? '…' : compose ? 'ready' : composeFailed ? 'estimate' : '—'}</b>
+            <span>{!composing && !compose && composeFailed ? 'server check failed' : 'preflight'}</span>
           </div>
         </div>
 

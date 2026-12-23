@@ -21,7 +21,7 @@ describe('Simple Scratch planner (100M -> 7B)', () => {
     expect(sliderToParams(paramsToSlider(1_000_000_000))).toBe(1_000_000_000);
   });
 
-  it('synthesizes FP8-aligned deep-and-thin 4:1 GDN+NoPE hulls (Option C at 100M) with AdamW+Muon across 100M-7B', () => {
+  it('synthesizes FP8-aligned deep-and-thin 4:1 GDN+NoPE hulls (Option C at 100M) with AdamW across 100M-7B', () => {
     for (const target of [100e6, 250e6, 500e6, 1e9, 2e9, 3e9, 4e9, 7e9]) {
       const hull = synthesizeHull(target);
       expect(hull.model.width % 128).toBe(0);
@@ -30,7 +30,8 @@ describe('Simple Scratch planner (100M -> 7B)', () => {
       expect(hull.model.head_dim).toBe(128);
       expect(hull.model.attn_gate).toBe('softplus');
       expect(hull.model.value_residual).toBe(true);
-      expect(hull.optim.name).toBe('adamw+muon');
+      expect(hull.optim.name).toBe('adamw');
+      expect('muon' in hull.optim).toBe(false);
       expect(hull.ffnHidden % 128).toBe(0);
       expect(hull.model.positions).toBe('nope');
       expect(hull.model.pattern).toContain('deltanet:neg_eigval');

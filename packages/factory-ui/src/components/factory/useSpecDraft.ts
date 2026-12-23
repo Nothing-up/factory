@@ -55,9 +55,11 @@ export function useSpecPreflight(
 export function useComposeDraft<T extends { valid?: boolean }>(
   payload: Record<string, unknown>,
   delayMs = 200,
-): { compose: T | null; composing: boolean } {
+): { compose: T | null; composing: boolean; failed: boolean } {
   const [compose, setCompose] = useState<T | null>(null);
   const [composing, setComposing] = useState(false);
+  // true once the server refused or could not answer the latest draft, so the page can say so instead of "ready"
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -68,12 +70,17 @@ export function useComposeDraft<T extends { valid?: boolean }>(
         .then((data) => {
           if (alive && data && data.valid !== false) {
             setCompose(data);
+            setFailed(false);
           } else if (alive) {
             setCompose(null);
+            setFailed(true);
           }
         })
         .catch(() => {
-          if (alive) setCompose(null);
+          if (alive) {
+            setCompose(null);
+            setFailed(true);
+          }
         })
         .finally(() => {
           if (alive) setComposing(false);
@@ -85,7 +92,7 @@ export function useComposeDraft<T extends { valid?: boolean }>(
     };
   }, [payload, delayMs]);
 
-  return { compose, composing };
+  return { compose, composing, failed };
 }
 
 /**

@@ -225,20 +225,13 @@ export interface SynthesizedHull {
     mtp?: number;
   };
   optim: {
-    name: 'adamw+muon';
+    name: 'adamw';
     lr: number;
     betas: [number, number];
     weight_decay: number;
     grad_clip: number;
     batch_tokens: number;
     schedule: 'wsd-slope';
-    muon: {
-      lr: number;
-      momentum: number;
-      weight_decay: number;
-      rms_match: true;
-      decoupled_wd: true;
-    };
   };
 }
 
@@ -255,19 +248,18 @@ interface HullAnchor {
   vocab: number;
   mtp: number;
   lr: number;
-  muonLr: number;
   batchTokens: number;
 }
 
 const HULL_ANCHORS: readonly HullAnchor[] = [
-  { targetParams: 100_000_000, preset: '100m', layers: 25, width: 512, heads: 4, kvHeads: 2, headDim: 128, ffnRatio: 2.75, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 2e-3, muonLr: 2e-2, batchTokens: 131072 },
-  { targetParams: 250_000_000, preset: '250m', layers: 25, width: 768, heads: 6, kvHeads: 2, headDim: 128, ffnRatio: 3.5, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 1.2e-3, muonLr: 1.5e-2, batchTokens: 262144 },
-  { targetParams: 500_000_000, preset: '500m', layers: 25, width: 1152, heads: 10, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 8e-4, muonLr: 1.2e-2, batchTokens: 262144 },
-  { targetParams: 1_000_000_000, preset: '1b', layers: 25, width: 1664, heads: 14, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 1, lr: 5e-4, muonLr: 1e-2, batchTokens: 262144 },
-  { targetParams: 2_000_000_000, preset: '1b', layers: 30, width: 2176, heads: 17, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 0, lr: 4e-4, muonLr: 8e-3, batchTokens: 524288 },
-  { targetParams: 3_000_000_000, preset: '3b', layers: 30, width: 2560, heads: 20, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 3e-4, muonLr: 6e-3, batchTokens: 524288 },
-  { targetParams: 4_000_000_000, preset: '3b', layers: 35, width: 2816, heads: 22, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2.5e-4, muonLr: 5e-3, batchTokens: 524288 },
-  { targetParams: 7_000_000_000, preset: '7b', layers: 40, width: 3584, heads: 28, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2e-4, muonLr: 4e-3, batchTokens: 1048576 },
+  { targetParams: 100_000_000, preset: '100m', layers: 25, width: 512, heads: 4, kvHeads: 2, headDim: 128, ffnRatio: 2.75, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 2e-3, batchTokens: 131072 },
+  { targetParams: 250_000_000, preset: '250m', layers: 25, width: 768, heads: 6, kvHeads: 2, headDim: 128, ffnRatio: 3.5, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 1.2e-3, batchTokens: 262144 },
+  { targetParams: 500_000_000, preset: '500m', layers: 25, width: 1152, heads: 10, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-32k', vocab: 32768, mtp: 1, lr: 8e-4, batchTokens: 262144 },
+  { targetParams: 1_000_000_000, preset: '1b', layers: 25, width: 1664, heads: 14, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 1, lr: 5e-4, batchTokens: 262144 },
+  { targetParams: 2_000_000_000, preset: '1b', layers: 30, width: 2176, heads: 17, kvHeads: 2, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-49k', vocab: 49152, mtp: 0, lr: 4e-4, batchTokens: 524288 },
+  { targetParams: 3_000_000_000, preset: '3b', layers: 30, width: 2560, heads: 20, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 3e-4, batchTokens: 524288 },
+  { targetParams: 4_000_000_000, preset: '3b', layers: 35, width: 2816, heads: 22, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2.5e-4, batchTokens: 524288 },
+  { targetParams: 7_000_000_000, preset: '7b', layers: 40, width: 3584, heads: 28, kvHeads: 4, headDim: 128, ffnRatio: 3.0, tokeniser: 'byte-bpe-65k', vocab: 65536, mtp: 0, lr: 2e-4, batchTokens: 1048576 },
 ];
 
 export function countGdnNopeParams(
@@ -328,7 +320,6 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
   let vocab: number;
   let mtp: number;
   let lr: number;
-  let muonLr: number;
   let batchTokens: number;
 
   const exactAnchor = HULL_ANCHORS.find((a) => Math.abs(clamped - a.targetParams) / a.targetParams <= 0.03);
@@ -343,7 +334,6 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     vocab = exactAnchor.vocab;
     mtp = exactAnchor.mtp;
     lr = exactAnchor.lr;
-    muonLr = exactAnchor.muonLr;
     batchTokens = exactAnchor.batchTokens;
   } else {
     let lo = HULL_ANCHORS[0];
@@ -369,7 +359,6 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     ffnRatio = 3.0;
     mtp = clamped <= 1_100_000_000 ? 1 : 0;
     lr = Number(Math.exp(Math.log(lo.lr) + t * (Math.log(hi.lr) - Math.log(lo.lr))).toFixed(5));
-    muonLr = Number(Math.exp(Math.log(lo.muonLr) + t * (Math.log(hi.muonLr) - Math.log(lo.muonLr))).toFixed(4));
     batchTokens =
       clamped < 200_000_000 ? 131072 : clamped < 1_500_000_000 ? 262144 : clamped < 5_000_000_000 ? 524288 : 1048576;
 
@@ -428,7 +417,7 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     hardwareHint,
     q4Mb,
     bf16Mb,
-    rationale: `Deep-and-thin 4:1 Gated DeltaNet (neg-eigval, hd=128) + Gated NoPE (${layers}L × ${width}w, Softplus Attn-Gate, Value Residual, SwiGLU, RMSNorm, QK-Norm${mtp ? ', MTP-1' : ''}) trained with AdamW + Muon — full 128-dim GDN associative state, ~5× smaller KV cache, FP8 %128 alignment, and zero RoPE decay at 8k+ context.`,
+    rationale: `Deep-and-thin 4:1 Gated DeltaNet (neg-eigval, hd=128) + Gated NoPE (${layers}L × ${width}w, Softplus Attn-Gate, Value Residual, SwiGLU, RMSNorm, QK-Norm${mtp ? ', MTP-1' : ''}) trained with AdamW, as Ned Kelly 100M was (Muon tied with AdamW in his bake-off, so the simpler optimiser stayed) — full 128-dim GDN associative state, ~5× smaller KV cache, every width a multiple of 128, and no position encoding to stretch at 8k+ context.`,
     model: {
       family: 'gpt',
       preset,
@@ -450,20 +439,13 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
       ...(mtp > 0 ? { mtp } : {}),
     },
     optim: {
-      name: 'adamw+muon',
+      name: 'adamw',
       lr,
       betas: [0.9, 0.95],
       weight_decay: 0.1,
       grad_clip: 1.0,
       batch_tokens: batchTokens,
       schedule: 'wsd-slope',
-      muon: {
-        lr: muonLr,
-        momentum: 0.95,
-        weight_decay: 0.01,
-        rms_match: true,
-        decoupled_wd: true,
-      },
     },
   };
 }
@@ -510,9 +492,9 @@ function niceTokens(raw: number): number {
 }
 
 function peerReferenceForSize(params: number): string {
-  if (params < 200_000_000) return 'SmolLM2-135M · MobileLLM-125M · Ned Kelly 100M';
+  if (params < 200_000_000) return 'SmolLM2-135M · MobileLLM-125M (Ned Kelly 100M was pretrained on 65B)';
   if (params < 420_000_000) return 'SmolLM2-360M · Gemma 3-270M';
-  if (params < 850_000_000) return 'Qwen3-0.6B · Fred Emery 500M (Decision 562)';
+  if (params < 850_000_000) return 'Qwen3-0.6B';
   if (params < 2_200_000_000) return 'Gemma 3-1B · OLMo 2-1B · Llama 3.2-1B';
   if (params < 5_000_000_000) return 'Gemma 3-4B · Phi-4-mini · Llama 3.2-3B';
   return 'OLMo 2-7B · Mistral 7B · Qwen2.5-7B';
@@ -522,6 +504,11 @@ export function competitiveTokenBudgets(params: number): Record<Exclude<TokenReg
   const p = Math.max(MIN_TARGET_PARAMS, Math.min(MAX_TARGET_PARAMS, Math.round(params)));
   const compTpp = Math.round(interpTpp(p, 1));
   const frontTpp = Math.round(interpTpp(p, 2));
+  const compTokens = niceTokens(p * compTpp);
+  const frontTokens = niceTokens(p * frontTpp);
+  // badges show the ratio of the rounded budget actually used, so they match the summary below the cards
+  const compShown = Math.round(compTokens / p);
+  const frontShown = Math.round(frontTokens / p);
   const peers = peerReferenceForSize(p);
   return {
     chinchilla: {
@@ -536,18 +523,18 @@ export function competitiveTokenBudgets(params: number): Record<Exclude<TokenReg
     competitive: {
       id: 'competitive',
       label: 'Competitive (Recommended)',
-      badge: `${compTpp.toLocaleString()} tok / param`,
-      tokensPerParam: compTpp,
-      tokens: niceTokens(p * compTpp),
+      badge: `${compShown.toLocaleString()} tok / param`,
+      tokensPerParam: compShown,
+      tokens: compTokens,
       peers,
       note: 'Pragmatic inference-optimal target calibrated so this model size competes with current world leaders.',
     },
     frontier: {
       id: 'frontier',
       label: 'Frontier Overtrain',
-      badge: `${frontTpp.toLocaleString()} tok / param`,
-      tokensPerParam: frontTpp,
-      tokens: niceTokens(p * frontTpp),
+      badge: `${frontShown.toLocaleString()} tok / param`,
+      tokensPerParam: frontShown,
+      tokens: frontTokens,
       peers,
       note: 'Heavy overtraining (Sardana et al. 2024 / SmolLM2 / OLMo 2 scale) for maximum quality per parameter at inference.',
     },
