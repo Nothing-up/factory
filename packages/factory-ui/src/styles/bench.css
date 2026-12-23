@@ -4,9 +4,10 @@
   --bench-brass: #c9a24a;
   --bench-cream: #e8dcc4;
   --bench-sand: #a8977a;
-  --bench-dim: #6b5628;
+  --bench-dim: #9e8b67; /* 5.9:1 on the bench; it is only ever small text */
   --bench-line: rgba(201, 162, 74, 0.18);
   max-width: 1040px;
+  width: 100%; min-width: 0; /* a grid item: the readout's one long line must not widen the page */
   margin: 0 auto;
   padding: 48px 24px 96px;
   color: var(--bench-cream);
@@ -16,7 +17,7 @@
 .bench-head { border-bottom: 1px solid var(--bench-line); padding-bottom: 18px; margin-bottom: 34px; }
 .bench-kicker {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--bench-brass);
+  font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--bench-brass);
 }
 .bench-head h1 {
   font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 40px;
@@ -41,7 +42,7 @@
 .bench-class:hover { border-color: rgba(201, 162, 74, 0.45); }
 .bench-class[aria-pressed='true'] { border-color: var(--bench-brass); background: rgba(201, 162, 74, 0.08); }
 .bench-class strong { display: block; font-size: 16px; margin-bottom: 4px; }
-.bench-class span { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: var(--bench-sand); letter-spacing: 0.06em; }
+.bench-class span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-sand); letter-spacing: 0.06em; }
 .bench-class em { display: block; margin-top: 8px; font-style: normal; font-size: 11.5px; color: var(--bench-sand); }
 
 .bench-wings { display: grid; gap: 12px; }
@@ -73,10 +74,10 @@
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
   display: flex; flex-wrap: nowrap; gap: 14px; align-items: center; justify-content: space-between;
 }
-.bench-facts { display: flex; gap: 18px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.bench-facts { min-width: 0; display: flex; gap: 18px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
 .bench-fact { display: grid; gap: 1px; white-space: nowrap; }
 .bench-fact b { font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; color: #fff8ec; font-weight: 500; }
-.bench-fact span { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bench-dim); }
+.bench-fact span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bench-dim); }
 @media (max-width: 900px) {
   .bench-readout { flex-wrap: wrap; gap: 10px; }
 }
@@ -89,7 +90,7 @@
 
 .bench-error { color: #e2a08d; font-size: 13px; line-height: 1.5; margin: 10px 0 0; }
 .bench-ok { color: #8fb573; font-size: 13px; line-height: 1.5; margin: 10px 0 0; }
-.bench-note { color: #6b5628; font-size: 11.5px; line-height: 1.55; margin-top: 10px; }
+.bench-note { color: var(--bench-dim); font-size: 11.5px; line-height: 1.55; margin-top: 10px; }
 
 /* The fourth starting point: not a class, a way of beginning. */
 .bench-scratch { border-style: dashed; }
@@ -104,7 +105,7 @@
 .bench-ships ul { list-style: none; margin: 12px 0 0; padding: 0; }
 .bench-ships li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(201, 162, 74, 0.12); }
 .bench-ships li b { font-weight: 500; color: #e8dcc4; font-size: 13.5px; }
-.bench-ships li span { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: #6b5628; letter-spacing: 0.05em; }
+.bench-ships li span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-dim); letter-spacing: 0.05em; }
 .bench-ships li button { background: none; border: 0; color: #8b7a5e; font-size: 11px; cursor: pointer; text-decoration: underline; }
 .bench-ships li button:hover { color: #e2a08d; }
 
@@ -152,8 +153,8 @@
 .bench-class-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
 .bench-class-top strong { margin-bottom: 0; }
 .bench-badge {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; font-weight: 600;
-  letter-spacing: 0.08em; color: var(--bench-brass); padding: 2px 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.065em; color: var(--bench-brass); padding: 2px 7px;
   border: 1px solid rgba(201, 162, 74, 0.35); background: rgba(201, 162, 74, 0.07); white-space: nowrap;
 }
 
@@ -187,7 +188,7 @@
 }
 .bench-licence-row p { margin: 0; color: var(--bench-sand); line-height: 1.45; }
 .bench-licence-id strong { display: block; color: var(--bench-cream); font-size: 12.5px; }
-.bench-licence-id span { font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--bench-brass); }
+.bench-licence-id span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-brass); }
 .bench-licence-held { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(226, 160, 141, 0.25); }
 .bench-licence-row.is-excluded .bench-licence-id strong,
 .bench-licence-row.is-excluded .bench-licence-id span { color: #e2a08d; }
@@ -199,7 +200,7 @@
 }
 .bench-summary-strip > div { display: grid; gap: 2px; }
 .bench-summary-strip b { font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: #fff8ec; font-weight: 500; }
-.bench-summary-strip span { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bench-sand); }
+.bench-summary-strip span { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--bench-sand); }
 .bench-muted { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-dim); }
 
 .bench-wings-cards { display: grid; gap: 12px; }
@@ -218,7 +219,7 @@
 
 .bench-shelf-breakdown { margin-top: 10px; display: grid; gap: 10px; }
 .bench-shelf-group { display: grid; gap: 6px; }
-.bench-shelf-tag { font-family: ui-monospace, Menlo, monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.bench-shelf-tag { font-family: ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; }
 .bench-shelf-tag.ok { color: #8fb573; }
 .bench-shelf-tag.held { color: #e2a08d; }
 .bench-shelf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -254,7 +255,7 @@
 }
 .bench-stage-card strong { display: block; font-size: 13.5px; color: #fff8ec; margin-bottom: 3px; }
 .bench-stage-card span {
-  display: block; font-family: ui-monospace, Menlo, monospace; font-size: 10.5px;
+  display: block; font-family: ui-monospace, Menlo, monospace; font-size: 11px;
   color: var(--bench-brass); letter-spacing: 0.05em; margin-bottom: 6px;
 }
 .bench-stage-card p { margin: 0; font-size: 11.5px; color: var(--bench-sand); line-height: 1.45; }
@@ -283,11 +284,11 @@
 .bench-train-btn:hover { background: #dfc06f; }
 .bench-train-btn:disabled { opacity: 0.55; cursor: wait; }
 .bench-pill-free {
-  font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: #8fb573;
+  font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #8fb573;
   border: 1px solid rgba(143, 181, 115, 0.4); padding: 1px 7px; background: rgba(143, 181, 115, 0.08);
 }
 .bench-pill-paid {
-  font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: var(--bench-brass);
+  font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-brass);
   border: 1px solid rgba(201, 162, 74, 0.4); padding: 1px 7px; background: rgba(201, 162, 74, 0.08);
 }
 
@@ -362,7 +363,7 @@
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
 .bench-tok-metric-top span {
-  font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--bench-sand);
+  font-size: 11px; letter-spacing: 0.095em; text-transform: uppercase; color: var(--bench-sand);
 }
 .bench-tok-metric strong {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15.5px;
@@ -375,7 +376,7 @@
 .bench-delta-pos,
 .bench-delta-neg,
 .bench-delta-neutral {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
   font-weight: 600; padding: 1px 6px; white-space: nowrap;
 }
 .bench-delta-pos {
@@ -517,8 +518,8 @@
 }
 .try-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.11em;
   text-transform: uppercase;
   color: var(--bench-sand);
 }
@@ -599,6 +600,7 @@
 .try-settings-drawer :is(select,[data-slot="select-trigger"]):focus-visible,
 .bench-tool:focus-visible,
 .bench-sail:focus-visible,
+.bench-facts:focus-visible,
 .bench-class:focus-visible {
   outline: 1.5px solid var(--bench-brass);
   outline-offset: 2px;
@@ -641,8 +643,8 @@
   align-items: center;
   gap: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: #8b7a5e;
 }
@@ -663,7 +665,7 @@
 }
 .try-payoff-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 7px;
   color: #8fb573;
   border: 1px solid rgba(143, 181, 115, 0.45);
@@ -759,7 +761,7 @@
 }
 .exp-arm-sub {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--bench-brass);
   white-space: nowrap;
   overflow: hidden;
@@ -789,7 +791,7 @@
 }
 .exp-arm-hint {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--bench-brass);
   flex-shrink: 0;
 }
@@ -898,8 +900,8 @@
 }
 .try-cmd-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--bench-dim);
 }
@@ -914,7 +916,7 @@
   color: var(--bench-sand);
   padding: 2px 7px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   cursor: pointer;
 }
 .try-cmd-tab[aria-pressed='true'] {
@@ -950,7 +952,7 @@
   color: var(--bench-brass);
   padding: 4px 9px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0.05em;
   cursor: pointer;
   flex-shrink: 0;
@@ -988,8 +990,8 @@
 }
 .lf-cost-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.065em;
   text-transform: uppercase;
   color: #8fb573;
   border: 1px solid rgba(143, 181, 115, 0.35);
@@ -1045,8 +1047,8 @@
 }
 .lf-tab-tag {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.09em;
+  font-size: 11px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--bench-dim);
   border: 1px solid rgba(201, 162, 74, 0.2);
@@ -1122,7 +1124,7 @@
   border: 1px solid rgba(201, 162, 74, 0.45);
   color: var(--bench-brass);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   flex-shrink: 0;
 }
 .lf-cmd-box {
@@ -1220,8 +1222,8 @@
 }
 .lf-details-grid dt {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--bench-brass);
   margin-bottom: 4px;
@@ -1391,9 +1393,9 @@
 }
 .ss-arch-metric span {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 9.5px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.075em;
   color: var(--bench-dim);
 }
 .ss-arch-metric b {
@@ -1403,7 +1405,7 @@
 }
 .ss-arch-metric small {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--bench-sand);
 }
 .ss-arch-note {
@@ -1415,8 +1417,8 @@
 
 .ss-sublabel {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.125em;
   text-transform: uppercase;
   color: var(--bench-brass);
   margin-bottom: 10px;
@@ -1519,7 +1521,7 @@
 
 .ss-pill {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.05em;
   padding: 3px 8px;
   border: 1px solid transparent;
@@ -1575,7 +1577,7 @@
 }
 .ss-room-tok {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--bench-dim);
 }
 .ss-bookcases-grid {
@@ -1615,16 +1617,16 @@
 }
 .ss-bc-info small {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--bench-sand);
 }
 .ss-domain-dot,
 .ss-pin-dot {
   font-style: normal;
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 9px;
+  font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   padding: 1px 5px;
   border: 1px solid rgba(201, 162, 74, 0.4);
   color: var(--bench-brass);
@@ -1638,7 +1640,7 @@
   border: 1px solid var(--bench-line);
   background: transparent;
   color: var(--bench-sand);
-  font-size: 10.5px;
+  font-size: 11px;
   padding: 2px 7px;
   cursor: pointer;
 }
@@ -1672,7 +1674,7 @@
 }
 .ss-ctrl-chip {
   font-family: ui-monospace, Menlo, monospace;
-  font-size: 10.5px;
+  font-size: 11px;
   padding: 2px 7px;
   border: 1px solid rgba(201, 162, 74, 0.28);
   background: rgba(201, 162, 74, 0.06);

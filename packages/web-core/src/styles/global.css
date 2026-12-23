@@ -16,7 +16,7 @@
   --serif-book: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
   /* Type steps beyond the base seven: 2xs for dense labels, 3xl and 4xl for display numerals and glyphs, console for the chat's
      reading size, card-1..3 for the miniature playing cards' own text (a card rear is a few dozen pixels wide). */
-  --fs-2xs: 10px; --fs-3xl: 28px; --fs-4xl: 36px; --fs-console: 15.5px; --fs-card-1: 6.5px; --fs-card-2: 8px; --fs-card-3: 9px;
+  --fs-2xs: 11px; --fs-3xl: 28px; --fs-4xl: 36px; --fs-console: 15.5px; --fs-card-1: 6.5px; --fs-card-2: 8px; --fs-card-3: 9px;
   /* Weights: four, no others. */
   --fw-normal: 400; --fw-medium: 500; --fw-semi: 600; --fw-bold: 700;
   /* The carving (19 November, styles/carving.css; UI.md, "The carving"): the display face of a carved page's titles
@@ -2332,7 +2332,7 @@ ol.goaltext { padding-inline-start: 22px; }
   :where(.uiselect[data-disabled]) { opacity: .5; cursor: not-allowed; }
   :where(.uiselect > [data-slot="select-value"]) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-.uiselectcaret { color: var(--brass-dim); flex: none; font-size: .85em; }
+.uiselectcaret { color: var(--brass-dim); flex: none; font-size: max(11px, .85em); }
 .uiselectlist { z-index: var(--z-popover, 120); min-width: var(--anchor-width); max-height: min(360px, var(--available-height));
   display: flex; flex-direction: column; padding: 4px; background: var(--wood-black); color: var(--parchment);
   border: 1px solid var(--brass-dim); border-radius: 2px; box-shadow: 0 14px 34px -10px var(--black); font-size: var(--fs-md); }

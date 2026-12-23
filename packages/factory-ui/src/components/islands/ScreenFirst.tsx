@@ -58,7 +58,7 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
           <span
             style={{
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-              fontSize: 10,
+              fontSize: 11,
               letterSpacing: '0.22em',
               textTransform: 'uppercase',
               color: '#c9a24a',

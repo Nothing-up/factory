@@ -104,12 +104,12 @@
 .pp-signed { display: grid; gap: 2px; text-align: end; font-style: italic; font-size: var(--fs-xs); color: var(--pp-ink-2); }
 .pp-hashbtn { all: unset; cursor: pointer; font-family: var(--mono, ui-monospace, monospace); font-style: normal; font-size: var(--fs-xs); color: var(--pp-ink); text-decoration: underline dotted; }
 .pp-hashbtn:focus-visible { outline: 1px solid var(--pp-red); outline-offset: 2px; }
-.pp-full { font-family: var(--mono, ui-monospace, monospace); font-style: normal; font-size: 10px; max-width: 24ch; overflow-wrap: anywhere; color: var(--pp-ink); }
+.pp-full { font-family: var(--mono, ui-monospace, monospace); font-style: normal; font-size: 11px; max-width: 24ch; overflow-wrap: anywhere; color: var(--pp-ink); }
 .pp-seal { flex: none; display: grid; justify-items: center; gap: 2px; margin: 0; }
 .pp-seal img { width: 96px; height: 96px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)) saturate(.92); transform: rotate(-6deg); }
 .pp-motto { font-family: var(--font-display); font-style: italic; font-size: .7rem; letter-spacing: .04em; color: var(--pp-ink-2); white-space: nowrap; }
 .pp-fine { margin: 0; padding-top: 6px; border-top: 1px solid var(--pp-ink-2); font-size: var(--fs-xs); font-style: italic; line-height: 1.4; color: var(--pp-ink-2); }
-.pp-fine code { font-style: normal; font-size: 10.5px; color: var(--pp-ink); }
+.pp-fine code { font-style: normal; font-size: 11px; color: var(--pp-ink); }
 
 .passport-doc.compact .pp-title { font-size: 1.6rem; }
 .passport-doc.compact .pp-frame { padding: 14px 16px 10px; gap: 9px; }

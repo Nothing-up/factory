@@ -398,7 +398,7 @@ export function HullSelectorSection({
             <code
               key={tok}
               style={{
-                fontSize: 10.5,
+                fontSize: 11,
                 padding: '2px 6px',
                 border: '1px solid rgba(201, 162, 74, 0.25)',
                 background: 'rgba(201, 162, 74, 0.06)',

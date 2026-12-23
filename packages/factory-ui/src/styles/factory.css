@@ -242,7 +242,7 @@
   display: grid; place-items: center; gap: 1px;
   cursor: help;
 }
-.ff-layer-idx { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.ff-layer-idx { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .ff-layer-lbl { font-family: var(--mono); font-size: var(--fs-xs); font-weight: 600; }
 .ff-layer-gdn { background: color-mix(in srgb, var(--good) 14%, var(--panel)); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
 .ff-layer-attn { background: color-mix(in srgb, var(--brass) 18%, var(--panel)); border-color: var(--brass-dim); }

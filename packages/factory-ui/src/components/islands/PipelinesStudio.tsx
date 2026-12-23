@@ -11,6 +11,7 @@ import { useFactoryPipelines } from '../../lib/hooks/useFactoryWorkflows';
 import '../../styles/bench.css';
 import { Select } from '../ui/select';
 import { PipelinesSavedSection, PipelinesYamlPanel } from '../factory/PipelinesSavedSection';
+import { BenchFacts } from '../factory/BenchFacts';
 
 import {
   formatTokens,
@@ -908,7 +909,7 @@ export default function PipelinesStudio() {
 
       {/* STICKY ACTION READOUT */}
       <div className="bench-readout">
-        <div className="bench-facts">
+        <BenchFacts label="Pipeline summary">
           <div className="bench-fact">
             <b>{region || 'Custom'}</b>
             <span>{vertical} · {wing}</span>
@@ -925,7 +926,7 @@ export default function PipelinesStudio() {
             <b>{visibility}</b>
             <span>{bucketMode === 'byo' ? 'BYO HF bucket' : 'Managed HF bucket'}</span>
           </div>
-        </div>
+        </BenchFacts>
 
         <div className="bench-actions">
           {needsLogin ? (

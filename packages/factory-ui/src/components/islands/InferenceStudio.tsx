@@ -429,6 +429,9 @@ function InferenceStudio() {
             </div>
             <pre
               data-testid="openshell-policy-yaml"
+              role="region"
+              aria-label="openshell-policy.yaml"
+              tabIndex={0}
               style={{
                 margin: 0,
                 padding: 14,
@@ -455,6 +458,9 @@ function InferenceStudio() {
             </div>
             <pre
               data-testid="openshell-cli"
+              role="region"
+              aria-label="OpenShell launch commands"
+              tabIndex={0}
               style={{
                 margin: 0,
                 padding: 14,

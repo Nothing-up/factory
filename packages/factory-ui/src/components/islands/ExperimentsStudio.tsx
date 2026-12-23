@@ -12,6 +12,7 @@ import { Select } from '../ui/select';
 import { Tip } from '../ui/tooltip';
 import { ExperimentsQueueSection } from '../factory/ExperimentsQueueSection';
 import { SailConfirmModal } from '../factory/SailConfirmModal';
+import { BenchFacts } from '../factory/BenchFacts';
 
 import {
   CLOUD_CLASSES,
@@ -1333,7 +1334,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
           </div>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <div className="bench-facts">
+          <BenchFacts label="Experiment summary">
             <div className="bench-fact">
               <b>{activeGoal.experimentType}</b>
               <span>Experiment</span>
@@ -1350,7 +1351,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
               <b>${hardCapUsd}.00 cap</b>
               <span>Hard Stop</span>
             </div>
-          </div>
+          </BenchFacts>
           {confirmOpen ? (
             <SailConfirmModal
               variant="inline"

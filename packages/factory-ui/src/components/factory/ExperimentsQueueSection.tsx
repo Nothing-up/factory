@@ -349,7 +349,7 @@ export function ExperimentsQueueSection({
                           style={{
                             padding: '2px 7px',
                             borderRadius: 999,
-                            fontSize: 10.5,
+                            fontSize: 11,
                             fontWeight: 700,
                             letterSpacing: '0.04em',
                             background: isFailedPhase ? 'rgba(239, 68, 68, 0.25)' : 'rgba(16, 185, 129, 0.25)',
@@ -390,7 +390,7 @@ export function ExperimentsQueueSection({
                                   padding: '1px 6px',
                                   borderRadius: 4,
                                   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                                  fontSize: 10.5,
+                                  fontSize: 11,
                                   fontWeight: cur ? 700 : 500,
                                   background: cur ? 'rgba(52, 211, 153, 0.28)' : done ? 'rgba(52, 211, 153, 0.12)' : 'rgba(255, 255, 255, 0.05)',
                                   color: cur ? '#ecfdf5' : done ? '#6ee7b7' : '#8b9c94',
@@ -445,7 +445,7 @@ export function ExperimentsQueueSection({
                       style={{
                         padding: '2px 7px',
                         borderRadius: 999,
-                        fontSize: 10.5,
+                        fontSize: 11,
                         fontWeight: 700,
                         letterSpacing: '0.04em',
                         background: liveCoordinator && !liveCoordinator.active ? 'rgba(245, 158, 11, 0.2)' : 'rgba(201, 162, 74, 0.2)',

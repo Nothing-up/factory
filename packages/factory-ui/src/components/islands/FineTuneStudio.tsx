@@ -14,6 +14,7 @@ import '../../styles/bench.css';
 import '../../styles/ftmethods.css';
 import { Select } from '../ui/select';
 import { Tip } from '../ui/tooltip';
+import { BenchFacts } from '../factory/BenchFacts';
 
 import {
   NOTHINGUP_BASES,
@@ -894,7 +895,7 @@ export default function FineTuneStudio() {
 
       {/* COMPACT SINGLE-ROW STICKY READOUT */}
       <div className="bench-readout">
-        <div className="bench-facts">
+        <BenchFacts label="Fine-tune summary">
           <div className="bench-fact">
             <b>{baseLane === 'nothingup' ? activeNuBase.label : hfInput}</b>
             <span>Base</span>
@@ -923,7 +924,7 @@ export default function FineTuneStudio() {
             <b>${activePriceUsd.toFixed(2)}</b>
             <span>Est. Quote</span>
           </div>
-        </div>
+        </BenchFacts>
         <button
           type="button"
           className="bench-sail"

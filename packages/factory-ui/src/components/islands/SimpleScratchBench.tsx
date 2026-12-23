@@ -38,6 +38,7 @@ import {
   type RegisterReply,
 } from '../../lib/beginnerBenchModel';
 import { readFactoryDraft, writeFactoryDraft } from '../../lib/factoryDraft';
+import { BenchFacts } from '../factory/BenchFacts';
 import {
   allocateLibrary,
   buildSimpleScratchSpec,
@@ -1155,7 +1156,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
 
       {/* STICKY PREFLIGHT READOUT */}
       <div className="bench-readout">
-        <div className="bench-facts">
+        <BenchFacts label="Training run summary">
           <div className="bench-fact">
             <b>{formatWeightCount(hull.actualParams)}</b>
             <span>{hull.model.layers}L × {hull.model.width}w GDN+NoPE</span>
@@ -1188,7 +1189,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
             <b>{composing ? '…' : compose ? 'ready' : composeFailed ? 'estimate' : '—'}</b>
             <span>{!composing && !compose && composeFailed ? 'server check failed' : 'preflight'}</span>
           </div>
-        </div>
+        </BenchFacts>
 
         {needsMoreCredits ? (
           <a className="bench-sail" href={buyCreditsHref} style={{ textDecoration: 'none' }}>
