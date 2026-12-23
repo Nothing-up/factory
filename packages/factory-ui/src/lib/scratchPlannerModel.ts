@@ -1157,6 +1157,23 @@ const TIER_META: Record<ComputeTierKey, { id: ComputeTierKey; label: string; bad
   },
 };
 
+// The per-card TFLOPs below are what each card could do. A real voyage gets less: Ned Kelly 100M's Stage 1 (Charter v12,
+// 4× RTX 5090 on bid at about $2.04/h) cost about $16.70 for its first 10B tokens, about 340k tokens/s once boots, slow
+// hosts (good boxes ran 400-418k, others 250-318k), saves and evals are counted. Every tier is scaled by what that run
+// measured against what the table promised for it (4 × 88 TFLOPs). Mirrors scratch_planner.MEASURED_EFFICIENCY.
+export const NED_MEASURED_TOK_S = 340_000;
+const NED_HULL_PARAMS = 101_200_000; // the planner's 100M hull
+export const MEASURED_EFFICIENCY = (NED_MEASURED_TOK_S * 6 * NED_HULL_PARAMS) / (4 * 88e12);
+
+/** Ned Kelly's pretraining split (Charter v12: 40.0B at 2k, 16.8B at 4k, 8.0B at 8k of 64.8B). Mirrors scratch_planner.STAGE_SHARES. */
+export const STAGE_SHARES: readonly [number, number, number] = [0.62, 0.26, 0.12];
+
+/** Cumulative `until_tokens` of the three pretraining stages for `totalTokens`. */
+export function stageBounds(totalTokens: number): [number, number, number] {
+  const t3 = Math.round(totalTokens);
+  return [Math.round(t3 * STAGE_SHARES[0]), Math.round(t3 * (STAGE_SHARES[0] + STAGE_SHARES[1])), t3];
+}
+
 function hardwareForSizeTier(
   params: number,
   tier: ComputeTierKey,
@@ -1194,7 +1211,7 @@ export function computeContinuousScratchQuotes(
   const flopsPerTok = 6.0 * Math.max(1, params);
   const tiers: ComputeTierQuote[] = (['economy', 'balanced', 'fast'] as const).map((tId) => {
     const [gpu, cards, offerType, dph, effTflopsCard] = hardwareForSizeTier(params, tId);
-    const clusterFlops = cards * effTflopsCard * 1e12;
+    const clusterFlops = cards * effTflopsCard * 1e12 * MEASURED_EFFICIENCY;
     const tokPerSec = Math.max(1, Math.round(clusterFlops / flopsPerTok));
     const trainHrs = targetTokens / tokPerSec / 3600 + 0.6;
     const trainUsd = Math.round(trainHrs * dph * 100) / 100;
@@ -1252,9 +1269,7 @@ export function buildSimpleScratchSpec(opts: {
   selectedQuote: ComputeTierQuote;
   userPacks?: string[];
 }): Record<string, unknown> {
-  const t1 = Math.round(opts.targetTokens * 0.8);
-  const t2 = Math.round(opts.targetTokens * 0.9);
-  const t3 = Math.round(opts.targetTokens);
+  const [t1, t2, t3] = stageBounds(opts.targetTokens);
   const toolCalling = opts.toolCalling ?? true;
   const reasoning = opts.reasoning ?? true;
   const symbols = controlTokensFor(opts.controlTokenStandard ?? 'nothingup-qwen3', {

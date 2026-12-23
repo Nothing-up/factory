@@ -335,7 +335,7 @@ export const HULL_OPTIONS: readonly HullOption[] = [
 export const THREE_STAGE_PHASES: readonly Record<string, unknown>[] = [
   {
     name: 'pretrain',
-    until_frac: 0.8,
+    until_frac: 0.62, // Ned Kelly's split, 62 / 26 / 12 (scratchPlannerModel STAGE_SHARES)
     save_checkpoint: true,
     context: 2048,
     positions: 'nope',
@@ -349,7 +349,7 @@ export const THREE_STAGE_PHASES: readonly Record<string, unknown>[] = [
   },
   {
     name: 'midtrain_aims',
-    until_frac: 0.9,
+    until_frac: 0.88,
     save_checkpoint: true,
     context: 4096,
     positions: 'nope',

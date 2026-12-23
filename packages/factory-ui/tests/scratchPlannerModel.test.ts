@@ -4,6 +4,7 @@ import {
   buildSimpleScratchSpec,
   competitiveTokenBudgets,
   computeContinuousScratchQuotes,
+  stageBounds,
   controlTokensFor,
   detectControlTokenStandard,
   OFFLINE_LIBRARY_TREE,
@@ -108,5 +109,13 @@ describe('Simple Scratch planner (100M -> 7B)', () => {
     expect(harmony).toContain('<|call|>');
     expect(harmony).toContain('<|channel|>analysis');
     expect(detectControlTokenStandard(harmony)).toBe('harmony');
+  });
+  it('quotes a 100M balanced run at Ned Kelly\'s measured rate and splits stages 62/26/12', () => {
+    const hull = synthesizeHull(100e6);
+    const q = computeContinuousScratchQuotes(hull.actualParams, 100e9, 'balanced').selected_quote;
+    expect(Math.abs(q.tok_per_sec - 340_000)).toBeLessThan(5_000);
+    expect(q.total_usd).toBeGreaterThan(160);
+    expect(q.total_usd).toBeLessThan(175);
+    expect(stageBounds(100e9)).toEqual([62e9, 88e9, 100e9]);
   });
 });

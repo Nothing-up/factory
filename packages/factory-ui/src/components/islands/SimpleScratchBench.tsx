@@ -44,6 +44,9 @@ import {
   CAPABILITY_PURPOSES,
   competitiveTokenBudgets,
   computeContinuousScratchQuotes,
+  NED_MEASURED_TOK_S,
+  STAGE_SHARES,
+  stageBounds,
   controlTokensFor,
   DOMAIN_TAGS,
   formatParamSize,
@@ -466,9 +469,11 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
   const buyCreditsHref = `${credits.buy_credits_url}?topup=${topupAmount}`;
   const loginNextHref = '/login?next=/factory/scratch?mode=simple';
 
-  const stage1Toks = Math.round(targetTokens * 0.8);
-  const stage2Toks = Math.round(targetTokens * 0.1);
-  const stage3Toks = targetTokens - stage1Toks - stage2Toks;
+  const [stage1End, stage2End] = stageBounds(targetTokens);
+  const stage1Toks = stage1End;
+  const stage2Toks = stage2End - stage1End;
+  const stage3Toks = targetTokens - stage2End;
+  const stagePct = STAGE_SHARES.map((f) => Math.round(f * 100));
 
   return (
     <div className="bench" data-testid="simple-scratch-bench">
@@ -1042,19 +1047,19 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         <div className="bench-stages-grid" style={{ marginBottom: 20 }}>
           <div className="bench-stage-card">
             <strong>Stage 1 · Foundation</strong>
-            <span>2,048 context · {formatTokenCount(stage1Toks)} tokens (80%)</span>
+            <span>2,048 context · {formatTokenCount(stage1Toks)} tokens ({stagePct[0]}%)</span>
             <p>
               Atomic span packing across your matched Library wings &amp; bookcases (<code>wsd-slope</code>, LR 1.0 → 0.85×).
             </p>
           </div>
           <div className="bench-stage-card">
             <strong>Stage 2 · Mid-Context</strong>
-            <span>4,096 context · {formatTokenCount(stage2Toks)} tokens (10%)</span>
+            <span>4,096 context · {formatTokenCount(stage2Toks)} tokens ({stagePct[1]}%)</span>
             <p>Longer technical books, codebases &amp; domain shelves (spans ≥ 2k + 30% short replay, LR 0.85 → 0.45×).</p>
           </div>
           <div className="bench-stage-card">
             <strong>Stage 3 · Long Anneal</strong>
-            <span>8,192 context · {formatTokenCount(stage3Toks)} tokens (10%)</span>
+            <span>8,192 context · {formatTokenCount(stage3Toks)} tokens ({stagePct[2]}%)</span>
             <p>8k long-document synthesis, conversation &amp; calibrated restraint cooldown (spans ≥ 4k, LR 0.45 → 0.10×).</p>
           </div>
         </div>
@@ -1091,6 +1096,13 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
             );
           })}
         </div>
+
+        <p className="said" style={{ margin: '10px 0 0' }}>
+          Quotes are calibrated on Ned Kelly 100M&apos;s real Stage 1: about{' '}
+          {Math.round(NED_MEASURED_TOK_S / 1000)}k tokens a second on 4× RTX 5090 once boots, slower machines, saves
+          and evaluations are counted (about $1.67 per billion tokens at his size). Other sizes and GPUs are scaled by
+          the same measured efficiency, and the stage split follows his 62 / 26 / 12.
+        </p>
 
         <div className="bench-credit-bar">
           {credits.logged_in ? (
