@@ -151,12 +151,12 @@ fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invo
   let h = wid.x;
   if (h >= ag_p.H) { return; }
   let d = lid.x;
-  let active = d < ag_p.hd;
+  let in_bounds = d < ag_p.hd;
   let g_ratio = ag_p.H / ag_p.KV;
   let kvh = h / g_ratio;
   let scale = inverseSqrt(f32(ag_p.hd));
   var q_val = 0.0;
-  if (active) {
+  if (in_bounds) {
     q_val = ag_q[h * ag_p.hd + d];
   }
   let kv_stride = ag_p.KV * ag_p.hd;
@@ -167,7 +167,7 @@ fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invo
 
   for (var s = 0u; s < ag_p.seq_len; s = s + 1u) {
     var k_val = 0.0;
-    if (active) {
+    if (in_bounds) {
       k_val = ag_kcache[s * kv_stride + kvh * ag_p.hd + d];
     }
     ag_red[d] = q_val * k_val;
@@ -188,7 +188,7 @@ fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invo
     if (s == 0u) {
       mx = sc;
       tot = 1.0;
-      if (active) {
+      if (in_bounds) {
         acc = ag_vcache[s * kv_stride + kvh * ag_p.hd + d];
       }
     } else {
@@ -196,7 +196,7 @@ fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invo
       let alpha = exp(mx - new_mx);
       let w = exp(sc - new_mx);
       tot = tot * alpha + w;
-      if (active) {
+      if (in_bounds) {
         let v_val = ag_vcache[s * kv_stride + kvh * ag_p.hd + d];
         acc = acc * alpha + w * v_val;
       }
@@ -204,7 +204,7 @@ fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invo
     }
   }
 
-  if (active) {
+  if (in_bounds) {
     var out_val = acc / tot;
     if (ag_p.use_softplus == 1u) {
       let g_in = ag_gate[h * ag_p.hd + d];
@@ -244,12 +244,12 @@ fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   if (h >= dn_p.H) { return; }
   let d = lid.x;
   let D = dn_p.D;
-  let active = d < D;
+  let in_bounds = d < D;
   let inner = dn_p.H * D;
   var q_raw = 0.0;
   var k_raw = 0.0;
   var v_val = 0.0;
-  if (active) {
+  if (in_bounds) {
     q_raw = dn_qkv[h * D + d];
     k_raw = dn_qkv[inner + h * D + d];
     v_val = dn_qkv[2u * inner + h * D + d];
@@ -267,7 +267,7 @@ fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   }
   if (d == 0u) { dn_inv = inverseSqrt(dn_red[0] + 1e-6) * inverseSqrt(f32(D)); }
   workgroupBarrier();
-  if (active) { dn_q[d] = q_raw * dn_inv; }
+  if (in_bounds) { dn_q[d] = q_raw * dn_inv; }
 
   dn_red[d] = k_raw * k_raw;
   workgroupBarrier();
@@ -280,12 +280,12 @@ fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   }
   if (d == 0u) { dn_inv = inverseSqrt(dn_red[0] + 1e-6); }
   workgroupBarrier();
-  if (active) { dn_k[d] = k_raw * dn_inv; }
+  if (in_bounds) { dn_k[d] = k_raw * dn_inv; }
   workgroupBarrier();
 
   // Thread d owns output column dv = d across all dk = 0..D-1
   var out_d = 0.0;
-  if (active) {
+  if (in_bounds) {
     let beta = dn_beta_g[h];
     let decay = dn_beta_g[dn_p.H + h];
     let s_base = h * D * D;
@@ -317,7 +317,7 @@ fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   if (d == 0u) { dn_inv = inverseSqrt(dn_red[0] / f32(D) + dn_p.eps); }
   workgroupBarrier();
 
-  if (active) {
+  if (in_bounds) {
     let z_val = dn_z[h * D + d];
     let silu_z = z_val / (1.0 + exp(-z_val));
     dn_out[h * D + d] = (dn_o[d] * dn_inv * dn_norm_w[d]) * silu_z;
@@ -423,10 +423,10 @@ fn rmsnorm_heads(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   let h = wid.x;
   if (h >= rnh_p.n_heads) { return; }
   let d = lid.x;
-  let active = d < rnh_p.hd;
+  let in_bounds = d < rnh_p.hd;
   let idx = h * rnh_p.hd + d;
   var v = 0.0;
-  if (active) {
+  if (in_bounds) {
     v = rnh_x[idx];
   }
   rnh_red[d] = v * v;
@@ -442,7 +442,7 @@ fn rmsnorm_heads(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   }
   if (d == 0u) { rnh_inv = inverseSqrt(rnh_red[0] / f32(rnh_p.hd) + rnh_p.eps); }
   workgroupBarrier();
-  if (active) {
+  if (in_bounds) {
     rnh_x[idx] = v * rnh_inv * rnh_w[d];
   }
 }
