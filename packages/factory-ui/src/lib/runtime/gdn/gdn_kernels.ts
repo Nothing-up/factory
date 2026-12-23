@@ -133,6 +133,7 @@ fn rmsnorm(@builtin(local_invocation_id) lid: vec3<u32>) {
 // -------------------------------------------------------------------------------------------------
 // attn_gqa_nope_step: single-token GQA NoPE attention supporting head_dim <= 128, optional softplus
 // output gate log2(1 + 2^g), reading pre-normed Q [H, hd] and cached K/V [seq_len, KV, hd].
+// Uses online streaming softmax (~516 B workgroup memory, well under WebGPU's 16 KiB default limit).
 // One workgroup per query head (wid.x = h), 128 threads (lid.x = d).
 // -------------------------------------------------------------------------------------------------
 @group(0) @binding(0) var<storage, read> ag_q: array<f32>;
@@ -143,64 +144,79 @@ fn rmsnorm(@builtin(local_invocation_id) lid: vec3<u32>) {
 @group(0) @binding(5) var<uniform> ag_p: AttnStep;
 
 var<workgroup> ag_red: array<f32, 128>;
-var<workgroup> ag_scores: array<f32, 8192>;
-var<workgroup> ag_sum: f32;
+var<workgroup> ag_score: f32;
 
 @compute @workgroup_size(128)
 fn attn_gqa_nope_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
   let h = wid.x;
+  if (h >= ag_p.H) { return; }
   let d = lid.x;
-  if (h >= ag_p.H || d >= ag_p.hd) { return; }
+  let active = d < ag_p.hd;
   let g_ratio = ag_p.H / ag_p.KV;
   let kvh = h / g_ratio;
   let scale = inverseSqrt(f32(ag_p.hd));
-  let q_val = ag_q[h * ag_p.hd + d];
+  var q_val = 0.0;
+  if (active) {
+    q_val = ag_q[h * ag_p.hd + d];
+  }
   let kv_stride = ag_p.KV * ag_p.hd;
 
+  var mx = 0.0;
+  var tot = 0.0;
+  var acc = 0.0;
+
   for (var s = 0u; s < ag_p.seq_len; s = s + 1u) {
-    let k_val = ag_kcache[s * kv_stride + kvh * ag_p.hd + d];
+    var k_val = 0.0;
+    if (active) {
+      k_val = ag_kcache[s * kv_stride + kvh * ag_p.hd + d];
+    }
     ag_red[d] = q_val * k_val;
     workgroupBarrier();
     var stride = 64u;
     loop {
       if (stride == 0u) { break; }
-      if (d < stride && (d + stride) < ag_p.hd) {
+      if (d < stride) {
         ag_red[d] = ag_red[d] + ag_red[d + stride];
       }
       workgroupBarrier();
       stride = stride / 2u;
     }
-    if (d == 0u) { ag_scores[s] = ag_red[0] * scale; }
+    if (d == 0u) { ag_score = ag_red[0] * scale; }
     workgroupBarrier();
-  }
 
-  if (d == 0u) {
-    var mx = -1e30;
-    for (var s = 0u; s < ag_p.seq_len; s = s + 1u) { mx = max(mx, ag_scores[s]); }
-    var tot = 0.0;
-    for (var s = 0u; s < ag_p.seq_len; s = s + 1u) {
-      ag_scores[s] = exp(ag_scores[s] - mx);
-      tot = tot + ag_scores[s];
+    let sc = ag_score;
+    if (s == 0u) {
+      mx = sc;
+      tot = 1.0;
+      if (active) {
+        acc = ag_vcache[s * kv_stride + kvh * ag_p.hd + d];
+      }
+    } else {
+      let new_mx = max(mx, sc);
+      let alpha = exp(mx - new_mx);
+      let w = exp(sc - new_mx);
+      tot = tot * alpha + w;
+      if (active) {
+        let v_val = ag_vcache[s * kv_stride + kvh * ag_p.hd + d];
+        acc = acc * alpha + w * v_val;
+      }
+      mx = new_mx;
     }
-    ag_sum = tot;
   }
-  workgroupBarrier();
 
-  var acc = 0.0;
-  for (var s = 0u; s < ag_p.seq_len; s = s + 1u) {
-    let prob = ag_scores[s] / ag_sum;
-    acc = acc + prob * ag_vcache[s * kv_stride + kvh * ag_p.hd + d];
+  if (active) {
+    var out_val = acc / tot;
+    if (ag_p.use_softplus == 1u) {
+      let g_in = ag_gate[h * ag_p.hd + d];
+      let z = g_in * LN2;
+      let sp = select(log(1.0 + exp(z)) / LN2, g_in, z > 20.0);
+      out_val = out_val * sp;
+    } else if (ag_p.use_softplus == 2u) {
+      let g_in = ag_gate[h * ag_p.hd + d];
+      out_val = out_val * (1.0 / (1.0 + exp(-g_in)));
+    }
+    ag_out[h * ag_p.hd + d] = out_val;
   }
-  if (ag_p.use_softplus == 1u) {
-    let g_in = ag_gate[h * ag_p.hd + d];
-    let z = g_in * LN2;
-    let sp = select(log(1.0 + exp(z)) / LN2, g_in, z > 20.0);
-    acc = acc * sp;
-  } else if (ag_p.use_softplus == 2u) {
-    let g_in = ag_gate[h * ag_p.hd + d];
-    acc = acc * (1.0 / (1.0 + exp(-g_in)));
-  }
-  ag_out[h * ag_p.hd + d] = acc;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -225,13 +241,19 @@ var<workgroup> dn_inv: f32;
 @compute @workgroup_size(128)
 fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
   let h = wid.x;
+  if (h >= dn_p.H) { return; }
   let d = lid.x;
   let D = dn_p.D;
-  if (h >= dn_p.H || d >= D) { return; }
+  let active = d < D;
   let inner = dn_p.H * D;
-  let q_raw = dn_qkv[h * D + d];
-  let k_raw = dn_qkv[inner + h * D + d];
-  let v_val = dn_qkv[2u * inner + h * D + d];
+  var q_raw = 0.0;
+  var k_raw = 0.0;
+  var v_val = 0.0;
+  if (active) {
+    q_raw = dn_qkv[h * D + d];
+    k_raw = dn_qkv[inner + h * D + d];
+    v_val = dn_qkv[2u * inner + h * D + d];
+  }
 
   // L2 norm Q (scaled by 1/sqrt(D)) and K
   dn_red[d] = q_raw * q_raw;
@@ -239,45 +261,47 @@ fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   var stride = 64u;
   loop {
     if (stride == 0u) { break; }
-    if (d < stride && (d + stride) < D) { dn_red[d] = dn_red[d] + dn_red[d + stride]; }
+    if (d < stride) { dn_red[d] = dn_red[d] + dn_red[d + stride]; }
     workgroupBarrier();
     stride = stride / 2u;
   }
   if (d == 0u) { dn_inv = inverseSqrt(dn_red[0] + 1e-6) * inverseSqrt(f32(D)); }
   workgroupBarrier();
-  dn_q[d] = q_raw * dn_inv;
+  if (active) { dn_q[d] = q_raw * dn_inv; }
 
   dn_red[d] = k_raw * k_raw;
   workgroupBarrier();
   stride = 64u;
   loop {
     if (stride == 0u) { break; }
-    if (d < stride && (d + stride) < D) { dn_red[d] = dn_red[d] + dn_red[d + stride]; }
+    if (d < stride) { dn_red[d] = dn_red[d] + dn_red[d + stride]; }
     workgroupBarrier();
     stride = stride / 2u;
   }
   if (d == 0u) { dn_inv = inverseSqrt(dn_red[0] + 1e-6); }
   workgroupBarrier();
-  dn_k[d] = k_raw * dn_inv;
+  if (active) { dn_k[d] = k_raw * dn_inv; }
   workgroupBarrier();
 
-  let beta = dn_beta_g[h];
-  let decay = dn_beta_g[dn_p.H + h];
-  let s_base = h * D * D;
-
   // Thread d owns output column dv = d across all dk = 0..D-1
-  var kv = 0.0;
-  for (var dk = 0u; dk < D; dk = dk + 1u) {
-    let s_dec = dn_state[s_base + dk * D + d] * decay;
-    dn_state[s_base + dk * D + d] = s_dec;
-    kv = kv + s_dec * dn_k[dk];
-  }
-  let delta_d = (v_val - kv) * beta;
   var out_d = 0.0;
-  for (var dk = 0u; dk < D; dk = dk + 1u) {
-    let s_new = dn_state[s_base + dk * D + d] + dn_k[dk] * delta_d;
-    dn_state[s_base + dk * D + d] = s_new;
-    out_d = out_d + s_new * dn_q[dk];
+  if (active) {
+    let beta = dn_beta_g[h];
+    let decay = dn_beta_g[dn_p.H + h];
+    let s_base = h * D * D;
+
+    var kv = 0.0;
+    for (var dk = 0u; dk < D; dk = dk + 1u) {
+      let s_dec = dn_state[s_base + dk * D + d] * decay;
+      dn_state[s_base + dk * D + d] = s_dec;
+      kv = kv + s_dec * dn_k[dk];
+    }
+    let delta_d = (v_val - kv) * beta;
+    for (var dk = 0u; dk < D; dk = dk + 1u) {
+      let s_new = dn_state[s_base + dk * D + d] + dn_k[dk] * delta_d;
+      dn_state[s_base + dk * D + d] = s_new;
+      out_d = out_d + s_new * dn_q[dk];
+    }
   }
   dn_o[d] = out_d;
   dn_red[d] = out_d * out_d;
@@ -286,16 +310,18 @@ fn deltanet_step(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   stride = 64u;
   loop {
     if (stride == 0u) { break; }
-    if (d < stride && (d + stride) < D) { dn_red[d] = dn_red[d] + dn_red[d + stride]; }
+    if (d < stride) { dn_red[d] = dn_red[d] + dn_red[d + stride]; }
     workgroupBarrier();
     stride = stride / 2u;
   }
   if (d == 0u) { dn_inv = inverseSqrt(dn_red[0] / f32(D) + dn_p.eps); }
   workgroupBarrier();
 
-  let z_val = dn_z[h * D + d];
-  let silu_z = z_val / (1.0 + exp(-z_val));
-  dn_out[h * D + d] = (dn_o[d] * dn_inv * dn_norm_w[d]) * silu_z;
+  if (active) {
+    let z_val = dn_z[h * D + d];
+    let silu_z = z_val / (1.0 + exp(-z_val));
+    dn_out[h * D + d] = (dn_o[d] * dn_inv * dn_norm_w[d]) * silu_z;
+  }
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -395,16 +421,20 @@ var<workgroup> rnh_inv: f32;
 @compute @workgroup_size(128)
 fn rmsnorm_heads(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
   let h = wid.x;
+  if (h >= rnh_p.n_heads) { return; }
   let d = lid.x;
-  if (h >= rnh_p.n_heads || d >= rnh_p.hd) { return; }
+  let active = d < rnh_p.hd;
   let idx = h * rnh_p.hd + d;
-  let v = rnh_x[idx];
+  var v = 0.0;
+  if (active) {
+    v = rnh_x[idx];
+  }
   rnh_red[d] = v * v;
   workgroupBarrier();
   var stride = 64u;
   loop {
     if (stride == 0u) { break; }
-    if (d < stride && (d + stride) < rnh_p.hd) {
+    if (d < stride) {
       rnh_red[d] = rnh_red[d] + rnh_red[d + stride];
     }
     workgroupBarrier();
@@ -412,7 +442,9 @@ fn rmsnorm_heads(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocatio
   }
   if (d == 0u) { rnh_inv = inverseSqrt(rnh_red[0] / f32(rnh_p.hd) + rnh_p.eps); }
   workgroupBarrier();
-  rnh_x[idx] = v * rnh_inv * rnh_w[d];
+  if (active) {
+    rnh_x[idx] = v * rnh_inv * rnh_w[d];
+  }
 }
 
 // -------------------------------------------------------------------------------------------------
