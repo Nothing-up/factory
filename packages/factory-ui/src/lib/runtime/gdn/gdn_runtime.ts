@@ -766,7 +766,8 @@ export class NothingUpGDNWebGPU {
 
     const pushMM = (name: string, x: MiniGPUBuffer, y: MiniGPUBuffer) => {
       const w = this.q4Buffers.get(name)!;
-      this.layerOps.push(this.makeStep("matvec_q4", [x, w.packed, w.scales, y, uMM(w)], w.rows));
+      const entryPoint = w.cols <= 512 ? "matvec_q4_64" : "matvec_q4";
+      this.layerOps.push(this.makeStep(entryPoint, [x, w.packed, w.scales, y, uMM(w)], w.rows));
     };
 
     this.embedOp = this.makeStep(
@@ -897,7 +898,8 @@ export class NothingUpGDNWebGPU {
       [xBuf, lnF, hNorm, uRmsW],
       1,
     );
-    this.lmHeadOps.push(this.makeStep("matvec_q4", [hNorm, head.packed, head.scales, logitsBuf, uMM(head)], head.rows));
+    const lmEntry = head.cols <= 512 ? "matvec_q4_64" : "matvec_q4";
+    this.lmHeadOps.push(this.makeStep(lmEntry, [hNorm, head.packed, head.scales, logitsBuf, uMM(head)], head.rows));
     this._gpuFullPass = true;
     return true;
   }
@@ -920,6 +922,7 @@ export class NothingUpGDNWebGPU {
 
     for (const entryPoint of [
       "matvec_q4",
+      "matvec_q4_64",
       "embed_q4",
       "rmsnorm",
       "rmsnorm_heads",
@@ -990,7 +993,7 @@ export class NothingUpGDNWebGPU {
   async matvecQ4GPU(tensorName: string, x: Float32Array): Promise<Float32Array> {
     const w = this.q4Buffers.get(tensorName);
     if (!w) throw new Error(`Q4 GPU tensor not uploaded: ${tensorName}`);
-    const pipe = this.pipelines.get("matvec_q4")!;
+    const pipe = this.pipelines.get(w.cols <= 512 ? "matvec_q4_64" : "matvec_q4")!;
     const { xBuf, yBuf, readBuf, uBuf } = this.getScratch(w.cols, w.rows);
     const uData = new Uint32Array([w.cols, w.rows, w.groupSize, 0]);
 

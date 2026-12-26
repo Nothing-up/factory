@@ -23,6 +23,7 @@ struct HeadNormP { n_heads: u32, hd: u32, eps: f32, pad: u32 };
 struct KVP { len: u32, pos: u32, save_v1: u32, apply_vmix: u32 };
 
 const WG: u32 = 256u;
+const WG64: u32 = 64u;
 const LN2: f32 = 0.6931471805599453;
 
 // -------------------------------------------------------------------------------------------------
@@ -71,6 +72,45 @@ fn matvec_q4(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id
     stride = stride / 2u;
   }
   if (tid == 0u) { q4_y[row] = q4_part[0]; }
+}
+
+// matvec_q4_64: workgroup_size(64) fast path for K <= 512 (avoids idle threads and extra barriers).
+var<workgroup> q4_part64: array<f32, 64>;
+
+@compute @workgroup_size(64)
+fn matvec_q4_64(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
+  let row = wid.x;
+  if (row >= q4_p.N) { return; }
+  let tid = lid.x;
+  let words_per_row = q4_p.K / 8u;
+  let groups_per_row = q4_p.K / q4_p.group_size;
+  let words_per_group = q4_p.group_size / 8u;
+  let w_base = row * words_per_row;
+  let s_base = row * groups_per_row;
+
+  var acc = 0.0;
+  for (var wi = tid; wi < words_per_row; wi = wi + WG64) {
+    let packed = q4_w[w_base + wi];
+    let scale = q4_s[s_base + (wi / words_per_group)];
+    let k0 = wi * 8u;
+    var sub = 0.0;
+    for (var j = 0u; j < 8u; j = j + 1u) {
+      let nib = i32((packed >> (4u * j)) & 0xFu) - 8;
+      sub = sub + f32(nib) * q4_x[k0 + j];
+    }
+    acc = acc + sub * scale;
+  }
+  q4_part64[tid] = acc;
+  workgroupBarrier();
+
+  var stride = 32u;
+  loop {
+    if (stride == 0u) { break; }
+    if (tid < stride) { q4_part64[tid] = q4_part64[tid] + q4_part64[tid + stride]; }
+    workgroupBarrier();
+    stride = stride / 2u;
+  }
+  if (tid == 0u) { q4_y[row] = q4_part64[0]; }
 }
 
 // -------------------------------------------------------------------------------------------------
