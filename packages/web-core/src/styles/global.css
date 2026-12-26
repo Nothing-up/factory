@@ -3369,14 +3369,55 @@ main:has(.records) { padding-bottom: 0; }
 .releasepair { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1100px) { .releasepair { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); } }
 
-/* Modal (components/ui/modal.tsx, 2 December): a sheet on ui-sdk's Dialog, in the top layer. The veil is the backdrop,
-   a sibling of the sheet now rather than its wrapper, so the sheet centres itself; a page's own veil and sheet classes
-   keep their colours, borders and sizes. */
+/* Modal (components/ui/modal.tsx, ui-sdk beta.26): DialogViewport scrolls tall modals cleanly over the backdrop in the
+   top layer, while DialogContent grows naturally inside it. A page's own veil and sheet classes keep their look. */
 .uiveil { position: fixed; inset: 0; background: color-mix(in srgb, var(--black, #000) 55%, transparent); transition: opacity var(--t-field, 180ms) ease; }
 .uiveil[data-starting-style], .uiveil[data-ending-style] { opacity: 0; }
+.uimodal-viewport[data-presentation="dialog"] { position: fixed; inset: 0; z-index: var(--z-modal, 200); display: flex; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 1rem; overflow-y: auto; overscroll-behavior: contain; border: 0; background: none; }
 .uimodal { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 2rem); overflow: auto; transition: opacity var(--t-field, 180ms) ease, scale var(--t-field, 180ms) ease; }
+.uimodal[data-viewport] { position: static; flex: none; max-height: none; overflow: visible; }
 .uimodal[data-starting-style], .uimodal[data-ending-style] { opacity: 0; scale: .98; }
-@media (prefers-reduced-motion: reduce) { .uiveil, .uimodal { transition: none; } }
+
+/* Shared ToastRegion (components/ui/overlays.tsx, ui-sdk beta.26): stacked wood-and-brass notices with live ToastProgress */
+.uitoast-region { position: fixed; inset: auto; z-index: calc(var(--z-modal, 200) + 10); width: min(23rem, calc(100vw - 2rem)); margin: 1rem; padding: 0; overflow: visible; border: 0; background: transparent; pointer-events: none; }
+.uitoast-region[data-side="bottom"] { bottom: calc(var(--consolebar-h, 0px) + 4px); }
+.uitoast-region[data-side="top"] { top: 0; }
+.uitoast-region[data-align="end"] { inset-inline-end: 0; }
+.uitoast-region[data-align="start"] { inset-inline-start: 0; }
+.uitoast-region[data-align="center"] { left: 50%; margin-inline: 0; translate: -50%; }
+.uitoast-region [data-slot="toast-list"] { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.uitoast-region[data-side="bottom"] [data-slot="toast-list"] { flex-direction: column-reverse; }
+.uitoast { pointer-events: auto; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 12px; border: 1px solid var(--brass-dim, var(--line)); border-radius: var(--r-carve, 4px); background: var(--wood-black, var(--panel)); color: var(--parchment, var(--text)); box-shadow: 0 14px 34px -10px var(--black, #000); font-size: var(--fs-sm); line-height: 1.4; transition: opacity 160ms ease, translate 180ms cubic-bezier(.22, 1, .36, 1), scale 160ms ease; }
+.uitoast[data-starting-style] { opacity: 0; translate: 0 10px; scale: .97; }
+.uitoast[data-ending-style] { opacity: 0; translate: 0 6px; scale: .97; }
+.uitoast[data-type="success"] { border-color: color-mix(in srgb, var(--good) 60%, var(--brass-dim, var(--line))); }
+.uitoast[data-type="error"] { border-color: color-mix(in srgb, var(--bad) 70%, var(--brass-dim, var(--line))); }
+.uitoast[data-type="warning"] { border-color: var(--accent); }
+.uitoast-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.uitoast-title { font-weight: 600; color: var(--parchment, var(--text)); overflow-wrap: anywhere; }
+.uitoast-desc { color: var(--sand, var(--muted)); font-size: var(--fs-xs); overflow-wrap: anywhere; }
+.uitoast-acts { display: flex; align-items: center; gap: 6px; flex: none; }
+.uitoast-action { background: transparent; color: var(--brass-hi, var(--accent)); border: 1px solid var(--brass-dim, var(--line)); border-radius: 2px; padding: 3px 9px; font: inherit; font-size: var(--fs-xs); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
+.uitoast-action:hover, .uitoast-action:focus-visible { border-color: var(--brass, var(--accent)); background: var(--wood-3, var(--raise)); outline: none; }
+.uitoast-close { background: transparent; border: 0; color: var(--sand-dim, var(--muted)); font-size: 16px; line-height: 1; padding: 2px 5px; border-radius: 2px; cursor: pointer; }
+.uitoast-close:hover, .uitoast-close:focus-visible { color: var(--parchment, var(--text)); outline: 1px solid var(--brass-dim, var(--line)); }
+.uitoast-progress { position: absolute; inset-block-end: 0; inset-inline-start: 0; width: 100%; height: 2px; background: var(--brass, var(--accent)); opacity: .85; animation: ui-toast-progress var(--toast-duration) linear forwards; }
+.uitoast[data-type="success"] .uitoast-progress { background: var(--good); }
+.uitoast[data-type="error"] .uitoast-progress { background: var(--bad); }
+.uitoast-progress[data-paused] { animation-play-state: paused; }
+@keyframes ui-toast-progress { to { width: 0; } }
+
+/* Shared Slider (ui-sdk Slider, single or dual-thumb range; positioning is owned by ui-sdk so thumbAlignment works) */
+.uislider { width: 100%; min-width: 0; touch-action: none; user-select: none; }
+.uislider-control { display: flex; align-items: center; height: 24px; cursor: pointer; }
+.uislider-track { position: relative; width: 100%; height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--line) 85%, transparent); }
+.uislider-fill { height: 100%; border-radius: 999px; background: var(--brass, var(--accent)); }
+.uislider-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--brass-hi, var(--accent)); border: 1.5px solid var(--wood-black, var(--bg)); box-shadow: 0 1px 4px color-mix(in srgb, var(--black, #000) 60%, transparent); cursor: grab; transition: scale 120ms ease, background-color 120ms ease; }
+.uislider-thumb:active { cursor: grabbing; scale: 1.12; }
+.uislider-thumb:has(:focus-visible) { outline: 2px solid var(--brass-glow, var(--accent)); outline-offset: 2px; }
+.uislider[data-disabled] { opacity: .5; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) { .uiveil, .uimodal, .uitoast, .uislider-thumb { transition: none; } }
 
 /* The small steps at a phone's width (2 December, the UI audit's second round: on a record page 74% of the text was
    under 13px on a 375px screen). The labels and notes read at 13 and 14px there; the miniature cards' own steps

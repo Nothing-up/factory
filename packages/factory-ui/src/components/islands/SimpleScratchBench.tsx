@@ -9,6 +9,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react/collapsible';
+import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/react/slider';
 import type { ContentPipelineRecord, PipelineTemplate } from './PipelinesStudio';
 import { factoryApi } from '../../lib/factoryApi';
 import {
@@ -516,16 +517,23 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
             <span className="ss-hw-hint">{hull.hardwareHint}</span>
           </div>
 
-          <input
+          <Slider
+            className="uislider ss-range"
             aria-label="Target model size from 100M to 7B parameters"
-            className="ss-range"
-            type="range"
             min={0}
             max={1000}
             step={1}
+            thumbAlignment="edge"
             value={paramsToSlider(targetParams)}
-            onChange={(e) => setTargetParams(sliderToParams(Number(e.target.value)))}
-          />
+            onValueChange={(v) => setTargetParams(sliderToParams(Array.isArray(v) ? v[0] : v))}
+          >
+            <SliderControl className="uislider-control">
+              <SliderTrack className="uislider-track">
+                <SliderIndicator className="uislider-fill" />
+                <SliderThumb className="uislider-thumb" aria-label="Target model size from 100M to 7B parameters" />
+              </SliderTrack>
+            </SliderControl>
+          </Slider>
 
           <div className="ss-stops" role="group" aria-label="Quick parameter size stops">
             {SIZE_SNAP_STOPS.map((stop) => {
@@ -864,16 +872,24 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
               Custom tokens per parameter: <b>{customTpp.toLocaleString()}×</b> ({formatTokenCount(targetTokens)} total
               tokens for {formatWeightCount(hull.actualParams)} weights)
             </label>
-            <input
+            <Slider
               id="ss-custom-tpp-range"
-              className="ss-range"
-              type="range"
+              className="uislider ss-range"
+              aria-label="Custom tokens per parameter"
               min={10}
               max={2500}
               step={10}
+              thumbAlignment="edge"
               value={customTpp}
-              onChange={(e) => setCustomTpp(Number(e.target.value))}
-            />
+              onValueChange={(v) => setCustomTpp(Array.isArray(v) ? v[0] : v)}
+            >
+              <SliderControl className="uislider-control">
+                <SliderTrack className="uislider-track">
+                  <SliderIndicator className="uislider-fill" />
+                  <SliderThumb className="uislider-thumb" aria-label="Custom tokens per parameter" />
+                </SliderTrack>
+              </SliderControl>
+            </Slider>
           </div>
         )}
 

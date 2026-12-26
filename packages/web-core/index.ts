@@ -18,6 +18,7 @@ export * from './src/components/ui/classes';
 export * from './src/components/ui/select';
 export * from './src/components/ui/tooltip';
 export * from './src/components/ui/modal';
+export * from './src/components/ui/overlays';
 
 export { api, ApiError, multipartPost, desktopBridge, desktopAuthHeaders, publicUrl, type DesktopBridge } from './src/lib/api';
 export { useApi, useRoute, sectionProps } from './src/lib/useApi';
@@ -26,5 +27,6 @@ export * from './src/lib/passkey';
 export * from './src/lib/format';
 export * from './src/lib/tokens';
 export * from './src/lib/ask';
+export * from './src/lib/toast';
 export * from './src/lib/utils';
 export * from './src/lib/snapshot';

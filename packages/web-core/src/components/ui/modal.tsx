@@ -6,7 +6,7 @@
 // had it. The page keeps its own classes: `veil` goes on the backdrop, `className` on the sheet, which `.uimodal`
 // (global.css) centres.
 import * as React from "react"
-import { Dialog, DialogBackdrop, DialogContent } from "@ui-sdk/react/dialog"
+import { Dialog, DialogBackdrop, DialogContent, DialogViewport } from "@ui-sdk/react/dialog"
 import { cn } from "../../lib/utils"
 
 type ContentProps = Omit<React.ComponentProps<typeof DialogContent>, "children" | "className">
@@ -24,15 +24,17 @@ export type ModalProps = ContentProps & {
   children?: React.ReactNode
 }
 
-export function Modal({ open, onClose, veil, className, dismissible, modal, children, ...content }: ModalProps) {
+export function Modal({ open, onClose, veil, className, dismissible, modal, keepMounted, children, ...content }: ModalProps) {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose() }} dismissible={dismissible} modal={modal}>
       <DialogBackdrop className={cn("uiveil", veil)} />
-      <DialogContent className={cn("uimodal", className)} {...content}>
-        {children}
-      </DialogContent>
+      <DialogViewport className="uimodal-viewport" keepMounted={keepMounted}>
+        <DialogContent className={cn("uimodal", className)} {...content}>
+          {children}
+        </DialogContent>
+      </DialogViewport>
     </Dialog>
   )
 }
 
-export { DialogClose as ModalClose, DialogTitle as ModalTitle, DialogDescription as ModalDescription } from "@ui-sdk/react/dialog"
+export { DialogClose as ModalClose, DialogTitle as ModalTitle, DialogDescription as ModalDescription, DialogViewport as ModalViewport } from "@ui-sdk/react/dialog"

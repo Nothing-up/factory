@@ -10,6 +10,7 @@ import { factoryModes, type FactoryMode } from '../lib/factoryModes';
 import type { JsonSchema } from '../lib/runSchema';
 import type { HintKind } from '../lib/specYaml';
 import defaultRunSchema from '../data/run.schema.json';
+import { Select } from './ui/select';
 
 const InferenceStudio = lazy(() => import('./islands/InferenceStudio'));
 const TrainFromScratch = lazy(() => import('./islands/TrainFromScratch'));
@@ -411,7 +412,7 @@ export default function FactoryShell({
                 or PC CUDA/CPU (PyTorch) and records a signed local Passport in SQLite.
               </p>
               <div className="nu-shell-row">
-                <select
+                <Select
                   value={smokeSteps}
                   onChange={(e) => setSmokeSteps(Number(e.target.value))}
                   aria-label="Smoke test steps"
@@ -419,7 +420,7 @@ export default function FactoryShell({
                   <option value={10}>10 steps (quick)</option>
                   <option value={20}>20 steps (default)</option>
                   <option value={50}>50 steps (extended)</option>
-                </select>
+                </Select>
                 <button
                   type="button"
                   className="nu-shell-btn primary"

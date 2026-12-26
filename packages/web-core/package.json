@@ -26,6 +26,7 @@
     "./components/ui/select": "./src/components/ui/select.tsx",
     "./components/ui/tooltip": "./src/components/ui/tooltip.tsx",
     "./components/ui/modal": "./src/components/ui/modal.tsx",
+    "./components/ui/overlays": "./src/components/ui/overlays.tsx",
     "./lib/api": "./src/lib/api.ts",
     "./lib/useApi": "./src/lib/useApi.ts",
     "./lib/login": "./src/lib/login.ts",
@@ -33,6 +34,7 @@
     "./lib/format": "./src/lib/format.ts",
     "./lib/tokens": "./src/lib/tokens.ts",
     "./lib/ask": "./src/lib/ask.ts",
+    "./lib/toast": "./src/lib/toast.ts",
     "./lib/utils": "./src/lib/utils.ts",
     "./lib/ui": "./src/lib/ui.ts",
     "./lib/snapshot": "./src/lib/snapshot.ts",
@@ -40,7 +42,8 @@
     "./lib/echarts": "./src/lib/echarts.ts"
   },
   "dependencies": {
-    "@ui-sdk/react": "0.1.0-beta.24",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.4.0"

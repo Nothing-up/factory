@@ -1,9 +1,8 @@
-// Pure Factory shipbuilder types, constants, StageTimer, and viewport-clamped Tip popover.
+// Pure Factory shipbuilder types, constants, StageTimer, and ui-sdk Tip tooltip.
 // Extracted from components/islands/Factory.tsx.
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { useShortcut } from '@ui-sdk/react/shortcuts';
+import { useEffect, useState, type ReactNode } from 'react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import type { JsonSchema } from '../../lib/runSchema';
 import type { HintKind } from '../../lib/specYaml';
 import type { BaseId, CanonicalWingKey, ConceptTip, FitoutId, ShipClassId } from '../../lib/factoryGlossary';
@@ -256,52 +255,23 @@ export function renderInlineCode(text: string): ReactNode {
   );
 }
 
-export function Tip({ tip, children }: { tip: ConceptTip; children: ReactNode; align?: 'left' | 'right' }) {
-  const triggerRef = useRef<HTMLSpanElement | null>(null);
-  const [coords, setCoords] = useState<{ top: number; left: number; placeBelow: boolean } | null>(null);
-
-  const show = useCallback(() => {
-    const el = triggerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const tipWidth = Math.min(320, window.innerWidth - 24);
-    const estHeight = 160;
-    const headerClearance = 104; // clear sticky top navbar + breadcrumb bar
-    const placeBelow = rect.top < estHeight + headerClearance;
-    const top = placeBelow ? Math.min(window.innerHeight - 24, rect.bottom + 8) : Math.max(headerClearance, rect.top - 8);
-    const left = Math.max(12, Math.min(rect.left, window.innerWidth - tipWidth - 12));
-    setCoords({ top, left, placeBelow });
-  }, []);
-
-  const hide = useCallback(() => setCoords(null), []);
-
-  useShortcut(coords ? 'escape' : null, () => setCoords(null), { allowInInput: true, description: 'Hide the tip' });
-
+export function Tip({ tip, children, align }: { tip: ConceptTip; children: ReactNode; align?: 'left' | 'right' }) {
   return (
-    <span
-      ref={triggerRef}
-      className="ff-tip"
-      tabIndex={0}
-      onMouseEnter={show}
-      onMouseLeave={hide}
-      onBlur={hide}
-      onClick={hide}
-    >
-      {children}
-      {coords && typeof document !== 'undefined'
-        ? createPortal(
-            <span
-              className={`ff-tipbox ff-tipbox-fixed${coords.placeBelow ? ' below' : ' above'}`}
-              role="tooltip"
-              style={{ top: `${coords.top}px`, left: `${coords.left}px`, pointerEvents: 'none' }}
-            >
-              <strong className="ff-tiptitle">{renderInlineCode(tip.title)}</strong>
-              <span className="ff-tipsum">{renderInlineCode(tip.summary)}</span>
-              {tip.why ? <span className="ff-tipwhy">{renderInlineCode(tip.why)}</span> : null}
-            </span>,
-            document.body,
-          )
-        : null}
-    </span>
+    <Tooltip toggleable delay={150}>
+      <TooltipTrigger render={<span className="ff-tip" tabIndex={0} />}>
+        {children}
+      </TooltipTrigger>
+      <TooltipContent
+        side="top"
+        align={align === 'right' ? 'end' : align === 'left' ? 'start' : 'center'}
+        sideOffset={8}
+        collisionPadding={12}
+        className="ff-tipbox ff-tipbox-fixed"
+      >
+        <strong className="ff-tiptitle">{renderInlineCode(tip.title)}</strong>
+        <span className="ff-tipsum">{renderInlineCode(tip.summary)}</span>
+        {tip.why ? <span className="ff-tipwhy">{renderInlineCode(tip.why)}</span> : null}
+      </TooltipContent>
+    </Tooltip>
   );
 }

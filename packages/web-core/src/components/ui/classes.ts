@@ -44,10 +44,10 @@ export const SEPARATOR =
   "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px"
 
 export const TOOLTIP_CONTENT =
-  "z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md bg-foreground px-3 py-1.5 text-xs text-balance text-background fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95"
+  "z-50 w-fit origin-(--transform-origin) rounded-md bg-foreground px-3 py-1.5 text-xs text-balance text-background transition-[opacity,scale] duration-150 data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 data-instant:transition-none motion-reduce:transition-none"
 
 export const HOVER_CARD_CONTENT =
-  "z-50 w-64 origin-(--radix-hover-card-content-transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+  "z-50 w-64 origin-(--transform-origin) rounded-md border bg-popover p-4 text-popover-foreground shadow-md outline-hidden transition-[opacity,scale] duration-150 data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 data-instant:transition-none motion-reduce:transition-none"
 
 export const EMPTY =
   "flex min-w-0 flex-1 flex-col items-center justify-center gap-6 rounded-lg border-dashed p-6 text-center text-balance md:p-12"
@@ -65,6 +65,9 @@ export const ALERT_DIALOG_CONTENT =
 export const DIALOG_OVERLAY =
   "fixed inset-0 z-[200] bg-black/50 transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none"
 
-// ui-sdk opens the content in the top layer: m-auto + inset-0 centres it, so no translate is needed
+export const DIALOG_VIEWPORT =
+  "fixed inset-0 z-[200] flex overflow-y-auto overscroll-contain p-4 bg-transparent border-0 m-0 max-w-none max-h-none w-auto h-auto"
+
+// ui-sdk opens the content in the top layer (or inside DialogViewport): m-auto centres it with no translate needed
 export const DIALOG_CONTENT =
-  "fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] overflow-auto z-[200] grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg outline-none transition-[opacity,scale] duration-200 data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 motion-reduce:transition-none sm:max-w-lg"
+  "fixed inset-0 m-auto h-fit max-h-[calc(100dvh-2rem)] overflow-auto data-viewport:static data-viewport:flex-none data-viewport:max-h-none data-viewport:overflow-visible z-[200] grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-lg border bg-background p-6 text-foreground shadow-lg outline-none transition-[opacity,scale] duration-200 data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 motion-reduce:transition-none sm:max-w-lg"

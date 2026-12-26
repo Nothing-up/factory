@@ -35,8 +35,7 @@
 }
 .ff-tip:focus-visible { outline: 1px solid var(--brass-hi); outline-offset: 2px; border-radius: var(--r-carve); }
 .ff-tipbox-fixed {
-  position: fixed;
-  z-index: 9999;
+  z-index: var(--z-popover, 120);
   width: min(320px, calc(100vw - 24px));
   padding: 10px 12px;
   background: var(--bg);
@@ -44,7 +43,6 @@
   border: 1px solid var(--brass-hi);
   border-radius: var(--r-carve);
   box-shadow: 0 12px 32px rgba(0, 0, 0, .55);
-  pointer-events: none;
   display: grid;
   gap: 5px;
   text-align: left;
@@ -54,9 +52,10 @@
   letter-spacing: 0;
   line-height: 1.45;
   white-space: normal;
+  transition: opacity 120ms ease;
 }
-.ff-tipbox-fixed.above { transform: translateY(-100%); }
-.ff-tipbox-fixed.below { transform: translateY(0); }
+.ff-tipbox-fixed[data-starting-style], .ff-tipbox-fixed[data-ending-style] { opacity: 0; }
+.ff-tipbox-fixed[data-instant] { transition: none; }
 .ff-tiptitle { font-size: var(--fs-sm); color: var(--accent); font-weight: 600; }
 .ff-tipsum { font-size: var(--fs-sm); color: var(--text); }
 .ff-tipwhy { font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--line); padding-top: 4px; }
