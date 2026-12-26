@@ -174,8 +174,39 @@ nav.trail [aria-current="page"] { color: var(--text); overflow-wrap: anywhere; }
 /* a place's mark (16 November): the four places' small flags, in the trail and the Culture menu */
 nav.trail .trailmark { width: 14px; height: 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--black); object-fit: cover; vertical-align: -3px; margin-inline-end: 5px; }
 nav.trail .trailmenu .trailmark { margin-inline-end: 6px; }
+@media (max-width: 760px) {
+  /* Restore native document scroll on mobile so iOS/Android URL bars collapse, pull-to-refresh works, and
+     no desktop inner scrollbar track steals phone viewport width. */
+  body:has(> .pagebody) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .pagebody { overflow: visible; flex: 1 0 auto; }
+  body.scroll-locked { overflow: hidden; }
+  body > header { position: sticky; top: 0; }
+}
 @media (max-width: 640px) {
-  .pintabs { position: static; }
+  .pintabs {
+    position: static;
+    flex-wrap: nowrap;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    padding-inline-end: 24px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  }
+  .pintabs > [role="tab"] {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding-inline: 8px;
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+  .pintabs::-webkit-scrollbar { display: none; }
   /* Wrap the breadcrumb rail cleanly on mobile so the current page is never clipped off-screen. */
   nav.trail { max-width: 100%; overflow: hidden; }
   nav.trail ol { flex-wrap: wrap; row-gap: 4px; }
@@ -193,10 +224,6 @@ nav.trail .trailmenu .trailmark { margin-inline-end: 6px; }
   nav.trail li:nth-last-child(-n+2) { min-width: 0; flex: 0 1 auto; }
   nav.trail li:nth-last-child(-n+2) > :is(a, span, .trailhas, button) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   nav.trail [aria-current="page"] { overflow-wrap: normal; }
-  /* a page's own tabs slide sideways in one row instead of stacking three deep; keep padding compact so 4 tabs fit 390px */
-  .pintabs { flex-wrap: nowrap; gap: 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-  .pintabs > [role="tab"] { flex: 0 0 auto; white-space: nowrap; padding-inline: 5px; font-size: 11px; letter-spacing: .04em; }
-  .pintabs::-webkit-scrollbar { display: none; }
 }
 /* a crumb with quick ways on (Demiton, Masaq' Reach): a button that drops a menu */
 nav.trail .trailhas { position: relative; }
@@ -3339,6 +3366,12 @@ main:has(.records) { padding-bottom: 0; }
 @media (pointer: coarse) {
   /* Every control gets a 36px touch height; the header, trail and console keep their larger hit areas below. */
   :where(button, [role="button"], input:not([type="checkbox"]):not([type="radio"]), :is(select,[data-slot="select-trigger"]), textarea) { min-height: 36px; }
+  #mobilemenubtn { min-width: 44px; min-height: 44px; }
+  .mobilemenu a,
+  .mobilemenu button,
+  .mobilemenu .mobilemenu-act { min-height: 44px; }
+  .pintabs > [role="tab"] { min-height: 40px; }
+  body > header .headersignin { min-height: 40px; display: inline-flex; align-items: center; }
   body > header .cog,
   body > header .palettebtn,
   body > header #mainnav a,

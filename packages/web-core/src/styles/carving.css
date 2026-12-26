@@ -62,7 +62,7 @@ body > header .mobilemenu {
 body > header .mobilemenu[hidden] { display: none; }
 body > header .mobilemenu a,
 body > header .mobilemenu .mobilemenu-act {
-  display: flex; align-items: center; min-height: 40px; padding: 8px 10px;
+  display: flex; align-items: center; min-height: 44px; padding: 8px 10px;
   border: 0; border-radius: var(--r-carve); background: transparent; text-align: left;
   color: var(--sand); text-decoration: none; cursor: pointer;
   font-family: var(--display); font-size: var(--fs-lg); font-variant-caps: all-small-caps;
@@ -169,52 +169,13 @@ body > header .accountdot {
 }
 .logintoastclose:hover { color: var(--parchment); }
 
-/* ---- the chat terminal: the rail ---- */
-/* the rail is a carved beam: a scale along its top lip, a hairline beneath, and the plate's own light down the middle */
-.console .consolebar {
-  height: 60px;
-  background:
-    radial-gradient(ellipse 44% 170% at 52% 100%, color-mix(in srgb, var(--brass) 8%, transparent), transparent 72%),
-    linear-gradient(180deg, var(--wood-2) 0%, var(--wood-black) 84%);
-  border-top: 1px solid var(--brass-dim);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brass-glow) 18%, transparent),
-              0 -1px 0 var(--black),
-              0 -18px 40px color-mix(in srgb, var(--black) 55%, transparent);
-}
-.console .consolebar::before {
-  content: ""; position: absolute; inset-inline: 0; top: 0; height: 7px; z-index: 0;
-  background: var(--scale); transform: scaleY(-1); opacity: .72; pointer-events: none;
-}
-.console .consolebar::after {
-  background: radial-gradient(ellipse 40% 160% at 52% 100%, color-mix(in srgb, var(--brass) 8%, transparent), transparent 72%);
-}
-.console .consoleseg { padding: 0 20px; gap: 12px; }
-.console .consoleseg + .consoleseg,
-.console .consoleswitchmodel,
-.console .consoleseg.set { border-inline-start: 1px solid color-mix(in srgb, var(--brass) 18%, transparent); }
-.console .consoletitle {
-  color: var(--brass-pale); font-family: var(--display); font-size: var(--fs-lg); font-weight: var(--fw-medium);
-  font-variant-caps: all-small-caps; letter-spacing: .14em; text-transform: none;
-  text-shadow: 0 1px 0 var(--black), 0 -1px 0 color-mix(in srgb, var(--parchment) 18%, transparent);
-}
-.console .consoleseg[aria-pressed="true"] .consoletitle { color: var(--brass-glow); }
-.console .consolenote { color: var(--sand); }
-.console .consoleseg[aria-pressed="false"] .consolenote { color: var(--sand-dim); }
-/* the compass rose on the chat's plate, in the colour of the rail */
-.console .consolesigil {
-  flex: none; width: 1.5em; height: 1.5em; color: var(--sand-dim);
-  transition: color var(--t-field) var(--ease-field);
-}
-.console .consoleseg.mid:hover .consolesigil { color: var(--brass); }
-.console .consoleseg.mid[aria-pressed="true"] .consolesigil { color: var(--brass-hi); }
-.console .consoleswitchmodel {
-  font-family: var(--display); font-size: var(--fs-md); font-variant-caps: all-small-caps;
-  letter-spacing: .14em; text-transform: none;
-}
-.console .consolechevron { color: var(--brass-hi); }
-
-/* ---- quiet bottom-right floating chat launcher pill & focused floating chat sheet ---- */
+/* ---- quiet bottom-right floating chat launcher pill (open drawer owned exclusively by chat-console.css) ---- */
 .console {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: var(--z-console, 80);
+  pointer-events: none;
   display: flex;
   flex-direction: column-reverse;
   align-items: flex-end;
@@ -224,7 +185,7 @@ body > header .accountdot {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 0 18px 18px 0;
+  margin: 0 18px calc(18px + env(safe-area-inset-bottom)) 0;
   padding: 9px 16px;
   border: 1px solid var(--brass-dim);
   border-radius: 999px;
@@ -250,202 +211,24 @@ body > header .accountdot {
   height: 1.15em;
   color: var(--brass);
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .consolepill {
-    margin: 0 12px 12px 0;
-    padding: 7px 12px;
+    margin: 0 14px calc(14px + env(safe-area-inset-bottom)) 0;
+    padding: 9px 14px;
     font-size: var(--fs-sm);
     gap: 6px;
   }
 }
-
-/* focused floating sheet (widens smoothly when History or Settings columns are toggled open) */
-.console .consolepanel {
-  width: min(560px, calc(100vw - 32px));
-  height: min(var(--consoleh, 620px), calc(100dvh - 84px));
-  margin: 0 18px 18px auto;
-  background: var(--wood-black);
-  border: 1px solid color-mix(in srgb, var(--brass) 45%, transparent);
-  border-radius: var(--r-carve);
-  box-shadow: 0 20px 60px color-mix(in srgb, var(--black) 78%, transparent);
-  overflow: hidden;
-}
-.console:not(.open) .consolepanel {
-  height: 0;
-  margin: 0;
-  border: 0;
-  pointer-events: none;
-}
-.console.cols-2 .consolepanel { width: min(920px, calc(100vw - 32px)); }
-.console.cols-3 .consolepanel { width: min(1180px, calc(100vw - 32px)); }
-.console .consolepanel::before,
-.console .consolepanel::after { display: none; }
-.console .consolechat { padding: 0 20px; }
-.console .consolemodelwrap > * { pointer-events: none; }
-.console .consoleiconbtn { min-width: 28px; padding: 3px 7px; text-align: center; }
-.console .consolemeter-inline { display: inline-flex; align-items: center; }
-.trystarters { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 2px; }
-.trystarters-foot { display: flex; justify-content: flex-end; }
-.trystarters-more {
-  border: 0; background: transparent; padding: 2px 4px; cursor: pointer;
-  color: var(--sand); font-family: var(--sans); font-size: var(--fs-xs);
-}
-.trystarters-more:hover { color: var(--brass-hi); }
-
-@media (max-width: 640px) {
-  .consolepill { margin: 0 14px 14px 0; padding: 9px 14px; }
-  .console .consolepanel,
-  .console.cols-2 .consolepanel,
-  .console.cols-3 .consolepanel {
-    width: 100vw;
-    height: min(var(--consoleh, 82dvh), calc(100dvh - 56px));
-    margin: 0;
-    border-inline: 0;
-    border-bottom: 0;
-    border-radius: var(--r-carve) var(--r-carve) 0 0;
+@media (pointer: coarse) {
+  .consolepill {
+    min-height: 44px;
+  }
+  body > header .headersignin {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
   }
 }
-.console .consoleresize::after { background: var(--brass-dim); }
-.console .consoleresize:hover::after,
-.console .consoleresize:focus-visible::after { background: var(--brass-glow); }
-
-/* the three columns' heads: the same engraved plate as the rail */
-.console .consolecolhead,
-.console .consolemain .consolehead {
-  background: linear-gradient(180deg, var(--wood-2), var(--wood-black));
-  border-top: 0; border-bottom: 1px solid var(--wood-edge);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--brass) 10%, transparent);
-}
-.console .consolecolhead b,
-.console .consolesetname,
-.console .consolepastgroupname,
-.console .consoleprompthead {
-  color: var(--brass); font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium);
-  font-variant-caps: all-small-caps; letter-spacing: .14em; text-transform: none;
-}
-.console .consolecolhead .note { color: var(--sand-2); }
-.console .consolemodel { font-family: var(--sans); }
-.console .consolbtn {
-  font-family: var(--display); font-size: var(--fs-md); font-variant-caps: all-small-caps;
-  letter-spacing: .12em; text-transform: none; border-radius: var(--r-carve);
-  color: var(--brass-hi); border-color: var(--brass-dim);
-}
-.console .consolbtn:hover { border-color: var(--brass); background: color-mix(in srgb, var(--brass) 8%, transparent); }
-.console .consolbtn.primary { color: var(--wood-black); background: var(--brass); border-color: var(--brass-pale); font-weight: var(--fw-semi); }
-.console .consolbtn.primary:hover { background: var(--brass-pale); }
-
-/* left: the ledger of past chats */
-.console .consolepastlist {
-  background:
-    radial-gradient(ellipse 72% 38% at 0% 0%, color-mix(in srgb, var(--brass) 4%, transparent), transparent 72%),
-    var(--wood-black);
-}
-.console .consolefolderhead { border-bottom: 1px solid color-mix(in srgb, var(--brass) 16%, transparent); }
-.console .consolefoldername {
-  color: var(--brass); font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium);
-  font-variant-caps: all-small-caps; letter-spacing: .14em; text-transform: none;
-}
-.console .consolefolder.unfiled .consolefoldername { color: var(--sand-dim); }
-.console .consolepastrow { border-bottom: 1px solid color-mix(in srgb, var(--wood-4) 70%, transparent); }
-.console .consolepastrow:last-child { border-bottom: 0; }
-.console .consolepastrow:hover { background: color-mix(in srgb, var(--brass) 4%, transparent); }
-.console .consolepastrow.active {
-  background: color-mix(in srgb, var(--brass) 8%, transparent);
-  border-inline-start-color: var(--brass-hi);
-}
-.console .consolepasttitle {
-  color: var(--parchment); font-family: var(--display); font-size: var(--fs-lg);
-  font-weight: var(--fw-medium); letter-spacing: .005em; line-height: 1.25;
-}
-.console .consolepastmeta { color: var(--sand-2); }
-.console .consolepastlast { color: var(--sand); }
-.console .consolepastsearch input,
-.console .consolefolderform input {
-  background: var(--wood); color: var(--parchment); border: 1px solid var(--brass-dim); border-radius: var(--r-carve);
-}
-.console .consolepastsearch input:focus,
-.console .consolefolderform input:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 24%, transparent); }
-
-/* right: the settings, a rule a row, cut with the incised line rather than a plain border */
-.console .consolesetlist {
-  background:
-    radial-gradient(ellipse 80% 30% at 100% 0%, color-mix(in srgb, var(--brass) 4%, transparent), transparent 70%),
-    var(--wood-black);
-}
-.console .consolesetrow {
-  padding: 13px 0; border-bottom: 0;
-  background: var(--incised);
-}
-.console .consolesetrow > :is(select,[data-slot="select-trigger"]),
-.console .consolesetline :is(select,[data-slot="select-trigger"]) {
-  background: var(--wood); border-color: var(--brass-dim); border-radius: var(--r-carve); color: var(--parchment);
-}
-.console .consolesetrow > :is(select,[data-slot="select-trigger"]):focus,
-.console .consolesetline :is(select,[data-slot="select-trigger"]):focus { outline: none; border-color: var(--brass); }
-.console .consolesetwhy { color: var(--sand-2); }
-.console .consoleprompthead span { color: var(--sand-2); font-family: var(--sans); font-size: var(--fs-sm); font-variant-caps: normal; letter-spacing: 0; text-transform: none; }
-.console .consoleprompttext,
-.console .consolepromptbox textarea {
-  background: var(--wood); border-color: var(--brass-dim); border-radius: var(--r-carve); color: var(--parchment);
-}
-.console .consolepromptbox textarea:focus { outline: none; border-color: var(--brass); }
-
-/* the transcript: the speaker's name is a label, the reading is left in the plain sans */
-.console .consolemsg { border-top: 0; background: var(--incised); }
-.console .consolemsg:first-child { background: none; }
-.console .consolemsgwho {
-  color: var(--brass); font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium);
-  font-variant-caps: all-small-caps; letter-spacing: .16em; text-transform: none;
-}
-.console .consolemsg.is-you .consolemsgwho { color: var(--sand); }
-.console .consolechat { scrollbar-color: var(--brass-dim) var(--wood-black); }
-.console .consolechat::-webkit-scrollbar-thumb { background: var(--brass-dim); }
-.console .consolechat::-webkit-scrollbar-thumb:hover { background: var(--brass); }
-
-/* a wait is a seam of light, as it is on a carved page */
-.console .consolewaiting {
-  display: grid; gap: 8px; max-width: 280px; margin: 16px 0 4px;
-  color: var(--sand-dim); font-size: var(--fs-sm);
-}
-.console .consolewaiting .note { margin: 0; }
-.console .consoleerr { color: var(--rust-6); border-inline-start: 2px solid var(--rust-6); padding-inline-start: 10px; }
-.console .consolewarn { color: var(--copper); border-inline-start: 2px solid var(--copper); padding-inline-start: 10px; }
-
-/* the composer is a field: it lights and does not move */
-.console .consoleinput { background: transparent; border-top: 1px solid var(--wood-edge); }
-.console .consoleinput :is(input, textarea) {
-  background: var(--wood-black); border: 1px solid var(--brass-dim); border-radius: var(--r-carve);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--black) 65%, transparent);
-  transition: border-color var(--t-field) var(--ease-field), box-shadow var(--t-field) var(--ease-field);
-}
-.console .consoleinput :is(input, textarea):focus {
-  outline: none; border-color: var(--brass);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brass) 28%, transparent), 0 0 30px -10px color-mix(in srgb, var(--brass-glow) 55%, transparent);
-}
-
-/* ---- the connect page: the first thing a new drawer shows ---- */
-.console .cconnect .bay { background: var(--wood-black); border-color: var(--brass-dim); border-radius: var(--r-carve); }
-.console .cconnect h2 {
-  color: var(--parchment); font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium);
-  font-variant-caps: all-small-caps; letter-spacing: .15em; text-transform: none;
-}
-.console .cconnect h3 {
-  color: var(--parchment); font-family: var(--display); font-size: var(--fs-xl); font-weight: var(--fw-medium);
-  letter-spacing: .005em;
-}
-.console .cconnect .clead {
-  color: var(--cream-2); font-family: var(--display); font-size: var(--fs-xl); line-height: 1.5; max-width: 62ch;
-}
-.console .cconnect .consolbtn {
-  color: var(--brass-hi); border-color: var(--brass-dim); font-family: var(--display);
-  font-variant-caps: all-small-caps; letter-spacing: .12em; text-transform: none;
-}
-.console .cconnect .consolbtn.primary {
-  color: var(--wood-black); background: var(--brass); border-color: var(--brass-pale); font-weight: var(--fw-semi);
-}
-.console .cconnect .cdoor { padding: 18px 18px 16px; }
-.console .cconnect .cserverdoor { padding: 18px 18px 16px; }
-.console .cconnect .cempty h3 { color: var(--parchment); }
 
 @media (max-width: 900px) {
   body > header :is(h1, .brand) { font-size: var(--fs-xl); }
@@ -457,23 +240,12 @@ body > header .accountdot {
   body > header #mainnav { display: none; }
   body > header .headeractions { margin-inline-start: auto; }
   body > header .palettebtn { display: none; }
-  body > header .mobilemenubtn { display: inline-flex; align-items: center; justify-content: center; min-width: 38px; min-height: 38px; }
+  body > header .mobilemenubtn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
 }
 @media (max-width: 420px) {
   body > header :is(h1, .brand) { font-size: var(--fs-lg); }
   body > header :is(h1, .brand) a { gap: 8px; }
   body > header :is(h1, .brand) .brandmark { width: 1.3em; height: 1.3em; }
-}
-/* the settings' own two plates (settings / prompt) are cut like the rail's */
-.console .consoleset [role="tablist"] { background: transparent; padding: 0; gap: 2px; }
-.console .consoleset [role="tab"] {
-  font-family: var(--display); font-size: var(--fs-lg); font-variant-caps: all-small-caps;
-  letter-spacing: .14em; text-transform: none; color: var(--sand); border-radius: var(--r-carve);
-}
-.console .consoleset [role="tab"]:hover { color: var(--brass-glow); background: color-mix(in srgb, var(--brass) 6%, transparent); }
-.console .consoleset [role="tab"][data-state="active"] {
-  color: var(--brass-hi); background: color-mix(in srgb, var(--brass) 9%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brass) 26%, transparent);
 }
 
 /* ---- the palette (20 November): ⌘K, the chart room ----
