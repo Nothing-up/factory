@@ -39,18 +39,18 @@ export function SharedOverlays({
   return (
     <>
       <AlertDialog controller={ask.controller}>
-        <AlertDialogBackdrop className={DIALOG_OVERLAY} />
-        <AlertDialogContent<Ask> className={cn(ALERT_DIALOG_CONTENT, 'max-w-[min(32rem,calc(100%-2rem))] p-5 text-foreground')}>
+        <AlertDialogBackdrop className={cn(DIALOG_OVERLAY, 'uialert-backdrop')} />
+        <AlertDialogContent<Ask> className={cn(ALERT_DIALOG_CONTENT, 'uialert-content max-w-[min(32rem,calc(100%-2rem))] p-5 text-foreground')}>
           {(state) => (
             <>
-              <div className="flex flex-col gap-2">
-                <AlertDialogTitle className="text-lg font-semibold">{state.payload?.title ?? 'Are you sure?'}</AlertDialogTitle>
-                {state.payload?.body ? <AlertDialogDescription className="text-sm text-muted-foreground">{state.payload.body}</AlertDialogDescription> : null}
+              <div className="uialert-body flex flex-col gap-2">
+                <AlertDialogTitle className="uialert-title text-lg font-semibold">{state.payload?.title ?? 'Are you sure?'}</AlertDialogTitle>
+                {state.payload?.body ? <AlertDialogDescription className="uialert-desc text-sm text-muted-foreground">{state.payload.body}</AlertDialogDescription> : null}
               </div>
-              <div className="flex justify-end gap-2">
-                <AlertDialogClose className={btnCls('outline')}>{state.payload?.cancel ?? 'Cancel'}</AlertDialogClose>
+              <div className="uialert-acts flex justify-end gap-2">
+                <AlertDialogClose className={cn(btnCls('outline'), 'uialert-btn')}>{state.payload?.cancel ?? 'Cancel'}</AlertDialogClose>
                 <AlertDialogClose value="confirm" data-agent-confirm={state.payload?.confirm ?? state.payload?.title}
-                  className={cn(buttonVariants({ variant: 'default', size: 'xs' }), 'text-sm')}>
+                  className={cn(buttonVariants({ variant: 'default', size: 'xs' }), 'uialert-btn uialert-btn-primary text-sm')}>
                   {state.payload?.ok ?? 'Continue'}
                 </AlertDialogClose>
               </div>

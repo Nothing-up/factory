@@ -10,20 +10,9 @@
 // the build drops those pages, and the header, breadcrumbs, ⌘K palette and orbital cards drop their links to them.
 // Pure: no DOM, no React.
 
-/** The build flag, written so the exact `import.meta.env.PUBLIC_EDITION` token stays in the source (astro.config.mjs
- *  replaces it with '1' or '' at build) while plain Node — the format/public tests import this module — does not throw
- *  on an undefined `import.meta.env`. */
-const publicFlag = (): string => {
-  try {
-    return import.meta.env.PUBLIC_EDITION ?? '';
-  } catch {
-    return '';
-  }
-};
-
-/** True when this build is the public site. astro.config.mjs defines it from the PUBLIC_EDITION env var ('1' or
- *  unset), so the server render and the islands read the same value. */
-export const PUBLIC_EDITION: boolean = publicFlag() === '1';
+/** True when this build is the public site. Static `import.meta.env?.PUBLIC_EDITION === '1'` allows Vite/Rollup
+ *  dead-code elimination while remaining safe when imported under plain Node. */
+export const PUBLIC_EDITION: boolean = import.meta.env?.PUBLIC_EDITION === '1';
 
 /** The deployment mode (25 November, Justin: "two modes for the UI — internet facing, local facing"). It is a build
  *  and deploy flag, not a user setting: it selects the auth path, the database, what the terminal is served, which

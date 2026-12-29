@@ -49,9 +49,24 @@ console.log({ backend: res.backend, thinking: res.thinking, toolCalls: res.toolC
 ## Features
 
 - **64.8 MB one-time download** cached in Browser `CacheStorage` (repeat visits boot offline in `<1s`).
-- **WebGPU accelerated** via custom WGSL shaders with automatic **zero-config CPU fallback** on browsers without WebGPU.
-- **Native `<think>` + `<tool_call>` loop** compatible with any MCP `tools/list` JSON schema.
+- **WebGPU accelerated** via custom WGSL shaders (`matvec_q4` + `matvec_q4_64` fast path) with automatic **zero-config CPU fallback** on browsers without WebGPU.
+- **Native `<think>` + `<tool_call>` loop** compatible with any MCP `tools/list` JSON schema, with cumulative UTF-8 streaming decode.
+- **Serialized concurrency & clean lifecycle** — concurrent `ask()` calls are queued safely on the single runtime instance; pass `signal?: AbortSignal` to `createNedKelly()` or `ask()` to cancel downloads/generation, and call `ned.destroy()` when unmounting to release GPU buffers.
 - **Apache-2.0 licensed** — free for personal, open-source, and commercial browser apps & extensions.
+
+## Lifecycle & Cancellation
+
+```ts
+const controller = new AbortController();
+const ned = await createNedKelly({ signal: controller.signal });
+
+try {
+  const reply = await ned.ask('Hello', { signal: controller.signal });
+  console.log(reply.answer);
+} finally {
+  ned.destroy(); // Releases WebGPU buffers; subsequent ask() calls reject.
+}
+```
 
 ## Links
 

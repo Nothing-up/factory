@@ -9,6 +9,7 @@
   "exports": {
     ".": "./index.ts",
     "./tokens.css": "./src/styles/tokens.css",
+    "./tokens-base.css": "./src/styles/tokens-base.css",
     "./ui.css": "./src/styles/ui.css",
     "./tool-cards.css": "./src/styles/tool-cards.css",
     "./global.css": "./src/styles/global.css",

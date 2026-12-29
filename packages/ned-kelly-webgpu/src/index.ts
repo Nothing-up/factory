@@ -6,15 +6,33 @@
  * built-in Browser CacheStorage persistence, bounded `<think>` parsing, and MCP `<tool_call>` loops.
  */
 
-import { ByteBpe, type ByteBpeJson } from './runtime/bytebpe';
+import { ByteBpe, type ByteBpeJson } from './runtime/bytebpe.js';
 import {
   NothingUpGDNF16CPU,
+  NothingUpGDNF16WebGPU,
   createNothingUpGDNF16Runtime,
   type GDNBundleManifestExt,
-} from './runtime/gdnF16Runtime';
+  type GDNScaleDtype,
+  type GDNTensorEntryExt,
+} from './runtime/gdnF16Runtime.js';
+import type {
+  GDNBundleManifest,
+  GDNModelConfig,
+  GDNStepOptions,
+  GDNTensorEntry,
+} from './runtime/types.js';
 
-export { ByteBpe, NothingUpGDNF16CPU, createNothingUpGDNF16Runtime };
-export type { ByteBpeJson, GDNBundleManifestExt };
+export { ByteBpe, NothingUpGDNF16CPU, NothingUpGDNF16WebGPU, createNothingUpGDNF16Runtime };
+export type {
+  ByteBpeJson,
+  GDNBundleManifest,
+  GDNBundleManifestExt,
+  GDNModelConfig,
+  GDNScaleDtype,
+  GDNStepOptions,
+  GDNTensorEntry,
+  GDNTensorEntryExt,
+};
 
 export const DEFAULT_HF_BUNDLE_URL =
   'https://huggingface.co/nothing-up/ned-kelly-100m/resolve/main/webgpu-q4/';
@@ -46,6 +64,8 @@ export interface CreateNedKellyOptions {
   preferWebGPU?: boolean;
   /** Browser CacheStorage bucket name (set to `false` to disable caching). */
   cacheName?: string | false;
+  /** Optional AbortSignal to cancel bundle download / initialization. */
+  signal?: AbortSignal;
   /** Download & initialization progress callback. */
   onProgress?: (progress: NedKellyLoadProgress) => void;
 }
@@ -86,33 +106,35 @@ async function fetchCached(
   url: string,
   cacheName: string | false,
   onProgress?: (p: NedKellyLoadProgress) => void,
+  signal?: AbortSignal,
 ): Promise<Response> {
+  let cache: Cache | null = null;
   if (cacheName && typeof caches !== 'undefined' && typeof caches.open === 'function') {
     try {
-      const cache = await caches.open(cacheName);
+      cache = await caches.open(cacheName);
       const hit = await cache.match(url);
       if (hit && hit.ok) return hit;
-      const raw = await fetch(url);
-      if (!raw.ok) throw new Error(`Ned Kelly fetch failed (${raw.status}): ${url}`);
-      const res = await readProgress(raw, onProgress);
-      try {
-        await cache.put(url, res.clone());
-      } catch {
-        // private mode / storage quota
-      }
-      return res;
     } catch {
-      // fall through to direct fetch
+      cache = null;
     }
   }
-  const raw = await fetch(url);
+  const raw = await fetch(url, { signal });
   if (!raw.ok) throw new Error(`Ned Kelly fetch failed (${raw.status}): ${url}`);
-  return readProgress(raw, onProgress);
+  const res = await readProgress(raw, onProgress, signal);
+  if (cache) {
+    try {
+      await cache.put(url, res.clone());
+    } catch {
+      // private mode / storage quota
+    }
+  }
+  return res;
 }
 
 async function readProgress(
   raw: Response,
   onProgress?: (p: NedKellyLoadProgress) => void,
+  signal?: AbortSignal,
 ): Promise<Response> {
   if (!onProgress || !raw.body || typeof raw.body.getReader !== 'function') return raw;
   const total = Number(raw.headers.get('content-length') || 0);
@@ -121,6 +143,10 @@ async function readProgress(
   let loaded = 0;
   onProgress({ phase: 'download', loaded: 0, total });
   for (;;) {
+    if (signal?.aborted) {
+      await reader.cancel().catch(() => {});
+      throw new DOMException('Aborted', 'AbortError');
+    }
     const { done, value } = await reader.read();
     if (done) break;
     if (value && value.byteLength > 0) {
@@ -138,29 +164,43 @@ async function readProgress(
   return new Response(merged, { status: raw.status, statusText: raw.statusText, headers: raw.headers });
 }
 
-function sampleLogits(logits: Float32Array, temperature: number, topP: number): number {
+function sampleLogits(
+  logits: Float32Array,
+  temperature: number,
+  topP: number,
+  suppressId = -1,
+): number {
   if (temperature <= 0.01) {
-    let best = 0;
-    for (let i = 1; i < logits.length; i += 1) {
-      if (logits[i]! > logits[best]!) best = i;
+    let best = -1;
+    let bestVal = -Infinity;
+    for (let i = 0; i < logits.length; i += 1) {
+      if (i === suppressId) continue;
+      const v = logits[i]!;
+      if (v > bestVal) {
+        bestVal = v;
+        best = i;
+      }
     }
-    return best;
+    return best >= 0 ? best : 0;
   }
   const invT = 1 / temperature;
   let maxV = -Infinity;
   for (let i = 0; i < logits.length; i += 1) {
+    if (i === suppressId) continue;
     const v = logits[i]! * invT;
     if (v > maxV) maxV = v;
   }
   const pairs: Array<[number, number]> = [];
   let sum = 0;
   for (let i = 0; i < logits.length; i += 1) {
+    if (i === suppressId) continue;
     const p = Math.exp(logits[i]! * invT - maxV);
     if (p > 1e-6) {
       pairs.push([i, p]);
       sum += p;
     }
   }
+  if (!pairs.length) return 0;
   pairs.sort((a, b) => b[1] - a[1]);
   let cutoff = 0;
   let keep = 0;
@@ -220,7 +260,7 @@ function parseGenerated(raw: string, startedWithThink: boolean): {
         toolCall = {
           name: parsed.name,
           arguments:
-            parsed.arguments && typeof parsed.arguments === 'object'
+            parsed.arguments && typeof parsed.arguments === 'object' && !Array.isArray(parsed.arguments)
               ? (parsed.arguments as Record<string, unknown>)
               : {},
         };
@@ -241,10 +281,20 @@ export async function createNedKelly(opts: CreateNedKellyOptions = {}): Promise<
   const cacheName = opts.cacheName === undefined ? DEFAULT_CACHE_NAME : opts.cacheName;
 
   const [manifest, tokJson, weights] = await Promise.all([
-    fetchCached(`${base}manifest.json`, cacheName).then((r) => r.json() as Promise<GDNBundleManifestExt>),
-    fetchCached(`${base}tokenizer.json`, cacheName).then((r) => r.json() as Promise<ByteBpeJson>),
-    fetchCached(`${base}weights.bin`, cacheName, opts.onProgress).then((r) => r.arrayBuffer()),
+    fetchCached(`${base}manifest.json`, cacheName, undefined, opts.signal).then(
+      (r) => r.json() as Promise<GDNBundleManifestExt>,
+    ),
+    fetchCached(`${base}tokenizer.json`, cacheName, undefined, opts.signal).then(
+      (r) => r.json() as Promise<ByteBpeJson>,
+    ),
+    fetchCached(`${base}weights.bin`, cacheName, opts.onProgress, opts.signal).then((r) =>
+      r.arrayBuffer(),
+    ),
   ]);
+
+  if (opts.signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
 
   opts.onProgress?.({ phase: 'init', loaded: 0, total: 1 });
   const tok = new ByteBpe(tokJson);
@@ -254,94 +304,149 @@ export async function createNedKelly(opts: CreateNedKellyOptions = {}): Promise<
   opts.onProgress?.({ phase: 'init', loaded: 1, total: 1 });
 
   const stopIds = new Set(tok.stopIds(['</answer>', '<end>', '<eos>', '<question>', '<tool_response>']));
+  const thinkOpenId = tok.pieceId('<think>') ?? -1;
+  const thinkCloseId = tok.pieceId('</think>') ?? -1;
+
+  let destroyed = false;
+  let activeQueue: Promise<void> = Promise.resolve();
+
+  const runAsk = async (prompt: string, askOpts: NedKellyAskOptions = {}): Promise<NedKellyReply> => {
+    if (destroyed) {
+      throw new Error('NedKellyClient has been destroyed.');
+    }
+    const maxTokens = askOpts.maxTokens ?? 384;
+    const maxRounds = askOpts.maxToolRounds ?? 4;
+    const temperature = askOpts.temperature ?? 0.0;
+    const topP = askOpts.topP ?? 1.0;
+    const thinkingOn = askOpts.thinking !== false;
+    const suppressId = thinkingOn ? -1 : thinkOpenId;
+
+    const toolCalls: NedKellyToolCall[] = [];
+    const history: Array<{ call: { name: string; arguments: Record<string, unknown> }; response: string }> = [];
+    let combinedThinking = '';
+    let finalAnswer = '';
+
+    for (let round = 1; round <= maxRounds + 1; round += 1) {
+      if (destroyed) throw new Error('NedKellyClient has been destroyed.');
+      if (askOpts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+
+      rt.reset();
+      const fullPrompt = renderTurnPrompt(prompt, askOpts, history);
+      const promptIds = tok.encode(fullPrompt);
+      let logits: Float32Array = new Float32Array(manifest.model.vocab_size);
+      for (let i = 0; i < promptIds.length; i += 1) {
+        if (destroyed) throw new Error('NedKellyClient has been destroyed.');
+        if (askOpts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+        const skipLogits = i < promptIds.length - 1;
+        logits = await rt.step(promptIds[i]!, { skipLogits });
+      }
+
+      // Cumulative token-ID decoding prevents split multi-byte UTF-8 sequences from emitting U+FFFD.
+      const generatedIds: number[] = [];
+      let segmentIds: number[] = [];
+      let emittedLen = 0;
+      let inThink = false;
+      let raw = '';
+
+      const flushSegment = (final: boolean): void => {
+        if (!segmentIds.length) return;
+        const decoded = tok.decode(segmentIds);
+        const safeText = !final ? decoded.replace(/\uFFFD+$/, '') : decoded;
+        if (safeText.length > emittedLen) {
+          const delta = safeText.slice(emittedLen);
+          emittedLen = safeText.length;
+          if (inThink) {
+            askOpts.onReasoning?.(delta);
+          } else if (!raw.includes('<tool_call>')) {
+            askOpts.onToken?.(delta);
+          }
+        }
+      };
+
+      for (let step = 0; step < maxTokens; step += 1) {
+        if (destroyed) throw new Error('NedKellyClient has been destroyed.');
+        if (askOpts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+        const nextId = sampleLogits(logits, temperature, topP, suppressId);
+        if (stopIds.has(nextId)) break;
+
+        generatedIds.push(nextId);
+        raw = tok.decode(generatedIds);
+
+        if (nextId === thinkOpenId) {
+          flushSegment(true);
+          segmentIds = [];
+          emittedLen = 0;
+          inThink = true;
+        } else if (nextId === thinkCloseId) {
+          flushSegment(true);
+          segmentIds = [];
+          emittedLen = 0;
+          inThink = false;
+        } else {
+          segmentIds.push(nextId);
+          flushSegment(false);
+        }
+
+        if (raw.includes('</tool_call>')) break;
+        logits = await rt.step(nextId);
+      }
+      flushSegment(true);
+
+      const parsed = parseGenerated(raw, false);
+      if (parsed.thinking) {
+        combinedThinking = combinedThinking ? `${combinedThinking}\n${parsed.thinking}` : parsed.thinking;
+      }
+      if (parsed.toolCall && askOpts.executeTool && round <= maxRounds) {
+        const result = await askOpts.executeTool(
+          parsed.toolCall.name,
+          parsed.toolCall.arguments,
+          askOpts.signal,
+        );
+        toolCalls.push({
+          round,
+          name: parsed.toolCall.name,
+          arguments: parsed.toolCall.arguments,
+          result,
+        });
+        history.push({
+          call: parsed.toolCall,
+          response: typeof result.output === 'string' ? result.output : JSON.stringify(result),
+        });
+        continue;
+      }
+      finalAnswer = parsed.answer;
+      break;
+    }
+
+    return {
+      answer: finalAnswer,
+      thinking: combinedThinking,
+      toolCalls,
+      backend: rt.backend,
+    };
+  };
 
   return {
     backend: rt.backend,
     manifest,
-    async ask(prompt: string, askOpts: NedKellyAskOptions = {}): Promise<NedKellyReply> {
-      const maxTokens = askOpts.maxTokens ?? 384;
-      const maxRounds = askOpts.maxToolRounds ?? 4;
-      const temperature = askOpts.temperature ?? 0.0;
-      const topP = askOpts.topP ?? 1.0;
-      const thinkingOn = askOpts.thinking !== false;
-      const thinkId = tok.pieceId('<think>') ?? -1;
-
-      const toolCalls: NedKellyToolCall[] = [];
-      const history: Array<{ call: { name: string; arguments: Record<string, unknown> }; response: string }> = [];
-      let combinedThinking = '';
-      let finalAnswer = '';
-
-      for (let round = 1; round <= maxRounds + 1; round += 1) {
-        if (askOpts.signal?.aborted) {
-          throw new DOMException('Aborted', 'AbortError');
-        }
-        rt.reset();
-        const fullPrompt = renderTurnPrompt(prompt, askOpts, history);
-        const promptIds = tok.encode(fullPrompt);
-        let logits: Float32Array = new Float32Array(manifest.model.vocab_size);
-        for (let i = 0; i < promptIds.length; i += 1) {
-          const skipLogits = i < promptIds.length - 1;
-          logits = await rt.step(promptIds[i]!, { skipLogits });
-        }
-
-        let raw = '';
-        let inThink = false;
-        for (let step = 0; step < maxTokens; step += 1) {
-          if (askOpts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-          if (!thinkingOn && thinkId >= 0 && thinkId < logits.length) {
-            logits[thinkId] = -Infinity;
-          }
-          const nextId = sampleLogits(logits, temperature, topP);
-          if (stopIds.has(nextId)) break;
-          const piece = tok.decode([nextId]);
-          raw += piece;
-          if (piece === '<think>') {
-            inThink = true;
-          } else if (piece === '</think>') {
-            inThink = false;
-          } else if (inThink) {
-            askOpts.onReasoning?.(piece);
-          } else if (!raw.includes('<tool_call>')) {
-            askOpts.onToken?.(piece);
-          }
-          if (raw.includes('</tool_call>')) break;
-          logits = await rt.step(nextId);
-        }
-
-        const parsed = parseGenerated(raw, false);
-        if (parsed.thinking) {
-          combinedThinking = combinedThinking ? `${combinedThinking}\n${parsed.thinking}` : parsed.thinking;
-        }
-        if (parsed.toolCall && askOpts.executeTool && round <= maxRounds) {
-          const result = await askOpts.executeTool(
-            parsed.toolCall.name,
-            parsed.toolCall.arguments,
-            askOpts.signal,
-          );
-          toolCalls.push({
-            round,
-            name: parsed.toolCall.name,
-            arguments: parsed.toolCall.arguments,
-            result,
-          });
-          history.push({
-            call: parsed.toolCall,
-            response: typeof result.output === 'string' ? result.output : JSON.stringify(result),
-          });
-          continue;
-        }
-        finalAnswer = parsed.answer;
-        break;
+    ask(prompt: string, askOpts: NedKellyAskOptions = {}): Promise<NedKellyReply> {
+      if (destroyed) {
+        return Promise.reject(new Error('NedKellyClient has been destroyed.'));
       }
-
-      return {
-        answer: finalAnswer,
-        thinking: combinedThinking,
-        toolCalls,
-        backend: rt.backend,
-      };
+      // Serialize concurrent calls against the single stateful runtime instance.
+      const next = activeQueue.then(
+        () => runAsk(prompt, askOpts),
+        () => runAsk(prompt, askOpts),
+      );
+      activeQueue = next.then(
+        () => undefined,
+        () => undefined,
+      );
+      return next;
     },
     destroy() {
+      if (destroyed) return;
+      destroyed = true;
       rt.destroy();
     },
   };

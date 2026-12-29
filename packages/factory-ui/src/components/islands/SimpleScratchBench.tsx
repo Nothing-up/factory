@@ -12,6 +12,7 @@ import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/react
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from '@ui-sdk/react/slider';
 import type { ContentPipelineRecord, PipelineTemplate } from './PipelinesStudio';
 import { factoryApi } from '../../lib/factoryApi';
+import { useFactoryNavigation } from '../../lib/navigation';
 import {
   useFactoryJobs,
   useFactoryPipelines,
@@ -75,6 +76,7 @@ function formatMemory(mb: number): string {
 }
 
 export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratchBenchProps = {}) {
+  const { navigate } = useFactoryNavigation();
   const [targetParams, setTargetParams] = useState<number>(500_000_000);
   const [licence, setLicence] = useState<LicenceKey>('commercial');
   const [purposes, setPurposes] = useState<string[]>(['general-assistant']);
@@ -398,13 +400,13 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         target_sizes: [hull.model.preset, hull.tokeniserPreset],
       });
       if (saveRes.status === 401) {
-        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+        navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
         return;
       }
       const saved = saveRes.data;
       if (!saveRes.ok || !saved?.ok || !saved.pipeline) {
         if (saved?.login) {
-          window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+          navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
         setQuickNotice({ ok: false, text: saved?.error ?? saveRes.error ?? 'Could not create pipeline' });
@@ -430,7 +432,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
     } finally {
       setQuickBusy(false);
     }
-  }, [hull.model.preset, hull.tokeniserPreset, licence, loadPipelines, pipelineTemplates, quickPackName, quickTemplateId, quickUploadFile]);
+  }, [hull.model.preset, hull.tokeniserPreset, licence, loadPipelines, navigate, pipelineTemplates, quickPackName, quickTemplateId, quickUploadFile]);
 
   const sail = useCallback(async () => {
     setSailing(true);
@@ -440,7 +442,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
       const data = res.data;
       if (!res.ok || !data?.registered) {
         if (data?.login) {
-          window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+          navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
         setError(data?.error ?? res.error ?? 'the factory would not take her');

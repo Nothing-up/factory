@@ -234,11 +234,11 @@ export function fetchLogin(): Promise<LoginState> {
   return bridge.asking;
 }
 
-/** Safe same-origin redirect path helper. */
+/** Safe same-origin redirect path helper (rejects `//`, `/\`, and non-leading-slash targets). */
 export function safeNextPath(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
-  if (!trimmed.startsWith('/') || trimmed.startsWith('//')) return null;
+  if (!/^\/(?![/\\])/.test(trimmed)) return null;
   return trimmed;
 }
 

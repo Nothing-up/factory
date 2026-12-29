@@ -7,11 +7,12 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 jobs:
   build-desktop:
+    permissions:
+      contents: write
     strategy:
       fail-fast: false
       matrix:
@@ -39,7 +40,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -52,7 +53,7 @@ jobs:
 
             ### Terminal UI / Headless SSH (macOS / Linux)
             ```sh
-            curl -fsSL https://nothingup.org/install.sh | sh
+            curl --proto '=https' --tlsv1.2 -fsSL https://nothingup.org/install.sh | sh
             ```
 
             ### Terminal UI (Windows PowerShell)
@@ -65,6 +66,8 @@ jobs:
 
   release-tui:
     needs: build-desktop
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

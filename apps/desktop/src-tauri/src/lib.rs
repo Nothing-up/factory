@@ -2,18 +2,22 @@
 //! Windows PC CUDA/PyTorch, and Linux).
 //!
 //! Instead of requiring desktop users to run terminal install scripts first, this shell:
-//!   1. Picks an ephemeral loopback port (`127.0.0.1:<port>`) and a per-session random bearer token.
-//!   2. Locates an existing `nothingup` engine (or local dev `.venv`) and spawns `nothingup serve --local`.
+//!   1. Generates a per-session random bearer token (passed via `NOTHINGUP_API_TOKEN` env var,
+//!      never on CLI argv).
+//!   2. Locates an existing `nothingup` engine (or local dev `.venv` in debug builds only, verified
+//!      with `import nothingup`) and spawns `nothingup serve --local`.
 //!   3. On a fresh Mac or Windows PC where `nothingup` is not yet installed, automatically bootstraps
 //!      `uv`, Python 3.12, and the platform-appropriate accelerator (`mlx` + `mlx-lm` on Apple Silicon;
-//!      `torch` + `peft` + `transformers` on NVIDIA CUDA; CPU fallback otherwise) in the background
-//!      while streaming live setup progress into the desktop UI.
-//!   4. Cleanly shuts down the sidecar when the app exits.
+//!      `--torch-backend=auto` + `torch` + `peft` + `transformers` on NVIDIA CUDA; CPU fallback otherwise)
+//!      in the background while streaming live setup progress into the desktop UI.
+//!   4. Allocates the loopback port immediately before spawn (avoiding TOCTOU races across bootstrap),
+//!      verifies readiness via HTTP `GET /api/factory/hardware` with `X-NothingUp-Token`, pipes engine
+//!      `stderr` into the in-app log buffer, and gracefully terminates the sidecar on exit.
 
 use serde::Serialize;
 use std::env;
-use std::io::{BufRead, BufReader};
-use std::net::{TcpListener, TcpStream};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,6 +33,7 @@ use std::os::windows::process::CommandExt;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 const MAX_LOG_LINES: usize = 40;
+const HEALTHCHECK_TIMEOUT: Duration = Duration::from_secs(25);
 
 #[derive(Clone, Serialize)]
 pub struct EngineConnection {
@@ -46,7 +51,7 @@ pub struct EngineConnection {
 }
 
 struct EngineState {
-    port: u16,
+    port: Mutex<u16>,
     token: String,
     conn: Mutex<EngineConnection>,
     child: Mutex<Option<Child>>,
@@ -54,12 +59,30 @@ struct EngineState {
 }
 
 impl EngineState {
+    fn current_port(&self) -> u16 {
+        self.port.lock().map(|g| *g).unwrap_or(0)
+    }
+
+    fn set_port(&self, port: u16) {
+        if let Ok(mut g) = self.port.lock() {
+            *g = port;
+        }
+        if let Ok(mut g) = self.conn.lock() {
+            g.api_base = format!("http://127.0.0.1:{port}");
+        }
+    }
+
     fn snapshot(&self) -> EngineConnection {
+        let port = self.current_port();
         self.conn
             .lock()
             .map(|g| g.clone())
             .unwrap_or_else(|_| EngineConnection {
-                api_base: format!("http://127.0.0.1:{}", self.port),
+                api_base: if port > 0 {
+                    format!("http://127.0.0.1:{port}")
+                } else {
+                    String::new()
+                },
                 token: self.token.clone(),
                 platform: env::consts::OS.to_string(),
                 arch: env::consts::ARCH.to_string(),
@@ -89,8 +112,9 @@ impl EngineState {
         if trimmed.is_empty() {
             return;
         }
+        let redacted = redact_token(trimmed, &self.token);
         if let Ok(mut g) = self.conn.lock() {
-            g.logs.push(trimmed.to_string());
+            g.logs.push(redacted);
             if g.logs.len() > MAX_LOG_LINES {
                 let overflow = g.logs.len() - MAX_LOG_LINES;
                 g.logs.drain(0..overflow);
@@ -103,7 +127,7 @@ impl EngineState {
             g.status = "error".to_string();
             g.stage = stage.into();
             g.engine_spawned = false;
-            g.engine_error = Some(err.into());
+            g.engine_error = Some(redact_token(&err.into(), &self.token));
         }
     }
 }
@@ -119,11 +143,11 @@ fn configure_background_cmd(cmd: &mut Command) {
     }
 }
 
-fn pick_free_port() -> u16 {
+fn pick_free_port() -> Result<u16, String> {
     TcpListener::bind("127.0.0.1:0")
         .and_then(|l| l.local_addr())
         .map(|a| a.port())
-        .unwrap_or(18787)
+        .map_err(|e| format!("Could not bind an ephemeral loopback port: {e}"))
 }
 
 fn generate_session_token() -> String {
@@ -136,6 +160,42 @@ fn generate_session_token() -> String {
         let _ = write!(&mut hex, "{:02x}", b);
     }
     hex
+}
+
+fn redact_token(text: &str, token: &str) -> String {
+    if token.is_empty() {
+        return text.to_string();
+    }
+    text.replace(token, "[REDACTED]")
+}
+
+fn build_serve_args(port: u16) -> Vec<String> {
+    vec![
+        "serve".to_string(),
+        "--host".to_string(),
+        "127.0.0.1".to_string(),
+        "--port".to_string(),
+        port.to_string(),
+        "--local".to_string(),
+    ]
+}
+
+fn format_command_preview(program: &str, args: &[String], token: &str) -> String {
+    let raw = if args.is_empty() {
+        program.to_string()
+    } else {
+        format!("{program} {}", args.join(" "))
+    };
+    redact_token(&raw, token)
+}
+
+fn is_valid_git_ref(git_ref: &str) -> bool {
+    !git_ref.is_empty()
+        && !git_ref.starts_with('-')
+        && !git_ref.contains("..")
+        && git_ref
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '/' | '-'))
 }
 
 fn enhanced_path() -> String {
@@ -162,12 +222,14 @@ fn enhanced_path() -> String {
             extras.push(dir.display().to_string());
         }
     }
+    // Always append fallback directories AFTER system PATH to prevent binary/PATH hijacking
+    // (e.g. launching the installer from a shared Downloads folder on Windows).
     if extras.is_empty() {
         base
     } else if base.is_empty() {
         extras.join(sep)
     } else {
-        format!("{}{sep}{base}", extras.join(sep))
+        format!("{base}{sep}{}", extras.join(sep))
     }
 }
 
@@ -183,6 +245,31 @@ fn command_succeeds(program: &str, args: &[&str], path_env: &str) -> bool {
         .unwrap_or(false)
 }
 
+fn command_succeeds_with_pythonpath(
+    program: &str,
+    args: &[&str],
+    path_env: &str,
+    extra_pythonpath: Option<&PathBuf>,
+) -> bool {
+    let mut cmd = Command::new(program);
+    configure_background_cmd(&mut cmd);
+    cmd.args(args)
+        .env("PATH", path_env)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    if let Some(src_dir) = extra_pythonpath {
+        let sep = if cfg!(windows) { ";" } else { ":" };
+        let existing = env::var("PYTHONPATH").unwrap_or_default();
+        let combined = if existing.is_empty() {
+            src_dir.display().to_string()
+        } else {
+            format!("{}{sep}{existing}", src_dir.display())
+        };
+        cmd.env("PYTHONPATH", combined);
+    }
+    cmd.status().map(|s| s.success()).unwrap_or(false)
+}
+
 fn has_nvidia_gpu(path_env: &str) -> bool {
     command_succeeds("nvidia-smi", &["--version"], path_env)
         || command_succeeds("nvidia-smi", &[], path_env)
@@ -196,9 +283,31 @@ fn detect_accelerator(path_env: &str) -> (&'static str, Vec<&'static str>) {
         return ("Apple Silicon MLX", vec!["--with", "mlx", "--with", "mlx-lm"]);
     }
     if has_nvidia_gpu(path_env) {
+        if cfg!(windows) {
+            return (
+                "NVIDIA CUDA (PyTorch + PEFT)",
+                vec![
+                    "--torch-backend=auto",
+                    "--with",
+                    "torch",
+                    "--with",
+                    "peft",
+                    "--with",
+                    "transformers",
+                ],
+            );
+        }
         return (
             "NVIDIA CUDA (PyTorch + PEFT)",
-            vec!["--with", "torch", "--with", "peft", "--with", "transformers"],
+            vec![
+                "--torch-backend=auto",
+                "--with",
+                "torch",
+                "--with",
+                "peft",
+                "--with",
+                "transformers",
+            ],
         );
     }
     ("Local Python (CPU)", Vec::new())
@@ -206,20 +315,9 @@ fn detect_accelerator(path_env: &str) -> (&'static str, Vec<&'static str>) {
 
 fn resolve_existing_engine(
     port: u16,
-    token: &str,
     path_env: &str,
 ) -> Option<(String, Vec<String>, Option<PathBuf>)> {
-    let port_str = port.to_string();
-    let serve_args = vec![
-        "serve".to_string(),
-        "--host".to_string(),
-        "127.0.0.1".to_string(),
-        "--port".to_string(),
-        port_str,
-        "--local".to_string(),
-        "--token".to_string(),
-        token.to_string(),
-    ];
+    let serve_args = build_serve_args(port);
 
     // 1. Explicit Python interpreter override (`NOTHINGUP_PYTHON`)
     if let Ok(py) = env::var("NOTHINGUP_PYTHON") {
@@ -231,33 +329,50 @@ fn resolve_existing_engine(
         }
     }
 
-    // 2. Sibling or repo engine checkout (`.venv` inside `../nothingup-engine` or `../engine`)
-    let venv_rel = if cfg!(windows) {
-        ".venv/Scripts/python.exe"
-    } else {
-        ".venv/bin/python"
-    };
-    if let Ok(cwd) = env::current_dir() {
-        for base in [cwd.clone(), cwd.join(".."), cwd.join("../.."), cwd.join("../../..")] {
-            for candidate_dir in ["nothingup-engine", "engine", "."] {
-                let root = base.join(candidate_dir);
-                let py = root.join(venv_rel);
-                if py.is_file() {
-                    let src = root.join("src");
-                    let mut args = vec!["-m".to_string(), "nothingup".to_string()];
-                    args.extend(serve_args);
-                    return Some((
-                        py.display().to_string(),
-                        args,
-                        if src.is_dir() { Some(src) } else { None },
-                    ));
+    // 2. Sibling or repo engine checkout (debug builds only, verified with `import nothingup`)
+    #[cfg(debug_assertions)]
+    {
+        let venv_rel = if cfg!(windows) {
+            ".venv/Scripts/python.exe"
+        } else {
+            ".venv/bin/python"
+        };
+        if let Ok(cwd) = env::current_dir() {
+            for base in [
+                cwd.clone(),
+                cwd.join(".."),
+                cwd.join("../.."),
+                cwd.join("../../.."),
+            ] {
+                for candidate_dir in ["nothingup-engine", "engine", "."] {
+                    let root = base.join(candidate_dir);
+                    let py = root.join(venv_rel);
+                    if py.is_file() {
+                        let src = root.join("src");
+                        let src_opt = if src.is_dir() { Some(src) } else { None };
+                        let py_str = py.display().to_string();
+                        if command_succeeds_with_pythonpath(
+                            &py_str,
+                            &["-c", "import nothingup"],
+                            path_env,
+                            src_opt.as_ref(),
+                        ) {
+                            let mut args = vec!["-m".to_string(), "nothingup".to_string()];
+                            args.extend(serve_args);
+                            return Some((py_str, args, src_opt));
+                        }
+                    }
                 }
             }
         }
     }
 
     // 3. `nothingup` CLI on PATH (installed via `uv tool install nothingup` or auto-bootstrap)
-    let cli_name = if cfg!(windows) { "nothingup.exe" } else { "nothingup" };
+    let cli_name = if cfg!(windows) {
+        "nothingup.exe"
+    } else {
+        "nothingup"
+    };
     if command_succeeds(cli_name, &["--version"], path_env) {
         return Some((cli_name.to_string(), serve_args, None));
     }
@@ -315,7 +430,10 @@ fn run_logged_command(mut cmd: Command, state: &Arc<EngineState>) -> Result<(), 
     } else {
         Err(format!(
             "Setup command exited with status {}",
-            status.code().map(|c| c.to_string()).unwrap_or_else(|| "signal".to_string())
+            status
+                .code()
+                .map(|c| c.to_string())
+                .unwrap_or_else(|| "signal".to_string())
         ))
     }
 }
@@ -341,6 +459,22 @@ fn find_uv_binary(path_env: &str) -> Option<String> {
     None
 }
 
+fn powershell_exe() -> String {
+    if cfg!(windows) {
+        if let Ok(root) = env::var("SystemRoot") {
+            let full = PathBuf::from(root)
+                .join("System32")
+                .join("WindowsPowerShell")
+                .join("v1.0")
+                .join("powershell.exe");
+            if full.is_file() {
+                return full.display().to_string();
+            }
+        }
+    }
+    "powershell.exe".to_string()
+}
+
 fn ensure_uv(state: &Arc<EngineState>) -> Result<String, String> {
     let path_env = enhanced_path();
     if let Some(uv) = find_uv_binary(&path_env) {
@@ -352,24 +486,41 @@ fn ensure_uv(state: &Arc<EngineState>) -> Result<String, String> {
     state.push_log("Downloading uv from astral.sh…");
 
     let mut cmd = if cfg!(windows) {
-        let mut c = Command::new("powershell");
+        let mut c = Command::new(powershell_exe());
         c.args([
             "-NoProfile",
             "-ExecutionPolicy",
             "Bypass",
             "-Command",
-            "irm https://astral.sh/uv/install.ps1 | iex",
+            "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; \
+             $tmp = Join-Path $env:TEMP ('uv-install-' + [guid]::NewGuid() + '.ps1'); \
+             try { Invoke-WebRequest -UseBasicParsing -Uri 'https://astral.sh/uv/install.ps1' -OutFile $tmp; & $tmp } \
+             finally { Remove-Item -Force -ErrorAction SilentlyContinue $tmp }",
         ]);
         c
     } else {
         let mut c = Command::new("/bin/sh");
-        c.args(["-c", "curl -LsSf https://astral.sh/uv/install.sh | sh"]);
+        c.args([
+            "-c",
+            "set -eu; \
+             tmp=$(mktemp); \
+             trap 'rm -f \"$tmp\"' EXIT INT TERM; \
+             if command -v curl >/dev/null 2>&1; then \
+               curl --proto '=https' --tlsv1.2 -fsSL https://astral.sh/uv/install.sh -o \"$tmp\"; \
+             elif command -v wget >/dev/null 2>&1; then \
+               wget --https-only --secure-protocol=TLSv1_2 -qO \"$tmp\" https://astral.sh/uv/install.sh; \
+             else \
+               echo 'Neither curl nor wget is available' >&2; exit 1; \
+             fi; \
+             sh \"$tmp\"",
+        ]);
         c
     };
     cmd.env("PATH", &path_env);
 
-    run_logged_command(cmd, state)
-        .map_err(|e| format!("Could not install uv (internet connection required on first launch): {e}"))?;
+    run_logged_command(cmd, state).map_err(|e| {
+        format!("Could not install uv (internet connection required on first launch): {e}")
+    })?;
 
     let refreshed_path = enhanced_path();
     find_uv_binary(&refreshed_path)
@@ -382,8 +533,12 @@ fn bootstrap_engine(state: &Arc<EngineState>) -> Result<(), String> {
     let (accel_label, extras) = detect_accelerator(&path_env);
     let git_ref = env::var("NOTHINGUP_REF")
         .ok()
-        .filter(|v| !v.trim().is_empty())
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty())
         .unwrap_or_else(|| "main".to_string());
+    if !is_valid_git_ref(&git_ref) {
+        return Err(format!("Invalid NOTHINGUP_REF value: {git_ref}"));
+    }
     let engine_spec = format!("nothingup @ git+https://github.com/Nothing-up/engine.git@{git_ref}");
 
     state.set_stage(
@@ -407,26 +562,75 @@ fn bootstrap_engine(state: &Arc<EngineState>) -> Result<(), String> {
     Ok(())
 }
 
+fn verify_engine_health(port: u16, token: &str) -> bool {
+    let addr: SocketAddr = ([127, 0, 0, 1], port).into();
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(500)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(800)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
+
+    let req = format!(
+        "GET /api/factory/hardware HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nX-NothingUp-Token: {token}\r\nConnection: close\r\n\r\n"
+    );
+    if stream.write_all(req.as_bytes()).is_err() {
+        return false;
+    }
+
+    let mut buf = [0u8; 64];
+    match stream.read(&mut buf) {
+        Ok(n) if n >= 12 => {
+            let head = String::from_utf8_lossy(&buf[..n]);
+            head.starts_with("HTTP/1.1 200") || head.starts_with("HTTP/1.0 200")
+        }
+        _ => false,
+    }
+}
+
+fn terminate_child_gracefully(mut child: Child) {
+    #[cfg(unix)]
+    {
+        let pid = child.id().to_string();
+        let _ = Command::new("/bin/kill")
+            .args(["-TERM", &pid])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while Instant::now() < deadline {
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                return;
+            }
+            thread::sleep(Duration::from_millis(50));
+        }
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 fn spawn_resolved_engine(
     state: &Arc<EngineState>,
     program: String,
     args: Vec<String>,
     extra_pythonpath: Option<PathBuf>,
+    port: u16,
 ) -> Result<(), String> {
-    let cmd_preview = format!("{} {}", program, args.join(" "));
+    let cmd_preview = format_command_preview(&program, &args, &state.token);
     if let Ok(mut g) = state.conn.lock() {
-        g.engine_command = cmd_preview.clone();
+        g.engine_command = cmd_preview;
     }
     state.set_stage("starting", "Starting local Nothing Up engine…", 88);
-    state.push_log(&format!("Launching {program} serve --local…"));
+    state.push_log(&format!("Launching {program} serve --local on 127.0.0.1:{port}…"));
 
     let mut cmd = Command::new(&program);
     configure_background_cmd(&mut cmd);
     cmd.args(&args)
         .env("PATH", enhanced_path())
         .env("NOTHINGUP_LOCAL", "1")
+        .env("NOTHINGUP_API_TOKEN", &state.token)
         .stdout(Stdio::null())
-        .stderr(Stdio::inherit());
+        .stderr(Stdio::piped());
 
     if let Some(src_dir) = extra_pythonpath {
         let existing_pp = env::var("PYTHONPATH").unwrap_or_default();
@@ -439,22 +643,30 @@ fn spawn_resolved_engine(
         cmd.env("PYTHONPATH", combined);
     }
 
-    let child = cmd
+    let mut child = cmd
         .spawn()
         .map_err(|e| format!("Failed to start local Nothing Up engine ({program}): {e}"))?;
 
+    if let Some(stderr) = child.stderr.take() {
+        let st = Arc::clone(state);
+        thread::spawn(move || {
+            for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                st.push_log(&line);
+            }
+        });
+    }
+
     if let Ok(mut guard) = state.child.lock() {
-        if let Some(mut prev) = guard.take() {
-            let _ = prev.kill();
-            let _ = prev.wait();
+        if let Some(prev) = guard.take() {
+            terminate_child_gracefully(prev);
         }
         *guard = Some(child);
     }
 
-    // Wait up to 25s for the loopback API port to accept connections.
-    let deadline = Instant::now() + Duration::from_secs(25);
+    // Verify authenticated HTTP readiness instead of raw TCP connect.
+    let deadline = Instant::now() + HEALTHCHECK_TIMEOUT;
     while Instant::now() < deadline {
-        if TcpStream::connect(("127.0.0.1", state.port)).is_ok() {
+        if verify_engine_health(port, &state.token) {
             if let Ok(mut g) = state.conn.lock() {
                 g.engine_spawned = true;
                 g.status = "ready".to_string();
@@ -470,7 +682,9 @@ fn spawn_resolved_engine(
                 if let Ok(Some(exit)) = c.try_wait() {
                     return Err(format!(
                         "Local engine exited during startup (status {})",
-                        exit.code().map(|n| n.to_string()).unwrap_or_else(|| "signal".to_string())
+                        exit.code()
+                            .map(|n| n.to_string())
+                            .unwrap_or_else(|| "signal".to_string())
                     ));
                 }
             }
@@ -478,14 +692,15 @@ fn spawn_resolved_engine(
         thread::sleep(Duration::from_millis(250));
     }
 
-    // Process is still running even if slow to warm up (e.g. first torch/mlx import)
+    // Keep status as `starting` rather than falsely claiming `ready` if the healthcheck timed out.
     if let Ok(mut g) = state.conn.lock() {
         g.engine_spawned = true;
-        g.status = "ready".to_string();
-        g.stage = "Local engine running".to_string();
-        g.progress = 100;
+        g.status = "starting".to_string();
+        g.stage = "Local engine still warming up…".to_string();
+        g.progress = 92;
         g.engine_error = None;
     }
+    state.push_log("Engine process is still starting; waiting for /api/factory/hardware…");
     Ok(())
 }
 
@@ -517,22 +732,22 @@ fn start_engine_lifecycle(state: Arc<EngineState>) {
     thread::spawn(move || {
         let result = (|| -> Result<(), String> {
             let path_env = enhanced_path();
-            let resolved = match resolve_existing_engine(state.port, &state.token, &path_env) {
-                Some(found) => found,
-                None => {
-                    bootstrap_engine(&state)?;
-                    let refreshed_path = enhanced_path();
-                    resolve_existing_engine(state.port, &state.token, &refreshed_path).ok_or_else(
-                        || {
-                            "Engine installed, but `nothingup` binary was not found on PATH."
-                                .to_string()
-                        },
-                    )?
-                }
-            };
+            let resolved_pre = resolve_existing_engine(0, &path_env);
+            if resolved_pre.is_none() {
+                bootstrap_engine(&state)?;
+            }
+
+            // Allocate the ephemeral port right before spawning to eliminate TOCTOU across bootstrap.
+            let port = pick_free_port()?;
+            state.set_port(port);
+
+            let refreshed_path = enhanced_path();
+            let resolved = resolve_existing_engine(port, &refreshed_path).ok_or_else(|| {
+                "Engine installed, but `nothingup` binary was not found on PATH.".to_string()
+            })?;
 
             let (program, args, extra_pp) = resolved;
-            spawn_resolved_engine(&state, program, args, extra_pp)
+            spawn_resolved_engine(&state, program, args, extra_pp, port)
         })();
 
         if let Err(err) = result {
@@ -545,17 +760,50 @@ fn start_engine_lifecycle(state: Arc<EngineState>) {
 
 #[tauri::command]
 fn engine_connection(state: tauri::State<'_, Arc<EngineState>>) -> EngineConnection {
-    state.snapshot()
+    let snap = state.snapshot();
+    if snap.status == "starting"
+        && snap.engine_spawned
+        && !state.bootstrapping.load(Ordering::SeqCst)
+    {
+        let port = state.current_port();
+        if port > 0 && verify_engine_health(port, &state.token) {
+            if let Ok(mut g) = state.conn.lock() {
+                g.status = "ready".to_string();
+                g.stage = "Local engine ready".to_string();
+                g.progress = 100;
+                g.engine_error = None;
+            }
+        } else if let Ok(mut guard) = state.child.lock() {
+            if let Some(ref mut c) = *guard {
+                if let Ok(Some(exit)) = c.try_wait() {
+                    let msg = format!(
+                        "Local engine exited during startup (status {})",
+                        exit.code()
+                            .map(|n| n.to_string())
+                            .unwrap_or_else(|| "signal".to_string())
+                    );
+                    state.push_log(&msg);
+                    state.set_error("Local engine stopped", msg);
+                }
+            }
+        }
+        return state.snapshot();
+    }
+    snap
 }
 
 #[tauri::command]
 fn retry_engine_bootstrap(state: tauri::State<'_, Arc<EngineState>>) -> EngineConnection {
-    state.set_stage("installing", "Retrying local engine setup…", 10);
-    start_engine_lifecycle(Arc::clone(state.inner()));
+    // Only reset stage if no bootstrap/startup is currently in flight.
+    if !state.bootstrapping.load(Ordering::SeqCst) {
+        state.set_stage("installing", "Retrying local engine setup…", 10);
+        start_engine_lifecycle(Arc::clone(state.inner()));
+    }
     state.snapshot()
 }
 
 const ALLOWED_EXTERNAL_HOSTS: &[&str] = &["nothingup.org", "www.nothingup.org", "github.com"];
+const ALLOWED_GITHUB_PREFIX: &str = "/Nothing-up/";
 const FORBIDDEN_URL_CHARS: &[char] = &['&', '|', '^', '%', '<', '>', '"', '\'', '`', ';', '\r', '\n'];
 
 fn validate_external_url(raw: &str) -> Result<String, String> {
@@ -599,6 +847,16 @@ fn validate_external_url(raw: &str) -> Result<String, String> {
         return Err("URL origin is not on the Nothing Up Desktop allowlist.".to_string());
     }
 
+    if host == "github.com" {
+        let path = parsed.path();
+        if !path
+            .to_ascii_lowercase()
+            .starts_with(&ALLOWED_GITHUB_PREFIX.to_ascii_lowercase())
+        {
+            return Err("Only github.com/Nothing-up/ URLs are allowed.".to_string());
+        }
+    }
+
     Ok(parsed.to_string())
 }
 
@@ -617,31 +875,32 @@ fn open_external_url(url: String) -> Result<(), String> {
     #[cfg(all(unix, not(target_os = "macos")))]
     let spawn_res = Command::new("xdg-open").arg(&validated).spawn();
 
-    spawn_res
-        .map(|_| ())
-        .map_err(|e| format!("Failed to open URL: {e}"))
+    let mut child = spawn_res.map_err(|e| format!("Failed to open URL: {e}"))?;
+    thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let port = pick_free_port();
     let token = generate_session_token();
+    let has_external_url = env::var("NOTHINGUP_ENGINE_URL")
+        .map(|s| !s.trim().is_empty())
+        .unwrap_or(false);
     let initial_api_base = env::var("NOTHINGUP_ENGINE_URL")
         .ok()
         .map(|s| s.trim().trim_end_matches('/').to_string())
         .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| format!("http://127.0.0.1:{port}"));
-    let initial_token = if env::var("NOTHINGUP_ENGINE_URL")
-        .map(|s| !s.trim().is_empty())
-        .unwrap_or(false)
-    {
+        .unwrap_or_default();
+    let initial_token = if has_external_url {
         env::var("NOTHINGUP_API_TOKEN").unwrap_or_default()
     } else {
-        token.clone()
+        token
     };
 
     let state = Arc::new(EngineState {
-        port,
+        port: Mutex::new(0),
         token: initial_token.clone(),
         conn: Mutex::new(EngineConnection {
             api_base: initial_api_base.clone(),
@@ -697,9 +956,8 @@ pub fn run() {
         if matches!(event, RunEvent::Exit | RunEvent::ExitRequested { .. }) {
             if let Some(st) = app_handle.try_state::<Arc<EngineState>>() {
                 if let Ok(mut guard) = st.child.lock() {
-                    if let Some(mut c) = guard.take() {
-                        let _ = c.kill();
-                        let _ = c.wait();
+                    if let Some(c) = guard.take() {
+                        terminate_child_gracefully(c);
                     }
                 }
             }
@@ -709,7 +967,10 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::validate_external_url;
+    use super::{
+        build_serve_args, format_command_preview, is_valid_git_ref, redact_token,
+        validate_external_url,
+    };
 
     #[test]
     fn allows_valid_allowlisted_https_urls() {
@@ -725,6 +986,10 @@ mod tests {
             validate_external_url("https://github.com/Nothing-up/engine"),
             Ok("https://github.com/Nothing-up/engine".to_string())
         );
+        assert_eq!(
+            validate_external_url("https://github.com/Nothing-up/factory/releases/latest"),
+            Ok("https://github.com/Nothing-up/factory/releases/latest".to_string())
+        );
     }
 
     #[test]
@@ -737,6 +1002,8 @@ mod tests {
         assert!(validate_external_url("file:///etc/passwd").is_err());
         assert!(validate_external_url("https://evil.com/nothingup.org").is_err());
         assert!(validate_external_url("https://nothingup.org:8443/factory").is_err());
+        assert!(validate_external_url("https://github.com/other-org/repo").is_err());
+        assert!(validate_external_url("https://github.com/").is_err());
     }
 
     #[test]
@@ -752,5 +1019,37 @@ mod tests {
         assert!(validate_external_url("https://nothingup.org/?a=1;id").is_err());
         assert!(validate_external_url("https://nothingup.org/\r\nX-Test: 1").is_err());
         assert!(validate_external_url("https://nothingup.org/factory ").is_err());
+    }
+
+    #[test]
+    fn serve_args_omit_bearer_token_and_redaction_scrubs_secrets() {
+        let token = "nup-0123456789abcdef0123456789abcdef";
+        let args = build_serve_args(18787);
+        assert!(!args.contains(&"--token".to_string()));
+        assert!(!args.iter().any(|a| a.contains(token)));
+        assert_eq!(
+            args,
+            vec!["serve", "--host", "127.0.0.1", "--port", "18787", "--local"]
+        );
+
+        let leaked = format!("nothingup --token {token} failed");
+        assert!(!redact_token(&leaked, token).contains(token));
+        assert!(redact_token(&leaked, token).contains("[REDACTED]"));
+
+        let preview = format_command_preview("nothingup", &[format!("--token={token}")], token);
+        assert!(!preview.contains(token));
+        assert!(preview.contains("[REDACTED]"));
+    }
+
+    #[test]
+    fn validates_git_ref_names() {
+        assert!(is_valid_git_ref("main"));
+        assert!(is_valid_git_ref("v0.4.0"));
+        assert!(is_valid_git_ref("release/2027-01"));
+        assert!(!is_valid_git_ref(""));
+        assert!(!is_valid_git_ref("-evil"));
+        assert!(!is_valid_git_ref("main;id"));
+        assert!(!is_valid_git_ref("a..b"));
+        assert!(!is_valid_git_ref("main$(whoami)"));
     }
 }

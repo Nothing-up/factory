@@ -31,26 +31,35 @@ export function setChartOptionHook(hook: ChartOptionHook | null): void {
 }
 
 const charts = new WeakMap<HTMLElement, EChartsInstance>();
+const observers = new WeakMap<HTMLElement, ResizeObserver>();
 let ready: Promise<EChartsLib> | undefined;
 
-export const loadEcharts = (): Promise<EChartsLib> => (ready ??= Promise.all([
-  // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
-  import('echarts/core'),
-  // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
-  import('echarts/charts'),
-  // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
-  import('echarts/components'),
-  // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
-  import('echarts/renderers'),
-]).then(([core, ch, co, re]) => {
-  core.use([
-    ch.LineChart, ch.BarChart, ch.ScatterChart, ch.HeatmapChart, ch.PieChart, ch.RadarChart,
-    co.GridComponent, co.TooltipComponent, co.LegendComponent, co.MarkLineComponent, co.MarkAreaComponent,
-    co.VisualMapComponent, co.GraphicComponent, co.PolarComponent, co.RadarComponent, co.DataZoomComponent,
-    re.CanvasRenderer,
-  ]);
-  return core as unknown as EChartsLib;
-}));
+export const loadEcharts = (): Promise<EChartsLib> => {
+  if (!ready) {
+    ready = Promise.all([
+      // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
+      import('echarts/core'),
+      // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
+      import('echarts/charts'),
+      // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
+      import('echarts/components'),
+      // @ts-ignore -- optional peer dependency installed by consuming apps (site, liberty-machine)
+      import('echarts/renderers'),
+    ]).then(([core, ch, co, re]) => {
+      core.use([
+        ch.LineChart, ch.BarChart, ch.ScatterChart, ch.HeatmapChart, ch.PieChart, ch.RadarChart,
+        co.GridComponent, co.TooltipComponent, co.LegendComponent, co.MarkLineComponent, co.MarkAreaComponent,
+        co.VisualMapComponent, co.GraphicComponent, co.PolarComponent, co.RadarComponent, co.DataZoomComponent,
+        re.CanvasRenderer,
+      ]);
+      return core as unknown as EChartsLib;
+    }).catch((err) => {
+      ready = undefined;
+      throw err;
+    });
+  }
+  return ready;
+};
 
 /** Resolve when the element is in (or near) the viewport: charts load when they are read. */
 export const inView = (el: HTMLElement): Promise<void> => new Promise((resolve) => {
@@ -63,21 +72,35 @@ export const inView = (el: HTMLElement): Promise<void> => new Promise((resolve) 
 
 export const chartOf = (el: HTMLElement): EChartsInstance | undefined => charts.get(el);
 
+export function disposeChart(el: HTMLElement): void {
+  observers.get(el)?.disconnect();
+  observers.delete(el);
+  const c = charts.get(el);
+  if (c) {
+    try { c.dispose(); } catch { /* already gone */ }
+    charts.delete(el);
+  }
+}
+
 /** Draw (or redraw) an ECharts option in a div; the instance is reused and resized with the element. */
 export async function echartsPlot(el: HTMLElement, option: Record<string, unknown>): Promise<void> {
   await inView(el);
   const echarts = await loadEcharts();
   let c = charts.get(el);
   if (c && !el.querySelector('canvas')) {
-    try { c.dispose(); } catch { /* already gone */ }
-    charts.delete(el);
+    disposeChart(el);
     c = undefined;
   }
   if (!c) {
     const inst = echarts.init(el, null, { renderer: 'canvas' });
     c = inst;
     charts.set(el, inst);
-    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => inst.resize()).observe(el);
+    if (typeof ResizeObserver !== 'undefined') {
+      observers.get(el)?.disconnect();
+      const ro = new ResizeObserver(() => inst.resize());
+      ro.observe(el);
+      observers.set(el, ro);
+    }
   }
   optionHook?.(el, c, option);
   c.setOption(option, { notMerge: true });

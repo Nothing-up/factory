@@ -22,6 +22,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm build:ui
+      - name: Typecheck & build @nothingup/ned-kelly-webgpu
+        working-directory: packages/ned-kelly-webgpu
+        run: |
+          ../../apps/desktop/node_modules/.bin/tsc --noEmit
+          ../../apps/desktop/node_modules/.bin/tsc -p tsconfig.build.json
+
+  shell-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh -n install.sh
 
   tui-parity:
     strategy:
@@ -60,4 +71,4 @@ jobs:
           node-version: 22
       - run: pnpm install --frozen-lockfile && pnpm build:ui
       - working-directory: apps/desktop/src-tauri
-        run: cargo check
+        run: cargo test

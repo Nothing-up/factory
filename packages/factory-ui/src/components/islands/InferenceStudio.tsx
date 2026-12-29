@@ -267,7 +267,7 @@ function InferenceStudio() {
         <h1>Deploy verified models inside NVIDIA OpenShell</h1>
         <p>
           Every Factory inference package ships wrapped in{' '}
-          <a href={OPENSHELL_REPO} target="_blank" rel="noreferrer" style={{ color: 'var(--accent)' }}>
+          <a href={OPENSHELL_REPO} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>
             NVIDIA OpenShell
           </a>
           —an open-source, policy-enforced sandbox runtime (CNCF Sandbox). No bare unsandboxed endpoints: filesystem,
@@ -498,7 +498,7 @@ function InferenceStudio() {
           <a href="/partners/compute" className="bench-tool" style={{ textDecoration: 'none' }}>
             Data Centre Partners →
           </a>
-          <a href={OPENSHELL_DOCS} target="_blank" rel="noreferrer" className="bench-tool" style={{ textDecoration: 'none' }}>
+          <a href={OPENSHELL_DOCS} target="_blank" rel="noopener noreferrer" className="bench-tool" style={{ textDecoration: 'none' }}>
             NVIDIA OpenShell Docs ↗
           </a>
         </div>

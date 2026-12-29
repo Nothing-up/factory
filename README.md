@@ -66,7 +66,8 @@ uv tool install --python 3.12 --with mlx --with mlx-lm \
 
 ```tsx
 import {
-  TryBeforeYouBuy,
+  LocalFactory,
+  InferenceStudio,
   TrainFromScratch,
   ExperimentsStudio,
   FineTuneStudio,

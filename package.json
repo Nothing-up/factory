@@ -7,6 +7,8 @@
     "dev:desktop": "pnpm --filter @nothingup/factory-desktop dev",
     "build:desktop": "pnpm --filter @nothingup/factory-desktop build",
     "build:ui": "pnpm --filter @nothingup/factory-desktop build:ui",
-    "typecheck": "pnpm --filter @nothingup/factory-desktop exec tsc --noEmit"
+    "build:webgpu": "apps/desktop/node_modules/.bin/tsc -p packages/ned-kelly-webgpu/tsconfig.build.json",
+    "typecheck": "pnpm --filter @nothingup/factory-desktop exec tsc --noEmit",
+    "typecheck:webgpu": "apps/desktop/node_modules/.bin/tsc -p packages/ned-kelly-webgpu/tsconfig.json --noEmit"
   }
 }

@@ -94,7 +94,7 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
       </div>
       {open && (
         <div id="screen-panel" style={{ borderLeft: '1px solid rgba(201, 162, 74, 0.28)', borderRight: '1px solid rgba(201, 162, 74, 0.28)', borderBottom: '1px solid rgba(201, 162, 74, 0.28)' }}>
-          <Suspense fallback={<p style={{ padding: 16, color: '#8b7a5e', margin: 0 }}>Loading the screen…</p>}>
+          <Suspense fallback={<p style={{ padding: 16, color: 'var(--muted)', margin: 0 }}>Loading the screen…</p>}>
             <ExperimentsStudio goals={goals} embedded />
           </Suspense>
         </div>

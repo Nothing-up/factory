@@ -12,6 +12,7 @@
   "exports": {
     ".": "./index.ts",
     "./styles.css": "./styles.css",
+    "./desktop.css": "./desktop.css",
     "./lib/factoryGlossary": "./src/lib/factoryGlossary.ts",
     "./lib/runtime/hull": "./src/lib/runtime/hull.ts",
     "./lib/runtime/gdn/gdn_kernels": "./src/lib/runtime/gdn/gdn_kernels.ts",
@@ -37,6 +38,7 @@
   "files": [
     "index.ts",
     "styles.css",
+    "desktop.css",
     "src"
   ],
   "peerDependencies": {

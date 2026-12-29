@@ -1,0 +1,5 @@
+/* Lean Desktop stylesheet: shell chrome only.
+ * Individual lazy-loaded studio islands import their own CSS chunks (bench.css, factory.css, etc.)
+ * so Vite splits them cleanly without duplicating CSS or bundling unused wings.css / training.css.
+ */
+@import './src/styles/shell.css';

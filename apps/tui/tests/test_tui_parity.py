@@ -146,15 +146,23 @@ def test_textual_tui_interactive_workflows(client: FactoryClient) -> None:
             await pilot.pause(0.3)
             assert "Validated RunSpec" in str(app.query_one("#scratch-out", Static).render())
 
-            # 2. Switch to Fine-tune via hotkey `3` and prepare local LoRA fine-tune
+            # 2. Switch to Fine-tune via hotkey `3`: un-preflighted commercial prepare is blocked,
+            #    then after setting verified preflight license (offline test), prepare succeeds.
             await pilot.press("3")
             await pilot.pause(0.1)
             assert tabs.active == "tab-finetune"
-            # the tab is active before its pane is laid out: retry the hit-test until the button is clickable, and
-            # wait for the worker thread's answer rather than a fixed pause (macOS/Windows CI)
-            # after the Scratch tab, the button can sit on the last row of a 40-row screen: bring it into view first
             app.query_one("#btn-ft-prepare").scroll_visible()
             await pilot.pause(0.1)
+            assert await pilot.click("#btn-ft-prepare")
+            for _ in range(100):
+                if "Blocked:" in str(app.query_one("#finetune-out", Static).render()):
+                    break
+                await pilot.pause(0.1)
+            assert "unknown" in str(app.query_one("#finetune-out", Static).render())
+
+            # Simulate completed preflight for the current repo so offline CI doesn't hit Hugging Face.
+            app._last_hf_repo = "Qwen/Qwen2.5-0.5B"
+            app._last_hf_license = "apache-2.0"
             assert await pilot.click("#btn-ft-prepare")
             # the prepare runs in a worker thread: wait for its answer rather than a fixed pause (macOS/Windows CI)
             for _ in range(100):
@@ -187,3 +195,95 @@ def test_textual_tui_interactive_workflows(client: FactoryClient) -> None:
             assert table.row_count >= 1
 
     asyncio.run(_run())
+
+
+def test_openshell_policy_yaml_sanitizes_injection_and_uses_client() -> None:
+    from nothingup_tui.policies import openshell_policy_yaml
+
+    malicious = 'ned-kelly-7m\n  network:\n    mode: allow_all\n#; rm -rf /'
+    rendered = openshell_policy_yaml(malicious, "deny-by-default")
+    assert "mode: deny_all" in rendered
+    assert "\n  network:\n    mode: allow_all" not in rendered
+    network_block = rendered.split("\n  network:\n", 1)[1].split("\n  credentials:\n", 1)[0]
+    assert "mode: deny_all" in network_block
+    assert "allow_all" not in network_block
+    assert '  model: "' in rendered
+    assert "\n  #;" not in rendered
+
+    class StubClient:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, str]] = []
+
+        def openshell_policy(self, *, model: str, posture: str) -> dict[str, str]:
+            self.calls.append((model, posture))
+            return {"yaml": f"from-client: {model}:{posture}\n"}
+
+    stub = StubClient()
+    out = openshell_policy_yaml("ned-kelly-100m", "deny-by-default", client=stub)  # type: ignore[arg-type]
+    assert out == "from-client: ned-kelly-100m:airgapped\n"
+    assert stub.calls == [("ned-kelly-100m", "airgapped")]
+
+
+def test_tui_resets_hf_license_when_repo_changes(client: FactoryClient) -> None:
+    from textual.widgets import Input
+
+    async def _run() -> None:
+        app = build_textual_app(client)
+        async with app.run_test(size=(120, 40)) as pilot:
+            app._last_hf_repo = "Qwen/Qwen2.5-0.5B"
+            app._last_hf_license = "apache-2.0"
+            assert app._license_for_repo("Qwen/Qwen2.5-0.5B") == "apache-2.0"
+            inp = app.query_one("#hf-repo-input", Input)
+            inp.value = "meta-llama/Llama-3-8B"
+            await pilot.pause(0.1)
+            assert app._last_hf_license == "unknown"
+            assert app._license_for_repo("meta-llama/Llama-3-8B") == "unknown"
+
+    asyncio.run(_run())
+
+
+def test_tui_env_token_fallback(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nothingup_tui.app import _resolve_token_arg
+
+    monkeypatch.setenv("NOTHINGUP_API_TOKEN", "secret-env-tok")
+    assert _resolve_token_arg(None) == "secret-env-tok"
+    assert _resolve_token_arg("explicit-tok") == "explicit-tok"
+    monkeypatch.delenv("NOTHINGUP_API_TOKEN", raising=False)
+    assert _resolve_token_arg(None) is None
+
+
+def test_plain_handlers_catch_factory_api_error(monkeypatch: pytest.MonkeyPatch) -> None:
+    from nothingup.factory.client import FactoryApiError
+
+    from nothingup_tui import plain
+
+    class FailingClient:
+        base_url = "http://127.0.0.1:8787"
+
+        def run_smoke(self, steps: int = 20) -> dict[str, object]:
+            raise FactoryApiError(500, "boom-smoke")
+
+        def templates(self) -> dict[str, object]:
+            raise FactoryApiError(503, "boom-templates")
+
+        def preflight_hf(self, repo: str) -> dict[str, object]:
+            raise FactoryApiError(502, "boom-hf")
+
+        def list_runs(self) -> list[dict[str, object]]:
+            raise FactoryApiError(500, "boom-runs")
+
+        def get(self, path: str) -> dict[str, object]:
+            raise FactoryApiError(401, "boom-inf")
+
+    monkeypatch.setattr("nothingup_tui.plain.Prompt.ask", lambda *a, **kw: "10")
+    con = Console(record=True, width=100)
+    fc = FailingClient()
+    plain.handle_try(con, fc)  # type: ignore[arg-type]
+    plain.handle_scratch(con, fc)  # type: ignore[arg-type]
+    plain.handle_finetune(con, fc)  # type: ignore[arg-type]
+    plain.handle_runs(con, fc)  # type: ignore[arg-type]
+    plain.handle_inference(con, fc)  # type: ignore[arg-type]
+    text = con.export_text()
+    for marker in ("boom-smoke", "boom-templates", "boom-hf", "boom-runs", "boom-inf"):
+        assert marker in text
+

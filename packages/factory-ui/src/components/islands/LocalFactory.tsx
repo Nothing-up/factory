@@ -40,7 +40,7 @@ const TUI_COMMANDS: Record<TuiMethod, { label: string; cmd: string }> = {
   },
   uv: {
     label: 'uv',
-    cmd: 'uv tool install --python 3.12 --with mlx --with mlx-lm "nothingup-tui @ git+https://github.com/Nothing-up/factory.git#subdirectory=apps/tui" && nothingup-tui',
+    cmd: 'uv tool install --python 3.12 --torch-backend=auto "nothingup-tui @ git+https://github.com/Nothing-up/factory.git#subdirectory=apps/tui" && nothingup-tui',
   },
 };
 
@@ -148,7 +148,7 @@ export default function LocalFactory() {
                 <a
                   href={MAC_DMG_URL}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="bench-sail lf-primary-cta"
                 >
                   Download macOS (.dmg) ↗
@@ -175,7 +175,7 @@ export default function LocalFactory() {
                 <a
                   href={WIN_EXE_URL}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="bench-sail lf-primary-cta"
                 >
                   Download Windows (.exe) ↗
@@ -236,10 +236,10 @@ export default function LocalFactory() {
           <div className="lf-meta-row">
             <span>{RELEASE_VERSION} · Apache-2.0</span>
             <div className="lf-meta-links">
-              <a href={RELEASES_BASE} target="_blank" rel="noreferrer">
+              <a href={RELEASES_BASE} target="_blank" rel="noopener noreferrer">
                 All Releases ↗
               </a>
-              <a href={activeSourceUrl} target="_blank" rel="noreferrer">
+              <a href={activeSourceUrl} target="_blank" rel="noopener noreferrer">
                 Source ↗
               </a>
             </div>

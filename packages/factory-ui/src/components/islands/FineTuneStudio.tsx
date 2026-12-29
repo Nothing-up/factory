@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ScreenFirst from './ScreenFirst';
 import { factoryApi } from '../../lib/factoryApi';
+import { isSafeNothingUpGithubUrl } from '../../lib/navigation';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { ContentPipelineRecord } from './PipelinesStudio';
 import HfModelCatalogue from './HfModelCatalogue';
@@ -556,11 +557,11 @@ export default function FineTuneStudio() {
 
                 {hfData.status === 'unsupported_arch' && (
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 4 }}>
-                    {hfData.github_issue_url && (
+                    {hfData.github_issue_url && isSafeNothingUpGithubUrl(hfData.github_issue_url) && (
                       <a
                         href={hfData.github_issue_url}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="bench-sail"
                         style={{ textDecoration: 'none', display: 'inline-block' }}
                       >

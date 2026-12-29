@@ -11,14 +11,16 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import sys
 from collections.abc import Callable
 from contextlib import suppress
 from pathlib import Path
 from typing import Any, ClassVar
 
-from nothingup.factory.client import FactoryClient
+from nothingup.factory.client import FactoryApiError, FactoryClient
 from rich.console import Console
+from rich.markup import escape as rich_escape
 from rich.prompt import Prompt
 
 from nothingup_tui.plain import (
@@ -83,6 +85,28 @@ TEXTUAL_SURFACE_IDS: tuple[str, ...] = (
     "runs",
 )
 
+MAX_PIPELINE_FILE_BYTES = 1_048_576  # 1 MiB safety cap
+
+
+def _resolve_token_arg(explicit: str | None) -> str | None:
+    if explicit:
+        return explicit
+    env_tok = os.environ.get("NOTHINGUP_API_TOKEN", "").strip()
+    return env_tok or None
+
+
+def _read_pipeline_file(path_str: str) -> tuple[str | None, str | None]:
+    p = Path(path_str).expanduser()
+    try:
+        if not p.is_file():
+            return None, f"File not found: {p}"
+        size = p.stat().st_size
+        if size > MAX_PIPELINE_FILE_BYTES:
+            return None, f"File too large ({size:,} bytes; limit is {MAX_PIPELINE_FILE_BYTES:,} bytes): {p}"
+        return p.read_text(encoding="utf-8"), None
+    except (OSError, UnicodeDecodeError) as exc:
+        return None, f"Unable to read {p}: {exc}"
+
 
 def build_textual_app(client: FactoryClient) -> Any:
     """Build the interactive full-screen tabbed Textual TUI dynamically populated from `/api/factory/capabilities`."""
@@ -101,9 +125,13 @@ def build_textual_app(client: FactoryClient) -> Any:
         TextArea,
     )
 
-    caps = client.capabilities()
-    hw = client.hardware()
-    templates = client.templates().get("templates", [])
+    try:
+        caps = client.capabilities()
+        hw = client.hardware()
+        templates = client.templates().get("templates", [])
+    except Exception as exc:
+        raise RuntimeError(f"Unable to connect to Nothing Up Factory API: {exc}") from exc
+
     surfaces = list(caps["surfaces"])
     surface_tab_ids = [f"tab-{s['id']}" for s in surfaces]
 
@@ -121,7 +149,7 @@ def build_textual_app(client: FactoryClient) -> Any:
 
     class NothingUpFactoryTUI(App):
         TITLE = "★ Nothing Up · Factory TUI"
-        SUB_TITLE = f"Engine v{caps['engine_version']} · {hw['chip']} ({hw['backend'].upper()})"
+        SUB_TITLE = f"Engine v{caps['engine_version']} · {hw['chip']} ({str(hw['backend']).upper()})"
         BINDINGS: ClassVar[list[tuple[str, str, str]]] = [
             ("1", "switch_tab(0)", "Local"),
             ("2", "switch_tab(1)", "Scratch"),
@@ -137,8 +165,14 @@ def build_textual_app(client: FactoryClient) -> Any:
         def __init__(self) -> None:
             super().__init__()
             self._runs_cache: list[dict[str, Any]] = []
-            self._last_hf_license: str = "apache-2.0"
+            self._last_hf_repo: str = ""
+            self._last_hf_license: str = "unknown"
             self._last_hf_modalities: list[str] = ["text"]
+
+        def _license_for_repo(self, repo: str) -> str:
+            if repo.strip() == self._last_hf_repo and self._last_hf_license:
+                return self._last_hf_license
+            return "unknown"
 
         def _compose_surface(self, surface_id: str, surface: dict[str, Any]) -> ComposeResult:
             summary = str(surface.get("summary") or "")
@@ -152,6 +186,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                     f"Processor: {hw['chip']} · {hw['memory_gb']} GB RAM · {hw['accelerator']}\n"
                     f"Store: {hw['db_path']}\n\n{fits_text}",
                     classes="card",
+                    markup=False,
                 )
                 with Horizontal(classes="controls-row"):
                     yield Select(
@@ -180,6 +215,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                 yield Static(
                     f"{summary}\n\nPretraining Templates (/api/factory/templates):\n{tpl_text or 'None'}",
                     classes="card",
+                    markup=False,
                 )
                 with Horizontal(classes="controls-row"):
                     if template_options:
@@ -218,6 +254,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                 yield Static(
                     f"{summary}\nMethods: {meth_text}" + (f"\nModalities: {mod_text}" if mod_text else ""),
                     classes="card",
+                    markup=False,
                 )
                 with Horizontal(classes="controls-row"):
                     yield Input(value="Qwen/Qwen2.5-0.5B", placeholder="Hugging Face org/model", id="hf-repo-input", classes="wide-input")
@@ -253,7 +290,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                 )
 
             elif surface_id == "inference":
-                yield Static(f"{summary}\nGenerate an OpenShell deny-by-default sandbox policy or inspect HPC targets.", classes="card")
+                yield Static(f"{summary}\nGenerate an OpenShell deny-by-default sandbox policy or inspect HPC targets.", classes="card", markup=False)
                 with Horizontal(classes="controls-row"):
                     yield Input(value="ned-kelly-7m", placeholder="Model / checkpoint name", id="inf-model-input")
                     yield Select(
@@ -267,7 +304,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                 yield Static(_load_inference_text(), id="inference-out", classes="card", markup=False)
 
             elif surface_id == "pipelines":
-                yield Static(f"{summary}\nEdit pipeline.yaml below or load an existing file, then lint & save.", classes="card")
+                yield Static(f"{summary}\nEdit pipeline.yaml below or load an existing file, then lint & save.", classes="card", markup=False)
                 with Horizontal(classes="controls-row"):
                     yield Input(value="", placeholder="Optional path to pipeline.yaml", id="pipe-path-input", classes="wide-input")
                     yield Button("Load File", id="btn-pipe-load")
@@ -279,18 +316,22 @@ def build_textual_app(client: FactoryClient) -> Any:
                 with Horizontal(classes="controls-row"):
                     yield Button("Refresh Runs & Passports", id="btn-runs-refresh", variant="primary")
                 yield DataTable(id="runs-table", cursor_type="row")
-                yield Static(self._format_runs(), id="runs-out", classes="card", markup=False)
+                yield Static(self._format_runs_from_cache(), id="runs-out", classes="card", markup=False)
 
             else:
-                yield Static(f"{surface.get('label', surface_id)}\n\n{summary}", classes="card")
+                yield Static(f"{surface.get('label', surface_id)}\n\n{summary}", classes="card", markup=False)
 
         def compose(self) -> ComposeResult:
             yield Header()
+            ver = rich_escape(str(caps["engine_version"]))
+            chip = rich_escape(str(hw["chip"]))
+            accel = rich_escape(str(hw["accelerator"]))
+            db_path = rich_escape(str(hw["db_path"]))
             yield Static(
                 f"{BRAND_EMBLEM_LINES[0]}  [bold {CREAM}]Nothing Up · Factory[/bold {CREAM}]  "
-                f"[{BRASS}]Engine v{caps['engine_version']} · {hw['chip']} ({hw['accelerator']})[/{BRASS}]\n"
-                f"{BRAND_EMBLEM_LINES[1]}  [dim]Keys: 1–7 switch tabs · Tab/Shift+Tab move focus · Enter activate · r refresh · q quit[/dim]\n"
-                f"{BRAND_EMBLEM_LINES[2]}  [dim]Store: {hw['db_path']}[/dim]",
+                f"[{BRASS}]Engine v{ver} · {chip} ({accel})[/{BRASS}]\n"
+                f"{BRAND_EMBLEM_LINES[1]}  [dim]Keys: 1–6 switch tabs · Tab/Shift+Tab move focus · Enter activate · r refresh · q quit[/dim]\n"
+                f"{BRAND_EMBLEM_LINES[2]}  [dim]Store: {db_path}[/dim]",
                 classes="brand-bar",
             )
             with TabbedContent(id="factory-tabs"):
@@ -302,9 +343,14 @@ def build_textual_app(client: FactoryClient) -> Any:
             yield Footer()
 
         def on_mount(self) -> None:
-            self._populate_runs_table()
+            self._load_runs_sync()
+            self._apply_runs_to_ui()
             with suppress(Exception):
                 self.query_one("#btn-smoke", Button).focus()
+
+        def on_input_changed(self, event: Input.Changed) -> None:
+            if event.input.id == "hf-repo-input" and event.value.strip() != self._last_hf_repo:
+                self._last_hf_license = "unknown"
 
         def action_switch_tab(self, index: int) -> None:
             if 0 <= index < len(surface_tab_ids):
@@ -321,6 +367,10 @@ def build_textual_app(client: FactoryClient) -> Any:
                 pipes = client.list_pipelines()
             except Exception as exc:  # noqa: BLE001
                 return f"Unable to load pipelines: {exc}"
+            return self._format_pipelines_list(pipes)
+
+        @staticmethod
+        def _format_pipelines_list(pipes: list[dict[str, Any]]) -> str:
             if not pipes:
                 return "No saved local pipelines yet. Edit YAML above and click 'Lint & Save Pipeline'."
             lines = ["Saved local pipelines:"]
@@ -331,8 +381,11 @@ def build_textual_app(client: FactoryClient) -> Any:
                 )
             return "\n".join(lines)
 
-        def _format_runs(self) -> str:
-            self._runs_cache = client.list_runs()
+        def _load_runs_sync(self) -> None:
+            with suppress(Exception):
+                self._runs_cache = client.list_runs()
+
+        def _format_runs_from_cache(self) -> str:
             if not self._runs_cache:
                 return "No local runs recorded yet. Run a smoke test, save an experiment, or prepare a fine-tune."
             latest = self._runs_cache[0]
@@ -341,23 +394,22 @@ def build_textual_app(client: FactoryClient) -> Any:
                 + json.dumps(latest.get("passport") or latest, indent=2)[:2200]
             )
 
-        def _populate_runs_table(self) -> None:
-            try:
+        def _apply_runs_to_ui(self) -> None:
+            with suppress(Exception):
                 table = self.query_one("#runs-table", DataTable)
-            except Exception:  # noqa: BLE001
-                return
-            self._runs_cache = client.list_runs()
-            table.clear(columns=True)
-            table.add_columns("Job ID", "Run Name", "Kind", "Status", "Updated")
-            for idx, r in enumerate(self._runs_cache[:50]):
-                table.add_row(
-                    str(r.get("job_id", "")),
-                    str(r.get("run_name", "")),
-                    str(r.get("kind", "")),
-                    str(r.get("status", "")),
-                    str(r.get("updated_at", ""))[:19],
-                    key=str(idx),
-                )
+                table.clear(columns=True)
+                table.add_columns("Job ID", "Run Name", "Kind", "Status", "Updated")
+                for idx, r in enumerate(self._runs_cache[:50]):
+                    table.add_row(
+                        str(r.get("job_id", "")),
+                        str(r.get("run_name", "")),
+                        str(r.get("kind", "")),
+                        str(r.get("status", "")),
+                        str(r.get("updated_at", ""))[:19],
+                        key=str(idx),
+                    )
+            with suppress(Exception):
+                self.query_one("#runs-out", Static).update(self._format_runs_from_cache())
 
         def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
             if event.data_table.id != "runs-table":
@@ -370,12 +422,38 @@ def build_textual_app(client: FactoryClient) -> Any:
                     + json.dumps(run.get("passport") or run, indent=2)[:2400]
                 )
 
+        async def _refresh_state_async(self) -> None:
+            def _fetch() -> tuple[list[dict[str, Any]] | None, str | None, list[dict[str, Any]] | None, str | None]:
+                runs: list[dict[str, Any]] | None = None
+                runs_err: str | None = None
+                pipes: list[dict[str, Any]] | None = None
+                pipes_err: str | None = None
+                try:
+                    runs = client.list_runs()
+                except Exception as exc:  # noqa: BLE001
+                    runs_err = str(exc)
+                try:
+                    pipes = client.list_pipelines()
+                except Exception as exc:  # noqa: BLE001
+                    pipes_err = str(exc)
+                return runs, runs_err, pipes, pipes_err
+
+            runs, runs_err, pipes, pipes_err = await asyncio.to_thread(_fetch)
+            if runs is not None:
+                self._runs_cache = runs
+                self._apply_runs_to_ui()
+            elif runs_err:
+                with suppress(Exception):
+                    self.query_one("#runs-out", Static).update(f"Unable to load runs: {runs_err}")
+            if pipes is not None:
+                with suppress(Exception):
+                    self.query_one("#pipe-out", Static).update(self._format_pipelines_list(pipes))
+            elif pipes_err:
+                with suppress(Exception):
+                    self.query_one("#pipe-out", Static).update(f"Unable to load pipelines: {pipes_err}")
+
         def action_refresh_state(self) -> None:
-            self._populate_runs_table()
-            with suppress(Exception):
-                self.query_one("#runs-out", Static).update(self._format_runs())
-            with suppress(Exception):
-                self.query_one("#pipe-out", Static).update(self._format_pipelines())
+            self.run_worker(self._refresh_state_async(), exclusive=True)
 
         async def _run_with_button(
             self,
@@ -394,7 +472,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                 text = await asyncio.to_thread(fn)
                 out.update(text)
                 if refresh_after:
-                    self.action_refresh_state()
+                    await self._refresh_state_async()
             except Exception as exc:  # noqa: BLE001
                 out.update(f"Error: {exc}")
             finally:
@@ -462,8 +540,8 @@ def build_textual_app(client: FactoryClient) -> Any:
 
                 def _preflight() -> str:
                     res = client.preflight_hf(repo)
-                    if res.get("license_tag"):
-                        self._last_hf_license = str(res["license_tag"])
+                    self._last_hf_repo = repo
+                    self._last_hf_license = str(res["license_tag"]) if res.get("license_tag") else "unknown"
                     mods = res.get("modalities")
                     if isinstance(mods, list) and mods:
                         self._last_hf_modalities = [str(m) for m in mods]
@@ -472,7 +550,7 @@ def build_textual_app(client: FactoryClient) -> Any:
                     mod_line = f"Modalities: {' + '.join(self._last_hf_modalities)}"
                     return (
                         f"{res.get('commercial_badge', res.get('status', 'Preflight'))} · {repo}\n"
-                        f"License: {res.get('license_tag', 'unknown')} · {mod_line}\n"
+                        f"License: {self._last_hf_license} · {mod_line}\n"
                         f"{res.get('summary', res.get('error', ''))}\n"
                         f"{res.get('commercial_guidance', '')}"
                     )
@@ -490,12 +568,13 @@ def build_textual_app(client: FactoryClient) -> Any:
                 method = str(self.query_one("#ft-method-select", Select).value or "lora")
                 train_scope = str(self.query_one("#ft-scope-select", Select).value or "decoder_and_projector")
                 corpus = self.query_one("#ft-corpus-area", TextArea).text.strip() or DEFAULT_FINETUNE_CORPUS
+                license_tag = self._license_for_repo(repo)
                 execute = bid == "btn-ft-run"
 
                 def _finetune() -> str:
                     out = client.local_hf_finetune(
                         repo_id=repo,
-                        license_tag=self._last_hf_license,
+                        license_tag=license_tag,
                         posture=posture,
                         method=method,
                         modalities=self._last_hf_modalities,
@@ -523,7 +602,8 @@ def build_textual_app(client: FactoryClient) -> Any:
             elif bid == "btn-inf-policy":
                 model = self.query_one("#inf-model-input", Input).value.strip() or "ned-kelly-7m"
                 posture = str(self.query_one("#inf-posture-select", Select).value or "deny-by-default")
-                self.query_one("#inference-out", Static).update(_openshell_policy_yaml(model, posture))
+                policy_yaml = await asyncio.to_thread(_openshell_policy_yaml, model, posture, client)
+                self.query_one("#inference-out", Static).update(policy_yaml)
 
             elif bid == "btn-inf-refresh":
                 await self._run_with_button(
@@ -539,12 +619,12 @@ def build_textual_app(client: FactoryClient) -> Any:
                 if not path_str:
                     out.update("Enter a path to a pipeline.yaml file first.")
                     return
-                p = Path(path_str).expanduser()
-                if not p.is_file():
-                    out.update(f"File not found: {p}")
+                content, err = _read_pipeline_file(path_str)
+                if err is not None or content is None:
+                    out.update(err or "Failed to load file.")
                     return
-                self.query_one("#pipe-yaml-area", TextArea).text = p.read_text(encoding="utf-8")
-                out.update(f"Loaded {p}. Click 'Lint & Save Pipeline' to validate and store.")
+                self.query_one("#pipe-yaml-area", TextArea).text = content
+                out.update(f"Loaded {Path(path_str).expanduser()}. Click 'Lint & Save Pipeline' to validate and store.")
 
             elif bid == "btn-pipe":
                 yaml_text = self.query_one("#pipe-yaml-area", TextArea).text
@@ -588,7 +668,8 @@ def launch_tui(
     plain: bool = False,
 ) -> int:
     """Launch the Nothing Up Factory TUI (Textual full-screen when interactive & installed, else Rich)."""
-    with FactoryClient(base_url=base_url, token=token, local_mode=(base_url is None)) as client:
+    resolved_token = _resolve_token_arg(token)
+    with FactoryClient(base_url=base_url, token=resolved_token, local_mode=(base_url is None)) as client:
         if not snapshot and not plain and sys.stdin.isatty():
             try:
                 import textual  # noqa: F401
@@ -596,15 +677,22 @@ def launch_tui(
                 return _launch_textual_tui(client)
             except ImportError:
                 pass
+            except RuntimeError as exc:
+                Console(stderr=True).print(f"[{RED}]{rich_escape(str(exc))}[/{RED}]")
+                return 1
 
         console = Console()
-        state = render_dashboard(console, client)
+        try:
+            state = render_dashboard(console, client)
+        except FactoryApiError as exc:
+            console.print(f"[{RED}]{rich_escape(str(exc))}[/{RED}]")
+            return 1
         if snapshot or not sys.stdin.isatty():
             return 0
 
         surfaces = state["capabilities"]["surfaces"]
         while True:
-            items = [f"[{BRASS}][{i}][/{BRASS}] {s['label']}" for i, s in enumerate(surfaces, start=1)]
+            items = [f"[{BRASS}][{i}][/{BRASS}] {rich_escape(str(s['label']))}" for i, s in enumerate(surfaces, start=1)]
             items.append(f"[{BRASS}][r][/{BRASS}] Refresh")
             items.append(f"[{BRASS}][q][/{BRASS}] Quit")
             console.print("\n" + "  ".join(items))
@@ -613,7 +701,10 @@ def launch_tui(
             if choice == "q":
                 return 0
             if choice == "r":
-                render_dashboard(console, client)
+                try:
+                    render_dashboard(console, client)
+                except FactoryApiError as exc:
+                    console.print(f"[{RED}]{rich_escape(str(exc))}[/{RED}]")
                 continue
             surface_id = surfaces[int(choice) - 1]["id"]
             handler = SURFACE_HANDLERS.get(surface_id)
@@ -626,8 +717,8 @@ def cli_main(argv: list[str] | None = None) -> int:
         prog="nothingup-tui",
         description="Nothing Up Factory Terminal UI — zero browser, SSH-ready.",
     )
-    parser.add_argument("--remote", default=None, help="Remote Factory API URL (e.g. http://127.0.0.1:8787)")
-    parser.add_argument("--token", default=None, help="Optional API bearer token")
+    parser.add_argument("--remote", default=None, help="Remote Factory API URL (e.g. https://<host>)")
+    parser.add_argument("--token", default=None, help="Optional API bearer token (or NOTHINGUP_API_TOKEN env var)")
     parser.add_argument("--snapshot", action="store_true", help="Print a single non-interactive dashboard frame")
     parser.add_argument("--plain", action="store_true", help="Use Rich menu mode instead of full-screen Textual")
     args = parser.parse_args(argv)

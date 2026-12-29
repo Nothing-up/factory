@@ -234,7 +234,7 @@ export function ExperimentsQueueSection({
       )}
 
       {liveSignedIn === null && (
-        <p style={{ margin: '6px 0 0', fontSize: 12, color: '#8b7a5e' }}>
+        <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--sand)' }}>
           Checking live S2 coordinator &amp; Vast.ai queue status…
         </p>
       )}
@@ -477,7 +477,7 @@ export function ExperimentsQueueSection({
               ))}
             </div>
           ) : liveAtSea.length === 0 ? (
-            <p style={{ margin: '8px 0 0', fontSize: 12.5, color: '#8b7a5e' }}>
+            <p style={{ margin: '8px 0 0', fontSize: 12.5, color: 'var(--sand)' }}>
               No experiments currently queued or running. Configure arms below and click <b>Run Experiment</b> to queue a Vast.ai bake-off.
             </p>
           ) : null}

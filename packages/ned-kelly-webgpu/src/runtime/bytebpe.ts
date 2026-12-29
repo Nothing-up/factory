@@ -79,7 +79,11 @@ export class ByteBpe {
     const model = json.model ?? {};
     if (model.type !== 'BPE') throw new Error(`bytebpe: expected a BPE tokenizer.json, got ${String(model.type)}`);
     this.vocab = new Map(Object.entries(model.vocab ?? {}));
-    this.idTo = new Array(Math.max(0, ...this.vocab.values()) + 1).fill('');
+    let maxId = 0;
+    for (const id of this.vocab.values()) {
+      if (id > maxId) maxId = id;
+    }
+    this.idTo = new Array(maxId + 1).fill('');
     for (const [piece, id] of this.vocab) this.idTo[id] = piece;
 
     this.ranks = new Map();

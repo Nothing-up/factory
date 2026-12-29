@@ -12,7 +12,7 @@ import type {
   GDNModelConfig,
   GDNStepOptions,
   GDNTensorEntry,
-} from './types';
+} from './types.js';
 
 export type GDNScaleDtype = 'f32' | 'f16';
 
@@ -186,6 +186,7 @@ struct HeadNormP { n_heads: u32, hd: u32, eps: f32, pad: u32 };
 struct KVP { len: u32, pos: u32, save_v1: u32, apply_vmix: u32 };
 
 const WG: u32 = 256u;
+const WG64: u32 = 64u;
 const LN2: f32 = 0.6931471805599453;
 
 // -------------------------------------------------------------------------------------------------
@@ -242,6 +243,52 @@ fn matvec_q4(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id
     stride = stride / 2u;
   }
   if (tid == 0u) { q4_y[row] = q4_part[0]; }
+}
+
+// matvec_q4_64: workgroup_size(64) fast path for K <= 512 (avoids idle threads and extra barriers).
+var<workgroup> q4_part64: array<f32, 64>;
+
+@compute @workgroup_size(64)
+fn matvec_q4_64(@builtin(workgroup_id) wid: vec3<u32>, @builtin(local_invocation_id) lid: vec3<u32>) {
+  let row = wid.x;
+  if (row >= q4_p.N) { return; }
+  let tid = lid.x;
+  let words_per_row = q4_p.K / 8u;
+  let groups_per_row = q4_p.K / q4_p.group_size;
+  let words_per_group = q4_p.group_size / 8u;
+  let w_base = row * words_per_row;
+  let s_base = row * groups_per_row;
+
+  var acc = 0.0;
+  for (var wi = tid; wi < words_per_row; wi = wi + WG64) {
+    let packed = q4_w[w_base + wi];
+    let s_idx = s_base + (wi / words_per_group);
+    var scale: f32;
+    if (q4_p.scales_is_f16 != 0u) {
+      let pair = unpack2x16float(q4_s[s_idx >> 1u]);
+      scale = select(pair.x, pair.y, (s_idx & 1u) != 0u);
+    } else {
+      scale = bitcast<f32>(q4_s[s_idx]);
+    }
+    let k0 = wi * 8u;
+    var sub = 0.0;
+    for (var j = 0u; j < 8u; j = j + 1u) {
+      let nib = i32((packed >> (4u * j)) & 0xFu) - 8;
+      sub = sub + f32(nib) * q4_x[k0 + j];
+    }
+    acc = acc + sub * scale;
+  }
+  q4_part64[tid] = acc;
+  workgroupBarrier();
+
+  var stride = 32u;
+  loop {
+    if (stride == 0u) { break; }
+    if (tid < stride) { q4_part64[tid] = q4_part64[tid] + q4_part64[tid + stride]; }
+    workgroupBarrier();
+    stride = stride / 2u;
+  }
+  if (tid == 0u) { q4_y[row] = q4_part64[0]; }
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -1328,7 +1375,8 @@ export class NothingUpGDNF16WebGPU {
 
     const pushMM = (name: string, x: MiniGPUBuffer, y: MiniGPUBuffer) => {
       const w = this.q4Buffers.get(name)!;
-      this.layerOps.push(this.makeStep('matvec_q4', [x, w.packed, w.scales, y, uMM(w)], w.rows));
+      const entryPoint = w.cols <= 512 ? 'matvec_q4_64' : 'matvec_q4';
+      this.layerOps.push(this.makeStep(entryPoint, [x, w.packed, w.scales, y, uMM(w)], w.rows));
     };
 
     this.embedOp = this.makeStep('embed_q4', [tok.packed, tok.scales, xBuf, uEmbed], Math.max(1, Math.ceil(W / 256)));
@@ -1451,7 +1499,8 @@ export class NothingUpGDNF16WebGPU {
 
     const lnF = this.f32Buffers.get('ln_f.weight')!.buffer;
     this.finalNormOp = this.makeStep('rmsnorm', [xBuf, lnF, hNorm, uRmsW], 1);
-    this.lmHeadOps.push(this.makeStep('matvec_q4', [hNorm, head.packed, head.scales, logitsBuf, uMM(head)], head.rows));
+    const lmEntry = head.cols <= 512 ? 'matvec_q4_64' : 'matvec_q4';
+    this.lmHeadOps.push(this.makeStep(lmEntry, [hNorm, head.packed, head.scales, logitsBuf, uMM(head)], head.rows));
     this._gpuFullPass = true;
     return true;
   }
@@ -1478,6 +1527,7 @@ export class NothingUpGDNF16WebGPU {
 
       for (const entryPoint of [
         'matvec_q4',
+        'matvec_q4_64',
         'embed_q4',
         'rmsnorm',
         'rmsnorm_heads',
@@ -1547,7 +1597,7 @@ export class NothingUpGDNF16WebGPU {
   async matvecQ4GPU(tensorName: string, x: Float32Array): Promise<Float32Array> {
     const w = this.q4Buffers.get(tensorName);
     if (!w) throw new Error(`Q4 GPU tensor not uploaded: ${tensorName}`);
-    const pipe = this.pipelines.get('matvec_q4')!;
+    const pipe = this.pipelines.get(w.cols <= 512 ? 'matvec_q4_64' : 'matvec_q4')!;
     const { xBuf, yBuf, readBuf, uBuf } = this.getScratch(w.cols, w.rows);
     const uData = new Uint32Array([w.cols, w.rows, w.groupSize, w.scalesIsF16]);
 
@@ -1801,7 +1851,7 @@ export async function createNothingUpGDNF16Runtime(
       return await NothingUpGDNF16WebGPU.create(manifest, buffer);
     } catch (err) {
       // Log visibly so WebGPU regressions never silently degrade to pure-JS CPU
-      console.warn('[flagship] WebGPU initialization failed; falling back to CPU:', err);
+      console.warn('[ned-kelly] WebGPU initialization failed; falling back to CPU:', err);
     }
   }
   const cpu = new NothingUpGDNF16CPU(manifest, buffer);

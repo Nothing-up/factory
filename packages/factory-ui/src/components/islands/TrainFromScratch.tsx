@@ -1,13 +1,14 @@
 // Train From Scratch (/ends-of-invention/factory/scratch):
 // One unified intent surface with a Simple | Advanced segmented toggle backed by shared FactoryDraft state, and
 // (18 December 2026) the four pre-training screens above it under Screen first, which replaced the Experiments tab.
-import { useEffect, useState } from 'react';
-import SimpleScratchBench from './SimpleScratchBench';
-import Factory from './Factory';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import ScreenFirst from './ScreenFirst';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { JsonSchema } from '../../lib/runSchema';
 import type { HintKind } from '../../lib/specYaml';
+
+const SimpleScratchBench = lazy(() => import('./SimpleScratchBench'));
+const Factory = lazy(() => import('./Factory'));
 
 interface Example {
   file: string;
@@ -138,11 +139,13 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
         maxWidth={mode === 'simple' ? 1040 : 1440}
       />
 
-      {mode === 'simple' ? (
-        <SimpleScratchBench onSwitchToAdvanced={() => chooseMode('advanced')} />
-      ) : (
-        <Factory schema={schema} schemaVersion={schemaVersion} hints={hints} examples={examples} scratchOnly />
-      )}
+      <Suspense fallback={<p style={{ padding: 24, color: 'var(--muted)', margin: 0 }}>Loading trainer…</p>}>
+        {mode === 'simple' ? (
+          <SimpleScratchBench onSwitchToAdvanced={() => chooseMode('advanced')} />
+        ) : (
+          <Factory schema={schema} schemaVersion={schemaVersion} hints={hints} examples={examples} scratchOnly />
+        )}
+      </Suspense>
     </div>
   );
 }

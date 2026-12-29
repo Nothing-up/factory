@@ -62,7 +62,7 @@ import {
   type ContextFilterKey,
   type WingContextRollup,
 } from '../../lib/contextStages';
-import '../../styles/wings.css';
+import '../../styles/wing-bars.css';
 import '../../styles/factory.css';
 import TeacherStudio from './TeacherStudio';
 import { Select } from '../ui/select';

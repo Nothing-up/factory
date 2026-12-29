@@ -44,9 +44,18 @@ export function desktopBridge(): DesktopBridge | null {
   return w.__NOTHINGUP_DESKTOP__ ?? w.__THORP_DESKTOP__ ?? null;
 }
 
-export function desktopAuthHeaders(): Record<string, string> {
-  const token = desktopBridge()?.token;
-  return token ? { 'X-NothingUp-Token': token } : {};
+/** Returns the desktop loopback auth header ONLY for requests targeting `/api/` or `bridge.apiBase`. */
+export function desktopAuthHeaders(url?: string): Record<string, string> {
+  const bridge = desktopBridge();
+  const token = bridge?.token;
+  if (!token) return {};
+  if (url !== undefined) {
+    const base = bridge?.apiBase?.replace(/\/+$/, '') ?? '';
+    const isRelativeApi = url.startsWith('/api/');
+    const isBridgeApi = Boolean(base && (url === base || url.startsWith(`${base}/api/`)));
+    if (!isRelativeApi && !isBridgeApi) return {};
+  }
+  return { 'X-NothingUp-Token': token };
 }
 
 /** A git-authoritative endpoint reads its committed file; every other one goes to the API (or local Tauri daemon). */
@@ -71,11 +80,11 @@ export class ApiError extends Error {
   }
 }
 
-/** What an empty answer means: on the dashboard, that `thorp dash` is not running; on the public site a visitor is told
- *  only that the live readings did not answer (the launch audit's fix 4: no operator commands on the public site). */
+/** What an empty answer means: on the public site a visitor is told only that the live readings did not answer;
+ *  in local/desktop mode, point to the local Nothing Up engine without stale operator commands. */
 const NO_ANSWER = PUBLIC_EDITION
   ? 'the live readings did not answer; try again in a minute'
-  : 'no answer from the API — the dashboard needs `thorp dash` running on :8787';
+  : 'no answer from the local Nothing Up engine — check that the engine is running';
 
 /** Parse a response body as JSON, refusing an empty one. */
 export function parseJson<T>(text: string, status: number): T {
@@ -135,6 +144,7 @@ const isJson = (text: string): boolean => {
 /** The build's copy of a live read (lib/snapshot.ts), as a 2xx answer whose cache note gives the copy's date and says
  *  the live read failed, so ApiNote prints "as of …: the refresh failed". Null when there is no copy. */
 export async function fromSnapshot(url: string, why: string | null, signal?: AbortSignal): Promise<{ text: string; status: number; cache: CacheNote | null } | null> {
+  if (!PUBLIC_EDITION || desktopBridge()) return null;
   const name = snapshotRead(url);
   if (!name) return null;
   try {
@@ -195,7 +205,8 @@ async function executeRequest(
 /** The raw text of a 2xx answer, for the caller that wants to compare it before it parses (useApi). A GET of a read in
  *  lib/snapshot.ts that fails falls back to the build's dated copy, when there is one. */
 async function requestText(method: 'GET' | 'POST', url: string, body: unknown, opt: Options): Promise<{ text: string; status: number; cache: CacheNote | null }> {
-  const headers: Record<string, string> = { ...desktopAuthHeaders(), ...opt.headers };
+  const resolvedUrl = publicUrl(url);
+  const headers: Record<string, string> = { ...desktopAuthHeaders(resolvedUrl), ...opt.headers };
   const init: RequestInit = { method, headers, signal: opt.signal, credentials: opt.credentials, cache: opt.cache };
   if (method === 'POST') {
     headers['content-type'] = 'application/json';
@@ -211,7 +222,8 @@ export async function multipartPost<T = unknown>(
   formData: FormData,
   opt: Omit<Options, 'headers'> & { headers?: Record<string, string> } = {},
 ): Promise<T> {
-  const headers: Record<string, string> = { ...desktopAuthHeaders() };
+  const resolvedUrl = publicUrl(url);
+  const headers: Record<string, string> = { ...desktopAuthHeaders(resolvedUrl) };
   if (opt.headers) {
     for (const [k, v] of Object.entries(opt.headers)) {
       if (k.toLowerCase() !== 'content-type') headers[k] = v;

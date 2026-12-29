@@ -5,6 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { factoryApi } from '../../lib/factoryApi';
+import { useFactoryNavigation } from '../../lib/navigation';
 import { useFactoryJobs } from '../../lib/hooks/useFactoryWorkflows';
 import { writeFactoryDraft } from '../../lib/factoryDraft';
 import '../../styles/bench.css';
@@ -162,6 +163,7 @@ interface ExperimentsStudioProps {
 }
 
 export default function ExperimentsStudio({ goals, embedded = false }: ExperimentsStudioProps = {}) {
+  const { navigate } = useFactoryNavigation();
   const offered = useMemo(
     () => (goals && goals.length ? GOALS.filter((g) => goals.includes(g.id)) : GOALS),
     [goals],
@@ -590,10 +592,11 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
       promotedTokeniserId: goalId === 'tokeniser' ? arm.tokeniser : undefined,
       promotedCorpusNote: `Promoted from Cloud Experiment (${activeGoal.experimentType}) — ${label}`,
     });
-    window.location.href =
+    navigate(
       activeGoal.promoteTarget === 'finetune'
         ? '/factory/finetune?mode=advanced'
-        : '/factory/scratch?mode=advanced';
+        : '/factory/scratch?mode=advanced',
+    );
   };
 
   return (
@@ -606,7 +609,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
           Run a hard-capped Cloud GPU bake-off comparing <b>2 to 4 custom arm combinations</b> on the same byte stream
           and seed—prove what actually improves speed, English, tool-calling, reasoning, or cost-per-quality before
           paying for a full run.{' '}
-          <span style={{ color: '#8b7a5e' }}>
+          <span style={{ color: 'var(--sand)' }}>
             (For $0 local Mac/PC runs, use the Desktop App or <code>nothingup tui</code>.)
           </span>
         </p>

@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { factoryApi } from '../../lib/factoryApi';
+import { useFactoryNavigation } from '../../lib/navigation';
 import { useFactoryPipelines } from '../../lib/hooks/useFactoryWorkflows';
 import '../../styles/bench.css';
 import { Select } from '../ui/select';
@@ -32,6 +33,7 @@ import {
 export type { PipelineSource, ShardManifestSummary, ContentPipelineRecord, PipelineTemplate } from '../../lib/pipelinesModel';
 
 export default function PipelinesStudio() {
+  const { navigate } = useFactoryNavigation();
   const { catalogue, mine, shared, needsLogin, username, reload: loadAll } = useFactoryPipelines({ pollMs: 2500 });
 
   // Active editor state
@@ -170,13 +172,13 @@ export default function PipelinesStudio() {
         sources: sources.filter((s) => s.kind !== 'upload' || Boolean(s.upload_id)),
       });
       if (res.status === 401) {
-        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+        navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
         return null;
       }
       const data = res.data;
       if (!res.ok || !data?.ok || !data.pipeline) {
         if (data?.login) {
-          window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
+          navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
           return null;
         }
         setNotice({ ok: false, text: data?.error ?? res.error ?? 'Could not save pipeline' });
