@@ -1,10 +1,10 @@
 /* The Beginner Bench (2 December). Same ground and brass as the yard, one decision per screen, no dense controls. */
 
 .bench {
-  --bench-brass: #c9a24a;
-  --bench-cream: #e8dcc4;
-  --bench-sand: #a8977a;
-  --bench-dim: #9e8b67; /* 5.9:1 on the bench; it is only ever small text */
+  --bench-brass: var(--brass, #c9a24a);
+  --bench-cream: var(--vellum, #e8dcc4);
+  --bench-sand: var(--sand, #a8977a);
+  --bench-dim: var(--sand-dim, #9e8b67); /* 5.9:1 on the bench; it is only ever small text */
   --bench-line: rgba(201, 162, 74, 0.18);
   max-width: 1040px;
   width: 100%; min-width: 0; /* a grid item: the readout's one long line must not widen the page */
@@ -20,14 +20,14 @@
   font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--bench-brass);
 }
 .bench-head h1 {
-  font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 40px;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif); font-weight: 500; font-size: 40px;
   line-height: 1.1; margin: 12px 0 10px; color: #fff8ec;
 }
 .bench-head p { margin: 0; color: var(--bench-sand); font-size: 14px; line-height: 1.55; max-width: 640px; }
 
 .bench-step { border-top: 1px solid var(--bench-line); padding: 26px 0 30px; }
 .bench-step h2 {
-  font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 24px;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif); font-weight: 500; font-size: 24px;
   margin: 0 0 6px; color: #fff8ec;
 }
 .bench-step .said { color: var(--bench-sand); font-size: 13px; line-height: 1.5; margin: 0 0 18px; }
@@ -101,12 +101,12 @@
 
 /* The student's own queue: a short list, because it is theirs. */
 .bench-ships { margin-top: 30px; border-top: 1px solid rgba(201, 162, 74, 0.18); padding-top: 20px; }
-.bench-ships h2 { font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 22px; margin: 0 0 4px; color: #fff8ec; }
+.bench-ships h2 { font-family: var(--display, 'EB Garamond Variable', Georgia, serif); font-weight: 500; font-size: 22px; margin: 0 0 4px; color: #fff8ec; }
 .bench-ships ul { list-style: none; margin: 12px 0 0; padding: 0; }
 .bench-ships li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(201, 162, 74, 0.12); }
 .bench-ships li b { font-weight: 500; color: #e8dcc4; font-size: 13.5px; }
 .bench-ships li span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-dim); letter-spacing: 0.05em; }
-.bench-ships li button { background: none; border: 0; color: #8b7a5e; font-size: 11px; cursor: pointer; text-decoration: underline; }
+.bench-ships li button { background: none; border: 0; color: var(--sand-dim, #9e8b67); font-size: 11px; cursor: pointer; text-decoration: underline; }
 .bench-ships li button:hover { color: #e2a08d; }
 
 /* The Intermediate Factory (3 December): seeds beside shelves, postures that cannot be chosen, the two actions. */
@@ -348,7 +348,7 @@
   gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(201, 162, 74, 0.14);
 }
 .bench-tok-stats-head h3 {
-  font-family: 'EB Garamond', Georgia, serif; font-weight: 500; font-size: 20px;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif); font-weight: 500; font-size: 20px;
   margin: 4px 0 0; color: #fff8ec; display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px;
 }
 
@@ -646,7 +646,7 @@
   font-size: 11px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #8b7a5e;
+  color: var(--sand-dim, #9e8b67);
 }
 .try-diff-card.after .try-diff-head {
   color: #8fb573;
@@ -1077,7 +1077,7 @@
 }
 .lf-panel-head h2 {
   margin: 0 0 4px;
-  font-family: Georgia, "EB Garamond", serif;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif);
   font-weight: 500;
   font-size: 21px;
   color: #fff8ec;
@@ -1299,7 +1299,7 @@
   margin-top: 4px;
 }
 .ss-size-readout strong {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif);
   font-size: 42px;
   font-weight: 500;
   line-height: 1;
@@ -1360,7 +1360,7 @@
   margin-bottom: 14px;
 }
 .ss-arch-head h3 {
-  font-family: 'EB Garamond', Georgia, serif;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif);
   font-weight: 500;
   font-size: 20px;
   color: #fff8ec;
@@ -1543,7 +1543,7 @@
   background: rgba(229, 163, 115, 0.09);
 }
 .ss-pill-muted {
-  color: #8b7a5e;
+  color: var(--sand-dim, #9e8b67);
   border-color: rgba(139, 122, 94, 0.28);
   background: rgba(139, 122, 94, 0.06);
 }

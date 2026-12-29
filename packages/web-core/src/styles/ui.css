@@ -18,6 +18,8 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(html, html *));
+
 @source "../components";
 @source "../lib";
 @source "../scripts";

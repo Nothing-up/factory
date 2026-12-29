@@ -64,8 +64,8 @@ export const NOTHINGUP_BASES: readonly NothingUpBaseCard[] = [
     id: 'ned-100m-c6',
     label: 'Ned Kelly 100M',
     size: '100M',
-    code: '100m@c12',
-    about: 'The finished flagship (Charter v12): 65B tokens of audited pretraining, then worked examples, SimPO and RLVR. 4:1 GDN+NoPE, 32k Byte-BPE, 8k context. Public weights from 6 January 2027.',
+    code: '100m@c20',
+    about: 'The finished flagship (Charter v20, Apache-2.0): 65.1B tokens of audited pretraining, plus SFT, KL-DPO and RLVR (Op 7–0 Champion Soup). 4:1 GDN+NoPE, 32k Byte-BPE, 8k context. Public weights from 12 January 2027.',
     quotes: {
       lora: { economy: 0.95, balanced: 1.45, fast: 2.9 },
       full_sft: { economy: 1.35, balanced: 2.1, fast: 4.5 },

@@ -46,7 +46,7 @@
 }
 
 .nu-shell-brand {
-  font-family: Georgia, "EB Garamond", serif;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif);
   font-size: 17px;
   color: #fff8ec;
 }
@@ -161,7 +161,7 @@
 
 .nu-shell-card h2 {
   margin: 0;
-  font-family: Georgia, "EB Garamond", serif;
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif);
   font-weight: 500;
   color: #fff8ec;
 }

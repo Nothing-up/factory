@@ -57,7 +57,7 @@
 .wing-card:hover :is(h2, h3), .wing-card:focus-visible :is(h2, h3) { color: var(--accent); }
 .wing-cardfacts { display: flex; flex-wrap: wrap; gap: 6px 14px; color: var(--sand-dim); font-size: var(--fs-sm); }
 .wing-cardfacts b { color: var(--vellum); font-variant-numeric: tabular-nums; }
-.wing-path { margin: 4px 0 0; color: var(--sand-dim); font-size: var(--fs-2xs); font-family: var(--font-mono, monospace); overflow-wrap: anywhere; }
+.wing-path { margin: 4px 0 0; color: var(--sand-dim); font-size: var(--fs-2xs); font-family: var(--mono, monospace); overflow-wrap: anywhere; }
 .wk-teacher { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 60%, transparent); border-style: double; }
 
 /* The Library as wings, collections and editions (26 November): the shared pieces of the wings page (LibraryPlan.tsx)
@@ -254,7 +254,7 @@ details[open] > .lw-colsum .lw-chev { transform: rotate(-135deg); }
 .lw-rooms .lp-ctxlbl { margin-right: 4px; }
 .lw-rooms a .lp-sub { margin-left: 6px; }
 .pp-roomrow th { padding-top: 14px; color: var(--brass); font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .1em; font-weight: normal; }
-.libplan .pp-roomrow .lp-sub { display: inline; margin-left: 8px; font-family: var(--body, inherit); font-variant-caps: normal; letter-spacing: 0; }
+.libplan .pp-roomrow .lp-sub { display: inline; margin-left: 8px; font-family: var(--sans, inherit); font-variant-caps: normal; letter-spacing: 0; }
 .lp-cardrooms { color: var(--sand) !important; font-size: var(--fs-xs) !important; flex: none !important; }
 .lw-fromend { margin-top: 24px; }
 /* a wing's bar opens to its rooms (28 November, Justin: "a dropdown which then shows the breakdown of the
@@ -286,7 +286,7 @@ details[open] > .lw-colsum .lw-chev { transform: rotate(-135deg); }
 .lp-deferred-note { display: block; margin-top: 2px; font-size: var(--fs-2xs); color: var(--sand-dim); }
 
 /* Packing badge & 4-band <eos>-span length strip on wing cards and collections */
-.lw-packtag { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--wood-8); font-family: var(--body, inherit); font-size: var(--fs-2xs); font-weight: normal; letter-spacing: .04em; vertical-align: 2px; text-transform: lowercase; }
+.lw-packtag { display: inline-block; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--wood-8); font-family: var(--sans, inherit); font-size: var(--fs-2xs); font-weight: normal; letter-spacing: .04em; vertical-align: 2px; text-transform: lowercase; }
 .lw-pack-atomic { color: var(--sky-6); border-color: color-mix(in srgb, var(--sky-6) 50%, transparent); }
 .lw-pack-chunkable { color: var(--sand); border-color: var(--wood-8); }
 .lw-ctxbox { margin: 0 0 12px; }

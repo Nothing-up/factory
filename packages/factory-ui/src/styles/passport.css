@@ -14,7 +14,7 @@
     radial-gradient(ellipse at 90% 100%, rgba(110, 72, 28, .38), transparent 60%),
     linear-gradient(160deg, var(--pp-vellum), var(--pp-vellum-2));
   box-shadow: 0 1px 0 rgba(255, 240, 200, .35) inset, 0 14px 30px -12px rgba(0, 0, 0, .75), 0 0 0 1px rgba(0, 0, 0, .5);
-  font-family: var(--display);
+  font-family: var(--display, 'EB Garamond Variable', Georgia, serif);
   min-width: 0;
 }
 /* grain: a fine noise, laid over the vellum and no darker than a paper's tooth */
@@ -107,7 +107,7 @@
 .pp-full { font-family: var(--mono, ui-monospace, monospace); font-style: normal; font-size: 11px; max-width: 24ch; overflow-wrap: anywhere; color: var(--pp-ink); }
 .pp-seal { flex: none; display: grid; justify-items: center; gap: 2px; margin: 0; }
 .pp-seal img { width: 96px; height: 96px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .45)) saturate(.92); transform: rotate(-6deg); }
-.pp-motto { font-family: var(--font-display); font-style: italic; font-size: .7rem; letter-spacing: .04em; color: var(--pp-ink-2); white-space: nowrap; }
+.pp-motto { font-family: var(--display, 'EB Garamond Variable', Georgia, serif); font-style: italic; font-size: .7rem; letter-spacing: .04em; color: var(--pp-ink-2); white-space: nowrap; }
 .pp-fine { margin: 0; padding-top: 6px; border-top: 1px solid var(--pp-ink-2); font-size: var(--fs-xs); font-style: italic; line-height: 1.4; color: var(--pp-ink-2); }
 .pp-fine code { font-style: normal; font-size: 11px; color: var(--pp-ink); }
 
@@ -181,7 +181,7 @@ main .passport-doc a.pp-books:hover, main .passport-doc a.pp-books:focus-visible
 .pp-voyage { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin: 4px 0 10px; padding: 8px 10px; border: 1px solid var(--pp-ink-2); border-radius: 3px; color: var(--pp-ink); text-decoration: none; }
 .pp-voyage:hover, .pp-voyage:focus-visible { background: color-mix(in srgb, var(--pp-ink-2) 10%, transparent); outline: none; }
 .pp-voyagekey { color: var(--pp-ink-2); font-size: var(--fs-xs, .72rem); }
-.pp-voyagehash { font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--fs-md); letter-spacing: .04em; }
+.pp-voyagehash { font-family: var(--mono, ui-monospace, monospace); font-size: var(--fs-md); letter-spacing: .04em; }
 .pp-voyagego { margin-left: auto; font-size: var(--fs-sm); font-style: italic; color: var(--pp-ink-2); }
 
 /* the ship (21 November): four figures, one bar of what she read, a plain sentence */

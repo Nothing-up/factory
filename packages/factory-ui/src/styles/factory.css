@@ -46,7 +46,7 @@
   display: grid;
   gap: 5px;
   text-align: left;
-  font-family: var(--body, inherit);
+  font-family: var(--sans, inherit);
   font-variant: normal;
   font-weight: 400;
   letter-spacing: 0;
@@ -167,7 +167,7 @@
 .ff-compare-card:hover { border-color: var(--brass-dim); }
 .ff-compare-aspect { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .ff-compare-old { font-family: var(--mono); font-size: var(--fs-xs); color: var(--muted); text-decoration: line-through; }
-.ff-compare-arrow { font-size: var(--fs-xs); color: var(--brass-dim); line-height: 1; }
+.ff-compare-arrow { font-size: var(--fs-xs); color: var(--sand-dim); line-height: 1; }
 .ff-compare-new { font-family: var(--mono); font-size: var(--fs-sm); color: var(--good); }
 
 /* ---- 3. Main 2-Column Workspace ---- */

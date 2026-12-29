@@ -417,7 +417,7 @@ export default function FineTuneStudio() {
                 End-to-End Audited
               </b>
             </div>
-            <span>Ned Kelly 100M (Charter v12)</span>
+            <span>Ned Kelly 100M (Charter v20)</span>
             <em>100% SPDX commercial-permissive pretraining + fine-tune passport.</em>
           </button>
 
