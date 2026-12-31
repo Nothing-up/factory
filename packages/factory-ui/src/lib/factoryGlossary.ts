@@ -149,7 +149,7 @@ export const NED_100M_BASES: readonly ShipBaseConfig[] = [
     phrase: 'Pure GQA control architecture',
     code: '100m@c5',
     status: 'Control',
-    stats: { params: '103.1M', tokensPerParam: '~970 tok/p (100B)', speed: '2× 5090 · ~24h', context: '4k RoPE' },
+    stats: { params: '103.1M', tokensPerParam: '~631 tok/p (65.1B)', speed: '1–4× 5090', context: '4k RoPE' },
     tip: {
       title: 'Ned Kelly Base A (100m@c5) — Pure GQA control architecture',
       summary: 'Control baseline using pure GQA attention at 4k context for apples-to-apples comparison against the 4:1 GDN+NoPE flagship.',
@@ -180,11 +180,11 @@ export const NED_100M_BASES: readonly ShipBaseConfig[] = [
     id: 'base-b',
     label: 'Ned Kelly Flagship',
     phrase: 'Commercial 4:1 GDN+NoPE · Unified 32k',
-    code: '100m@c6',
+    code: '100m@c20',
     status: 'Commercial · Flagship',
-    stats: { params: '103.1M', tokensPerParam: '~970 tok/p (100B)', speed: '2× 5090 · ~20h', context: '2k → 4k → 8k NoPE' },
+    stats: { params: '103.1M', tokensPerParam: '~631 tok/p (65.1B)', speed: '1–4× 5090 · $131.68', context: '2k → 4k → 8k NoPE' },
     tip: {
-      title: 'Ned Kelly (100m@c6) — Commercial 4:1 GDN+NoPE + Unified 32k',
+      title: 'Ned Kelly (100m@c20) — Commercial 4:1 GDN+NoPE + Unified 32k',
       summary: '25-layer 4:1 Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], head_dim=128) + gated NoPE GQA hybrid at width=512 (ffn_ratio=2.75) with Unified 32k Byte-BPE, MTP=1, and commercial-clean WSD trunk.',
       why: 'Commercially clean tool-calling model sized for ~65 MB Q4 in-browser execution.',
     },
