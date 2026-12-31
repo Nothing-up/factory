@@ -32,7 +32,7 @@ export function factoryModes(): FactoryModeInfo[] {
       id: 'scratch',
       label: 'Train from scratch',
       href: '/factory/scratch',
-      summary: 'Build a sovereign model from random weights with Simple or Advanced controls, audited licences, and custom hulls; screen hulls, data mixes, tokenisers or learning rates first on a capped run.',
+      summary: 'Build a sovereign model from random weights with Simple or Advanced controls, audited licences, and custom architectures; screen architectures, data mixes, tokenisers or learning rates first on a capped run.',
       built: true,
     },
     {

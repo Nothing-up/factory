@@ -370,7 +370,7 @@ export default function FineTuneStudio() {
         <div
           role="group"
           aria-label="Fine-tune mode"
-          style={{ display: 'inline-flex', border: '1px solid rgba(201, 162, 74, 0.35)', background: 'rgba(11, 10, 9, 0.85)' }}
+          style={{ display: 'inline-flex', border: '1px solid rgba(201, 162, 74, 0.35)', background: 'color-mix(in srgb, var(--bg, #090d11) 85%, transparent)' }}
         >
           {(['simple', 'advanced'] as const).map((m) => (
             <button
@@ -387,7 +387,7 @@ export default function FineTuneStudio() {
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 background: mode === m ? '#c9a24a' : 'transparent',
-                color: mode === m ? '#14100a' : '#a8977a',
+                color: mode === m ? '#090d11' : 'var(--muted, #90a4ad)',
                 fontWeight: mode === m ? 600 : 500,
               }}
             >
@@ -551,7 +551,7 @@ export default function FineTuneStudio() {
                 </div>
                 <p style={{ margin: 0, fontSize: 13, color: '#fff8ec' }}>{hfData.summary || hfData.error}</p>
                 {hfData.commercial_guidance && (
-                  <p style={{ margin: 0, fontSize: 12.5, color: '#a8977a', lineHeight: 1.5 }}>
+                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted, #90a4ad)', lineHeight: 1.5 }}>
                     {hfData.commercial_guidance}
                   </p>
                 )}
@@ -704,7 +704,7 @@ export default function FineTuneStudio() {
               <strong style={{ color: '#fff8ec' }}>
                 Multimodal Training Scope ({activeModalities.join(' + ')})
               </strong>
-              <span style={{ fontSize: 12, color: '#a8977a' }}>
+              <span style={{ fontSize: 12, color: 'var(--muted, #90a4ad)' }}>
                 Controls which towers unfreeze and receive LoRA / gradient updates
               </span>
             </div>

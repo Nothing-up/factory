@@ -500,7 +500,7 @@ export default function PipelinesStudio() {
         <div
           role="group"
           aria-label="Pipeline editor mode"
-          style={{ display: 'inline-flex', border: '1px solid rgba(201, 162, 74, 0.35)', background: 'rgba(11, 10, 9, 0.85)' }}
+          style={{ display: 'inline-flex', border: '1px solid rgba(201, 162, 74, 0.35)', background: 'color-mix(in srgb, var(--bg, #090d11) 85%, transparent)' }}
         >
           <button
             type="button"
@@ -509,7 +509,7 @@ export default function PipelinesStudio() {
             style={{
               padding: '7px 14px', border: 0, cursor: 'pointer', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase',
               background: editorMode === 'visual' ? '#c9a24a' : 'transparent',
-              color: editorMode === 'visual' ? '#14100a' : '#a8977a',
+              color: editorMode === 'visual' ? '#090d11' : 'var(--muted, #90a4ad)',
               fontWeight: editorMode === 'visual' ? 600 : 500,
             }}
           >
@@ -522,7 +522,7 @@ export default function PipelinesStudio() {
             style={{
               padding: '7px 14px', border: 0, borderLeft: '1px solid rgba(201, 162, 74, 0.25)', cursor: 'pointer', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase',
               background: editorMode === 'yaml' ? '#c9a24a' : 'transparent',
-              color: editorMode === 'yaml' ? '#14100a' : '#a8977a',
+              color: editorMode === 'yaml' ? '#090d11' : 'var(--muted, #90a4ad)',
               fontWeight: editorMode === 'yaml' ? 600 : 500,
             }}
           >
@@ -744,7 +744,7 @@ export default function PipelinesStudio() {
         </p>
 
         <div className="bench-tools" style={{ marginBottom: 12 }}>
-          <span style={{ fontSize: 12, color: '#a8977a', alignSelf: 'center', marginRight: 6 }}>Modalities:</span>
+          <span style={{ fontSize: 12, color: 'var(--muted, #90a4ad)', alignSelf: 'center', marginRight: 6 }}>Modalities:</span>
           {(['text', 'image', 'audio'] as const).map((m) => (
             <button
               key={m}

@@ -51,7 +51,7 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
           gap: 12,
           padding: '12px 16px',
           border: '1px solid rgba(201, 162, 74, 0.28)',
-          background: 'rgba(11, 10, 9, 0.6)',
+          background: 'color-mix(in srgb, var(--bg, #090d11) 60%, transparent)',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flex: '1 1 320px' }}>
@@ -84,7 +84,7 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
             textTransform: 'uppercase',
             border: '1px solid #c9a24a',
             background: open ? 'transparent' : '#c9a24a',
-            color: open ? '#c9a24a' : '#14100a',
+            color: open ? '#c9a24a' : '#090d11',
             fontWeight: 600,
             whiteSpace: 'nowrap',
           }}

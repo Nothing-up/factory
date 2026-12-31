@@ -120,26 +120,26 @@ export function HullSelectorSection({
     <section className={`ff-card bay${hullLocked ? ' ff-card-locked' : ''}`}>
       <div className="ff-cardhead">
         <Tip tip={FIELD_TIPS['model.pattern']}>
-          <h2 className="ff-cardtitle">{experimentsOnly ? '1. Hull Experiments' : '1. Hull & Layer Pattern'}</h2>
+          <h2 className="ff-cardtitle">{experimentsOnly ? '1. Architecture Experiments' : '1. Architecture & Layer Pattern'}</h2>
         </Tip>
         <div className="ff-cardhead-right">
           {hullLocked ? (
             <Tip
               tip={{
-                title: `Hull locked to ${baseName}${experimentsOnly ? '' : ` (${activeBase.code})`}`,
+                title: `Architecture locked to ${baseName}${experimentsOnly ? '' : ` (${activeBase.code})`}`,
                 summary:
                   baseId === 'base-a'
                     ? `${activeBase.label} is already pretrained, so its layer stack and dimensions cannot be changed — only Fit-Out settings apply.`
                     : experimentsOnly
-                      ? `Fit-Out (${fitoutId}) branches from a trained ${shipClass.shortName} checkpoint, so the experiment's hull dimensions stay fixed.`
-                      : `Fit-Out (${fitoutId}) branches from an existing ${activeBase.code} checkpoint, so hull dimensions stay fixed.`,
+                      ? `Fit-Out (${fitoutId}) branches from a trained ${shipClass.shortName} checkpoint, so the experiment's architecture dimensions stay fixed.`
+                      : `Fit-Out (${fitoutId}) branches from an existing ${activeBase.code} checkpoint, so architecture dimensions stay fixed.`,
                 why: experimentsOnly
-                  ? 'Choose Pretrain Base to design or edit the experiment hull.'
-                  : 'Switch to Base B + Pretrain Base to design or edit a new hull.',
+                  ? 'Choose Pretrain Base to design or edit the experiment architecture.'
+                  : 'Switch to Base B + Pretrain Base to design or edit a new architecture.',
               }}
               align="right"
             >
-              <span className="ff-badge locked">{experimentsOnly ? 'Locked to hull' : `Locked to ${activeBase.code}`}</span>
+              <span className="ff-badge locked">{experimentsOnly ? 'Locked to architecture' : `Locked to ${activeBase.code}`}</span>
             </Tip>
           ) : null}
           <span className="ff-cardsub">
@@ -183,12 +183,12 @@ export function HullSelectorSection({
               setSpec(composeShipSpec('base-b', 'pretrain', shipClassId));
               setNote(
                 experimentsOnly
-                  ? `Switched to ${shipClass.shortName} Pretrain Base to edit the experiment hull.`
-                  : `Switched to ${shipClass.shortName} Base B + Pretrain Base to edit the hull.`,
+                  ? `Switched to ${shipClass.shortName} Pretrain Base to edit the experiment architecture.`
+                  : `Switched to ${shipClass.shortName} Base B + Pretrain Base to edit the architecture.`,
               );
             }}
           >
-            {experimentsOnly ? 'Edit Hull →' : 'Edit on Base B →'}
+            {experimentsOnly ? 'Edit Architecture →' : 'Edit on Base B →'}
           </button>
         </div>
       )}
@@ -344,7 +344,7 @@ export function HullSelectorSection({
           className="ff-btn"
           style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
         >
-          Compare hulls or tokenisers: screen first →
+          Compare architectures or tokenisers: screen first →
         </a>
       </div>
 
@@ -353,13 +353,13 @@ export function HullSelectorSection({
           marginTop: 10,
           padding: '10px 12px',
           border: '1px solid rgba(201, 162, 74, 0.18)',
-          background: 'rgba(11, 10, 9, 0.45)',
+          background: 'color-mix(in srgb, var(--bg, #090d11) 45%, transparent)',
           display: 'grid',
           gap: 8,
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <span style={{ fontSize: 11.5, color: '#a8977a' }}>
+          <span style={{ fontSize: 11.5, color: 'var(--muted, #90a4ad)' }}>
             Active special control tokens ({curSymbols.length}):
           </span>
           <div style={{ display: 'flex', gap: 6 }}>

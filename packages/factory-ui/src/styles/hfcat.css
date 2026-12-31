@@ -1,8 +1,8 @@
 /* The Hugging Face catalogue on the Fine-Tune page (HfModelCatalogue.tsx); sits inside .bench, so the bench colours apply. */
 .hfcat { display: grid; gap: 12px; }
-.hfcat-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--bench-sand, #a8977a); }
+.hfcat-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--bench-sand, #90a4ad); }
 .hfcat-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.hfcat-count { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--bench-sand, #a8977a); }
+.hfcat-count { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--bench-sand, #90a4ad); }
 
 .hfcat-families { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .hfcat-family { border: 1px solid var(--bench-line, rgba(201, 162, 74, 0.18)); }
@@ -14,8 +14,8 @@
 .hfcat-family-head:hover, .hfcat-family-head[aria-expanded='true'] { background: rgba(201, 162, 74, 0.06); }
 .hfcat-family-head:focus-visible { outline: 1px solid var(--bench-brass, #c9a24a); outline-offset: -1px; }
 .hfcat-rank { font-family: ui-monospace, Menlo, monospace; color: var(--bench-brass, #c9a24a); }
-.hfcat-lab { font-size: 12px; color: var(--bench-sand, #a8977a); }
-.hfcat-sizes { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--bench-sand, #a8977a); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hfcat-lab { font-size: 12px; color: var(--bench-sand, #90a4ad); }
+.hfcat-sizes { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--bench-sand, #90a4ad); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hfcat-dl { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--bench-cream, #e8dcc4); }
 
 .hfcat-variants {
@@ -36,23 +36,23 @@
 .hfcat-pick:focus-visible { outline: 1px solid var(--bench-brass, #c9a24a); outline-offset: 2px; }
 .hfcat-variant-top { display: flex; justify-content: space-between; gap: 8px; }
 .hfcat-variant-top b { font-family: ui-monospace, Menlo, monospace; font-size: 12px; color: var(--bench-brass, #c9a24a); }
-.hfcat-pick code { font-size: 11px; color: var(--bench-sand, #a8977a); overflow-wrap: anywhere; }
+.hfcat-pick code { font-size: 11px; color: var(--bench-sand, #90a4ad); overflow-wrap: anywhere; }
 
 .hfcat-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .hfcat-tag {
   font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 6px;
-  border: 1px solid var(--bench-line, rgba(201, 162, 74, 0.18)); color: var(--bench-sand, #a8977a);
+  border: 1px solid var(--bench-line, rgba(201, 162, 74, 0.18)); color: var(--bench-sand, #90a4ad);
 }
 .hfcat-tag.ok { color: #8fb573; border-color: rgba(143, 181, 115, 0.45); }
 .hfcat-tag.warn { color: #e2b857; border-color: rgba(226, 184, 87, 0.45); }
 .hfcat-tag.bad { color: #e2a08d; border-color: rgba(226, 141, 121, 0.45); }
-.hfcat-licence, .hfcat-fit { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--bench-sand, #a8977a); }
+.hfcat-licence, .hfcat-fit { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--bench-sand, #90a4ad); }
 
 .hfcat-scores { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; }
-.hfcat-scores a { color: var(--bench-cream, #e8dcc4); text-decoration: none; border-bottom: 1px dotted var(--bench-dim, #9e8b67); }
+.hfcat-scores a { color: var(--bench-cream, #e8dcc4); text-decoration: none; border-bottom: 1px dotted var(--bench-dim, #798f99); }
 .hfcat-scores a:hover { color: #fff8ec; border-bottom-color: var(--bench-brass, #c9a24a); }
 .hfcat-scores b { font-family: ui-monospace, Menlo, monospace; color: var(--bench-brass, #c9a24a); font-weight: 600; }
-.hfcat-scores span { color: var(--bench-dim, #9e8b67); font-size: 11px; }
+.hfcat-scores span { color: var(--bench-dim, #798f99); font-size: 11px; }
 
 @media (max-width: 640px) {
   .hfcat-family-head { grid-template-columns: 24px 1fr auto; }

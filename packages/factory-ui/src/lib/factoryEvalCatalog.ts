@@ -223,7 +223,7 @@ export const EVAL_CATALOG: readonly EvalTestOption[] = [
     tip: {
       title: 'logic40 · 40-Item Deductive Logic Reading',
       summary: 'Fast deductive logic probe measuring syllogism and rule-following accuracy.',
-      why: 'Quick check for structured reasoning transfer across hull designs.',
+      why: 'Quick check for structured reasoning transfer across architecture designs.',
     },
   },
   {
@@ -282,7 +282,7 @@ export const EVAL_PRESETS: readonly EvalPresetOption[] = [
     tip: {
       title: 'Core Fast Suite (Tensor-Loss Only)',
       summary: 'Five single-pass evaluators (`ce_bpb`, `task_bpb`, `niah_bpb`, `ratings`, `when2call`) with zero slow text generation.',
-      why: 'Ideal for rapid hull screens and high-frequency checkpoints without stalling the GPU.',
+      why: 'Ideal for rapid architecture trials and high-frequency checkpoints without stalling the GPU.',
     },
   },
   {

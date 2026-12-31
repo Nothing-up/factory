@@ -34,7 +34,7 @@ export function PipelinesYamlPanel({
         spellCheck={false}
         style={{
           width: '100%',
-          background: '#080706',
+          background: 'var(--bg, #090d11)',
           color: '#e8dcc4',
           border: '1px solid rgba(201, 162, 74, 0.28)',
           padding: '12px 14px',

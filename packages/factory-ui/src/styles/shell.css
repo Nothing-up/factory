@@ -3,7 +3,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg, #0b0a09);
+  background: var(--bg, #090d11);
   color: var(--text, #e8dcc4);
   font-family: var(--sans, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
 }
@@ -14,7 +14,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 10px 18px;
-  background: #080706;
+  background: var(--bg, #090d11);
   border-bottom: 1px solid rgba(201, 162, 74, 0.24);
   position: sticky;
   top: 0;
@@ -62,7 +62,7 @@
 
 .nu-shell-tab {
   background: transparent;
-  color: #a8977a;
+  color: var(--muted, #90a4ad);
   border: 1px solid transparent;
   padding: 5px 11px;
   font-size: 11px;
@@ -86,7 +86,7 @@
   margin-left: auto;
   font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 10.5px;
-  color: #a8977a;
+  color: var(--muted, #90a4ad);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -98,7 +98,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #5a5246;
+  background: var(--line, #23333f);
 }
 .nu-shell-dot.ok { background: #8fb573; }
 .nu-shell-dot.warn { background: #e2b857; }
@@ -159,7 +159,7 @@
 }
 
 .nu-shell-card {
-  background: #12100d;
+  background: var(--panel, #0f161c);
   border: 1px solid rgba(201, 162, 74, 0.24);
   padding: 20px 22px;
   display: grid;
@@ -201,7 +201,7 @@
   font-size: 9.5px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #a8977a;
+  color: var(--muted, #90a4ad);
 }
 
 .nu-shell-table {
@@ -216,7 +216,7 @@
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #a8977a;
+  color: var(--muted, #90a4ad);
   padding: 8px;
   border-bottom: 1px solid rgba(201, 162, 74, 0.22);
 }
@@ -259,7 +259,7 @@
 
 .nu-shell-btn.primary {
   background: #c9a24a;
-  color: #14100a;
+  color: #090d11;
   font-weight: 600;
 }
 
@@ -271,7 +271,7 @@
 .nu-shell-console {
   margin: 0;
   padding: 12px;
-  background: #070605;
+  background: var(--bg, #090d11);
   border: 1px solid rgba(201, 162, 74, 0.22);
   font-family: var(--mono, ui-monospace, Menlo, monospace);
   font-size: 11.5px;
@@ -281,5 +281,5 @@
   overflow-y: auto;
 }
 
-.nu-shell-muted { color: #a8977a; font-size: 12.5px; margin: 0; }
+.nu-shell-muted { color: var(--muted, #90a4ad); font-size: 12.5px; margin: 0; }
 .nu-shell-err { color: #e28d79; font-size: 12.5px; margin: 0; }

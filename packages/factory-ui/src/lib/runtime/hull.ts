@@ -241,7 +241,7 @@ export class FullSequenceHull {
     const T = ids.length;
     const W = h.width;
     if (T === 0) return new Float32Array(0);
-    if (T > h.context) throw new Error(`${T} pieces is past the hull's ${h.context}`);
+    if (T > h.context) throw new Error(`${T} pieces is past the architecture's ${h.context}`);
 
     const tok = this.w("tok.weight");
     let x: Float32Array = new Float32Array(T * W);
@@ -433,7 +433,7 @@ export class FullSequenceHull {
   private mamba(l: number, x: Float32Array, T: number): Float32Array {
     const h = this.hull;
     const m = h.mamba;
-    if (m === null) throw new Error(`layer ${l} has an SSM but the hull carries no mamba block`);
+    if (m === null) throw new Error(`layer ${l} has an SSM but the architecture carries no mamba block`);
     const W = h.width;
     const di = m.d_inner;
     const H = m.heads;
@@ -1081,7 +1081,7 @@ export class IncrementalHull implements TinyModel {
 
   constructor(manifest: Manifest, tokSpec: TokenizerSpec, weights: ArrayBuffer) {
     const c = manifest.config;
-    if (c.mixer !== "parallel" || !c.tied) throw new Error("tiny: only the tied parallel attention + Mamba-2 hull is built");
+    if (c.mixer !== "parallel" || !c.tied) throw new Error("tiny: only the tied parallel attention + Mamba-2 architecture is built");
     this.cfg = c;
     this.context = c.context;
     this.eosId = manifest.eos_id;

@@ -1,7 +1,7 @@
 /* Nothing Up dashboard: tokens and components, per UI.md */
 :root {
-  --bg: #0e1116; --panel: #161b22; --line: #2a313c; --text: #e6edf3; --muted: #8b949e;
-  --accent: #e3b341; --good: #3fb950; --bad: #f85149; --blue: #58a6ff; --raise: #1c232c; --track: #3b4655;
+  --bg: #090d11; --panel: #0f161c; --line: #23333f; --text: #e6edf3; --muted: #90a4ad;
+  --accent: #e3b341; --good: #3fb950; --bad: #f85149; --blue: #58a6ff; --raise: #151f27; --track: #3b4655;
   --c5: #d2a8ff; --c6: #ff9f6e; --c7: #79c0ff; --c8: #f778ba; --c9: #56d4dd; --c10: #a5d6ff; --c11: #ffd27a; --c12: #8ddb8c;
   --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px; --fs-lg: 16px; --fs-xl: 18px; --fs-2xl: 22px;
   --r-sm: 6px; --r-md: 8px; --r-lg: 12px; --r-pill: 10px;
@@ -40,19 +40,18 @@
   /* Unified stacking scale so modals always sit above the fixed chat console and popovers stay predictable. */
   --z-sticky: 20; --z-trail-menu: 40; --z-console: 80; --z-popover: 120; --z-modal: 200; --z-palette: 250; --z-toast: 300;
   --black: #000000; --white: #ffffff;
-  /* The console palette: brass, wood, sand and parchment (the chat console's rail, the cabinet, the magazine, the trainer).
-     Foreground text tokens (--sand-dim, --sand-1, --sand-2, --ash) meet WCAG AA (>= 4.6:1 on --raise / >= 5.2:1 on --bg). */
+  /* The console palette: brass, slate-bridged wood/sand tokens, and parchment. */
   --brass: #c9a24a; --brass-hi: #d8b566; --brass-pale: #e5c982; --brass-glow: #f6e2a8; --brass-dim: #6b5628; --ash: #948974;
-  --wood-black: #0b0a09; --wood: #2a1d0d; --wood-edge: #3a2a12;
-  --sand: #a8977a; --sand-dim: #9e8b67; --vellum: #d8c9a8; --parchment: #f2e6cf; --copper: #d98b6a; --verdigris: #6fb3a0; --moss: #8fb573;
+  --wood-black: #090d11; --wood: #131c24; --wood-edge: #23333f;
+  --sand: #90a4ad; --sand-dim: #798f99; --vellum: #d8c9a8; --parchment: #f2e6cf; --copper: #d98b6a; --verdigris: #6fb3a0; --moss: #8fb573;
   --brass-1: #8a6a25; --brass-4: #b8860b; --brass-5: #8a5a3a;
   --brass-6: #d4a017; --brass-8: #b08f4a; --brass-9: #ef9f27; --brass-10: #c98b52;
   --brass-11: #e09f5b;
-  --wood-1: #1a1405; --wood-2: #16130f; --wood-3: #1c1813; --wood-4: #241a12; --wood-5: #2a2116; --wood-6: #412402;
-  --wood-7: #33281a; --wood-8: #3a2f22; --wood-10: #4a2f1b;
-  --wood-12: #4a3826; --wood-14: #5c4520; --wood-15: #5c3b21; --wood-16: #5a4a2c;
-  --wood-17: #5a4b33; --wood-18: #6b4527; --wood-19: #6b4f2a; --wood-20: #7a5a2e;
-  --sand-1: #96825f; --sand-2: #968362; --sand-4: #b9a681; --sand-5: #b9ab90; --sand-6: #e0a08a;
+  --wood-1: #0b1116; --wood-2: #0f161c; --wood-3: #151f27; --wood-4: #19242e; --wood-5: #1e2b36; --wood-6: #182631;
+  --wood-7: #21303c; --wood-8: #23333f; --wood-10: #283947;
+  --wood-12: #2d404f; --wood-14: #34495a; --wood-15: #364c5e; --wood-16: #3b5265;
+  --wood-17: #3f576a; --wood-18: #466074; --wood-19: #4b667b; --wood-20: #557288;
+  --sand-1: #7d929c; --sand-2: #8499a3; --sand-4: #9fb2ba; --sand-5: #b2c2c9; --sand-6: #e0a08a;
   --sand-7: #fac775;
   --cream-1: #d8c39b; --cream-2: #cbbfa8; --cream-3: #e8d5a8; --cream-4: #e8dcc4; --cream-5: #f4ecdc;
   --cream-6: #fff8ec;

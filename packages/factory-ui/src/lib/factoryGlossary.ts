@@ -584,7 +584,7 @@ export const NED_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
     label: 'Ned Kelly Base A',
-    phrase: '8-layer parallel Mamba-2 + attention hull',
+    phrase: '8-layer parallel Mamba-2 + attention architecture',
     code: '7m@c9',
     status: 'Built · Control',
     stats: { params: '7.1M', tokensPerParam: '~280 tok/p (2.0B)', speed: 'Local MLX · ~18m', context: '4k RoPE' },
@@ -698,7 +698,7 @@ export const NED_COMPARISON_ROWS: readonly {
   tip: ConceptTip;
 }[] = [
   {
-    aspect: 'Hull',
+    aspect: 'Architecture',
     current: '8L Parallel Mamba-2 + Attn (hd=48)',
     next: '5L 4:1 GDN + NoPE (hd=64)',
     tip: {
@@ -756,7 +756,7 @@ export const COMPARISON_ROWS: readonly {
   tip: ConceptTip;
 }[] = [
   {
-    aspect: 'Hull',
+    aspect: 'Architecture',
     current: '12L Pure GQA (hd=80)',
     next: '10L 4:1 GDN + NoPE (hd=128)',
     tip: {
@@ -877,8 +877,8 @@ export const NED_100M_HULL_SCREEN: HullScreenPlan = {
       target: 'Highest exact key-value & 4k→8k needle recall',
       tip: {
         title: 'copying/exact & niah/zero_shot_extrap',
-        summary: 'Tests whether the hull can retrieve exact tool arguments, quotes, and needles beyond its 2k training window.',
-        why: 'Catches SSM/recurrent hulls that have low perplexity but forget exact strings.',
+        summary: 'Tests whether the architecture can retrieve exact tool arguments, quotes, and needles beyond its 2k training window.',
+        why: 'Catches SSM/recurrent architectures that have low perplexity but forget exact strings.',
       },
     },
     {
@@ -1213,7 +1213,7 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
     tip: {
       title: 'Ned Kelly (7M) — Local Mac Testbed Ship',
       summary: 'Your tiny 7M local class for $0 rapid iteration on Apple Silicon (8k tokeniser, 1k→2k→4k context).',
-      why: 'Great for smoke-testing new hulls, verifiers, and `<rate>` EMD locally in minutes.',
+      why: 'Great for smoke-testing new architectures, verifiers, and `<rate>` EMD locally in minutes.',
     },
   },
   {

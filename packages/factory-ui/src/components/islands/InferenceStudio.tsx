@@ -486,7 +486,7 @@ function InferenceStudio() {
           <strong style={{ color: '#fff8ec', fontSize: 16, display: 'block', marginBottom: 4 }}>
             Deploy on Australian sovereign GPUs or host your own OpenShell cluster
           </strong>
-          <span style={{ color: '#a8977a', fontSize: 13 }}>
+          <span style={{ color: 'var(--muted, #90a4ad)', fontSize: 13 }}>
             Cohort 1 startups receive A$500/mo in sovereign GPU credits (0% equity); Australian data centres can host
             OpenShell inference nodes via Compute Partners.
           </span>

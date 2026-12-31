@@ -90,7 +90,7 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
           style={{
             display: 'inline-flex',
             border: '1px solid rgba(201, 162, 74, 0.35)',
-            background: 'rgba(11, 10, 9, 0.85)',
+            background: 'color-mix(in srgb, var(--bg, #090d11) 85%, transparent)',
           }}
         >
           <button
@@ -105,7 +105,7 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
               background: mode === 'simple' ? '#c9a24a' : 'transparent',
-              color: mode === 'simple' ? '#14100a' : '#a8977a',
+              color: mode === 'simple' ? '#090d11' : 'var(--muted, #90a4ad)',
               fontWeight: mode === 'simple' ? 600 : 500,
             }}
           >
@@ -124,7 +124,7 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
               letterSpacing: '0.1em',
               textTransform: 'uppercase',
               background: mode === 'advanced' ? '#c9a24a' : 'transparent',
-              color: mode === 'advanced' ? '#14100a' : '#a8977a',
+              color: mode === 'advanced' ? '#090d11' : 'var(--muted, #90a4ad)',
               fontWeight: mode === 'advanced' ? 600 : 500,
             }}
           >
@@ -135,7 +135,7 @@ export default function TrainFromScratch({ schema, schemaVersion, hints, example
 
       <ScreenFirst
         goals={['hull', 'data-mix', 'tokeniser', 'lr-sweep']}
-        decides="which hull, data mix, tokeniser or learning rate to commit to"
+        decides="which architecture, data mix, tokeniser or learning rate to commit to"
         maxWidth={mode === 'simple' ? 1040 : 1440}
       />
 

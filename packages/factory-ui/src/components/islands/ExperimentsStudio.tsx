@@ -1239,7 +1239,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
               flex: 1,
               minWidth: 260,
               padding: '9px 12px',
-              background: '#080706',
+              background: 'var(--bg, #090d11)',
               border: '1px solid rgba(201,162,74,0.2)',
               overflowX: 'auto',
               whiteSpace: 'nowrap',

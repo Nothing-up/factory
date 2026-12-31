@@ -87,7 +87,7 @@
 .lp-ships button { min-height: 34px; min-width: 52px; padding: 0 12px; background: none; border: 0; border-inline-start: 1px solid var(--wood-8); color: var(--sand); font: inherit; font-size: var(--fs-sm); cursor: pointer; font-variant-numeric: tabular-nums; }
 .lp-ships button:first-child { border-inline-start: 0; }
 .lp-ships button:hover { color: var(--accent); }
-.lp-ships button.on { color: var(--wood-black, #0b0a09); background: var(--brass); }
+.lp-ships button.on { color: var(--wood-black, #090d11); background: var(--brass); }
 .lp-ships button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; position: relative; }
 .libplan .lp-readline { display: block; margin: 0 0 12px; max-width: 78ch; font-size: var(--fs-sm); }
 .lp-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
@@ -235,7 +235,7 @@ details[open] > .lw-colsum .lw-chev { transform: rotate(-135deg); }
 /* the proposed ship's row on a wing's page: a collection the Library does not hold yet is drawn in its state's colour,
    striped (gathering sky, to gather cream, your call rust, to write brass) */
 .lw-proposedtag { display: inline; margin-left: 4px; }
-.lw-st { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--wood-black, #0b0a09) 28%, transparent) 5px 8px); }
+.lw-st { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--wood-black, #090d11) 28%, transparent) 5px 8px); }
 .lw-st-held { background-color: var(--moss); }
 .lw-st-gathering { background-color: var(--sky-6); }
 .lw-st-to-gather { background-color: var(--cream-3); }

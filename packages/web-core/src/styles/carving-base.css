@@ -31,6 +31,13 @@
 :where(.carved, body:has(.homeview)) {
   --bg: #090d11; --panel: #0f161c; --raise: #151f27; --line: #23333f;
   --text: #ebe4d6; --muted: #90a4ad; --accent: var(--brass-hi);
+  /* remap legacy wood/sand material tokens to Midnight Teal-Slate & Slate-Silver */
+  --wood-black: #090d11;
+  --wood-1: #0b1116; --wood-2: #0f161c; --wood-3: #151f27; --wood-4: #19242e; --wood-5: #1e2b36; --wood-6: #182631;
+  --wood-7: #21303c; --wood-8: #23333f; --wood-10: #283947; --wood-12: #2d404f; --wood-14: #34495a; --wood-15: #364c5e;
+  --wood-16: #3b5265; --wood-17: #3f576a; --wood-18: #466074; --wood-19: #4b667b; --wood-20: #557288;
+  --wood: #131c24; --wood-edge: #23333f;
+  --sand: #90a4ad; --sand-dim: #798f99; --sand-1: #7d929c; --sand-2: #8499a3; --sand-4: #9fb2ba; --sand-5: #b2c2c9;
   /* warm workshop amber/brass paired with cool coastal teal-slate and verdigris patina */
   --blue: var(--verdigris); --good: var(--moss); --bad: var(--rust-6);
   /* a carved edge is crisp: one small radius for everything, a hair more for a dialog */

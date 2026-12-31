@@ -3,8 +3,8 @@
 .bench {
   --bench-brass: var(--brass, #c9a24a);
   --bench-cream: var(--vellum, #e8dcc4);
-  --bench-sand: var(--sand, #a8977a);
-  --bench-dim: var(--sand-dim, #9e8b67); /* 5.9:1 on the bench; it is only ever small text */
+  --bench-sand: var(--sand, #90a4ad);
+  --bench-dim: var(--sand-dim, #798f99);
   --bench-line: rgba(201, 162, 74, 0.18);
   max-width: 1040px;
   width: 100%; min-width: 0; /* a grid item: the readout's one long line must not widen the page */
@@ -69,9 +69,10 @@
 .bench-tool[aria-pressed='true'] { border-color: var(--bench-brass); color: #fff8ec; background: rgba(201, 162, 74, 0.07); }
 
 .bench-readout {
-  position: sticky; bottom: 0; z-index: 20; margin-top: 20px; padding: 10px 16px;
-  background: rgba(11, 10, 9, 0.97); border: 1px solid var(--bench-line);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
+  position: sticky; bottom: 0; z-index: 30; margin-top: 20px; padding: 10px 16px;
+  background: var(--bg, #090d11); border: 1px solid var(--bench-line);
+  border-top: 1px solid color-mix(in srgb, var(--brass, #c9a24a) 45%, var(--line, #23333f));
+  box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.72);
   display: flex; flex-wrap: nowrap; gap: 14px; align-items: center; justify-content: space-between;
 }
 .bench-facts { min-width: 0; display: flex; gap: 18px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
@@ -83,7 +84,7 @@
 }
 
 .bench-sail {
-  background: var(--bench-brass); color: #14100a; border: 0; padding: 12px 26px;
+  background: var(--bench-brass); color: #090d11; border: 0; padding: 12px 26px;
   font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; font-weight: 600;
 }
 .bench-sail:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -106,7 +107,7 @@
 .bench-ships li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid rgba(201, 162, 74, 0.12); }
 .bench-ships li b { font-weight: 500; color: #e8dcc4; font-size: 13.5px; }
 .bench-ships li span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--bench-dim); letter-spacing: 0.05em; }
-.bench-ships li button { background: none; border: 0; color: var(--sand-dim, #9e8b67); font-size: 11px; cursor: pointer; text-decoration: underline; }
+.bench-ships li button { background: none; border: 0; color: var(--sand-dim, #798f99); font-size: 11px; cursor: pointer; text-decoration: underline; }
 .bench-ships li button:hover { color: #e2a08d; }
 
 /* The Intermediate Factory (3 December): seeds beside shelves, postures that cannot be chosen, the two actions. */
@@ -245,7 +246,7 @@
   background: rgba(0, 0, 0, 0.25); flex-shrink: 0;
 }
 .bench-class[aria-pressed='true'] .bench-vertical-check {
-  background: var(--bench-brass); color: #14100a; border-color: var(--bench-brass); font-weight: 700;
+  background: var(--bench-brass); color: #090d11; border-color: var(--bench-brass); font-weight: 700;
 }
 .bench-stages-grid {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;
@@ -277,7 +278,7 @@
 .bench-teach-row em { font-style: normal; color: var(--bench-sand); font-size: 11.5px; }
 .bench-teach-actions { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .bench-train-btn {
-  background: var(--bench-brass); color: #14100a; border: 0; padding: 5px 12px;
+  background: var(--bench-brass); color: #090d11; border: 0; padding: 5px 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700;
   letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
 }
@@ -330,7 +331,7 @@
   border: 1px solid var(--bench-brass); color: var(--bench-brass); padding: 8px 15px;
   font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
 }
-.bench-buy-btn:hover { background: var(--bench-brass); color: #14100a; }
+.bench-buy-btn:hover { background: var(--bench-brass); color: #090d11; }
 
 /* Intermediate Bench: tokeniser preset picker, live performance-delta cards & piece segmentation preview. */
 .bench-tok-grid {
@@ -547,7 +548,7 @@
   color: var(--bench-sand);
 }
 .try-settings-drawer :is(select,[data-slot="select-trigger"]) {
-  background: #080706;
+  background: var(--bg, #090d11);
   border: 1px solid rgba(201, 162, 74, 0.28);
   color: #fff8ec;
   padding: 5px 8px;
@@ -586,7 +587,7 @@
 .try-textarea {
   width: 100%;
   box-sizing: border-box;
-  background: #080706;
+  background: var(--bg, #090d11);
   color: var(--bench-cream);
   border: 1px solid rgba(201, 162, 74, 0.25);
   padding: 10px 12px;
@@ -612,7 +613,7 @@
 .try-prompt-input {
   flex: 1;
   min-width: 0;
-  background: #080706;
+  background: var(--bg, #090d11);
   color: #fff8ec;
   border: 1px solid rgba(143, 181, 115, 0.34);
   padding: 8px 11px;
@@ -646,7 +647,7 @@
   font-size: 11px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--sand-dim, #9e8b67);
+  color: var(--sand-dim, #798f99);
 }
 .try-diff-card.after .try-diff-head {
   color: #8fb573;
@@ -929,7 +930,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: #080706;
+  background: var(--bg, #090d11);
   border: 1px solid rgba(201, 162, 74, 0.25);
   padding: 8px 10px;
   min-width: 0;
@@ -1018,7 +1019,7 @@
   gap: 8px;
   padding: 11px 14px;
   border: 1px solid var(--bench-line);
-  background: rgba(11, 10, 9, 0.72);
+  background: color-mix(in srgb, var(--bg, #090d11) 72%, transparent);
   color: var(--bench-sand);
   font-family: inherit;
   font-size: 13.5px;
@@ -1033,8 +1034,8 @@
 .lf-tab[aria-selected='true'] {
   color: #fff8ec;
   border-color: var(--bench-brass);
-  border-bottom-color: #12100d;
-  background: #12100d;
+  border-bottom-color: var(--panel, #0f161c);
+  background: var(--panel, #0f161c);
 }
 .lf-tab:focus-visible {
   outline: 1.5px solid var(--bench-brass);
@@ -1062,7 +1063,7 @@
 }
 .lf-panel {
   border: 1px solid var(--bench-brass);
-  background: #12100d;
+  background: var(--panel, #0f161c);
   padding: 22px 24px 16px;
   display: flex;
   flex-direction: column;
@@ -1185,7 +1186,7 @@
 .lf-details {
   margin-top: 12px;
   border: 1px solid var(--bench-line);
-  background: rgba(11, 10, 9, 0.5);
+  background: color-mix(in srgb, var(--bg, #090d11) 50%, transparent);
   padding: 11px 16px;
 }
 .lf-details summary {
@@ -1348,7 +1349,7 @@
 
 .ss-arch-card {
   border: 1px solid rgba(201, 162, 74, 0.28);
-  background: rgba(11, 10, 9, 0.55);
+  background: color-mix(in srgb, var(--bg, #090d11) 55%, transparent);
   padding: 18px 20px;
 }
 .ss-arch-head {
@@ -1543,7 +1544,7 @@
   background: rgba(229, 163, 115, 0.09);
 }
 .ss-pill-muted {
-  color: var(--sand-dim, #9e8b67);
+  color: var(--sand-dim, #798f99);
   border-color: rgba(139, 122, 94, 0.28);
   background: rgba(139, 122, 94, 0.06);
 }
@@ -1652,7 +1653,7 @@
 
 .ss-ctrl-strip {
   border: 1px solid var(--bench-line);
-  background: rgba(11, 10, 9, 0.5);
+  background: color-mix(in srgb, var(--bg, #090d11) 50%, transparent);
   padding: 12px 14px;
   margin-bottom: 20px;
   display: grid;
