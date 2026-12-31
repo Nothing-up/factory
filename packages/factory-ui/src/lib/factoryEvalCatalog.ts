@@ -291,9 +291,9 @@ export const EVAL_PRESETS: readonly EvalPresetOption[] = [
     badge: '11 tests',
     evaluators: ['ce_bpb', 'bpb_split', 'task_bpb', 'niah_bpb', 'ratings', 'when2call', 'ontology_v2', 'bfcl', 'ifeval', 'arc_ai2', 'blimp'],
     tip: {
-      title: 'Ned Kelly 100M Full Validation Battery',
-      summary: 'Complete 100M validation suite combining fast loss/recall/ratings probes with generative tool & instruction benchmarks.',
-      why: 'Pairs cleanly with `Defer Generative Evals Off-Box` so the GPU keeps rolling while the Mac scores writers.',
+      title: 'Ned Kelly Full Validation Battery',
+      summary: 'Complete small-model validation suite combining fast loss/recall/ratings probes with generative tool & instruction benchmarks.',
+      why: 'Pairs cleanly with `Defer Generative Evals Off-Box` so the GPU keeps training while off-box workers score outputs.',
     },
   },
   {

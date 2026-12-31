@@ -1,5 +1,5 @@
 {
-  "_about": "Every fine-tuning method the Thorp kernel supports, for the Fine-Tune page (8 December 2026, Justin: \"also add all our supporting fine tuning methods\"). One entry a method, read from the code that day. `status` is built or planned; `lanes` says whether it runs on a Nothing Up base (the Thorp kernel) and on a Hugging Face model (thorp/kernel/finetune_hf.py, which runs mlx_lm on Apple Silicon; its cloud-GPU executor is named but not built yet). `quote` is the price basis the page uses (lora, full_sft or rlvr); `repair` is the method word the register endpoint checks (thorp/viable/repair_targets.py METHODS); `code` is where it lives.",
+  "_about": "Every fine-tuning method the Nothing Up engine supports, for the Fine-Tune page. One entry per method. `status` is built or planned; `lanes` says whether it runs on a Nothing Up base and on a Hugging Face model. `quote` is the price basis the page uses (lora, full_sft or rlvr); `repair` is the method word the register endpoint checks; `code` is kept for reference tooltips.",
   "groups": [
     { "id": "supervised", "label": "Supervised fine-tuning", "about": "Learn from worked examples: your pipelines' prompts and answers." },
     { "id": "reinforcement", "label": "Reinforcement on verified rewards", "about": "Sample answers, score them with a deterministic checker, and push toward the ones that pass." },
@@ -43,7 +43,7 @@
       "about": "Samples a group of answers per prompt and moves toward the ones that score above the group's mean. No value model.",
       "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
       "quote": "rlvr", "repair": "rlvr", "rl_mode": "grpo", "code": "nothingup/kernel/grpo_torch.py",
-      "used_on": "Used on Ned Kelly 100M: RLVR v6 (Dr.GRPO), 26,000 tasks"
+      "used_on": "Used on Ned Kelly: RLVR v6 (Dr.GRPO), 26,000 tasks"
     },
     {
       "id": "rft", "group": "reinforcement", "label": "Rejection-sampling FT", "badge": "RFT",
@@ -58,7 +58,7 @@
       "about": "Reference-free preference optimisation (Meng et al. 2024) for what a checker cannot score: tone, voice, crisp stopping, safety nuance. The SFT anchor guards tools and maths.",
       "status": "built", "lanes": { "nothingup": "built", "huggingface": "no" },
       "quote": "rlvr", "repair": "simpo", "rl_mode": "simpo", "code": "nothingup/kernel/simpo_torch.py",
-      "used_on": "Used on Ned Kelly 100M: SimPO v7, 36,000 pairs"
+      "used_on": "Used on Ned Kelly: SimPO v7, 36,000 pairs"
     },
     {
       "id": "dpo", "group": "preference", "label": "DPO", "badge": "Planned",
@@ -113,7 +113,7 @@
     {
       "id": "teacher_studio", "label": "Teacher Studio lessons",
       "about": "Synthetic lessons written and graded by the factory's teachers, added to your pipelines' data.",
-      "status": "built", "lanes": { "nothingup": "built", "huggingface": "built" }, "code": "thorp teaching"
+      "status": "built", "lanes": { "nothingup": "built", "huggingface": "built" }, "code": "nothingup teaching"
     },
     {
       "id": "qlora", "label": "QLoRA (4-bit base)",

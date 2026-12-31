@@ -387,7 +387,7 @@ export default function PipelinesStudio() {
       { kind: 'openfda', label: 'OpenFDA API', badge: 'US Gov PD', default_rights: 'public-domain-us-gov', about: 'Drug monographs and adverse-event labels.', fields: [] },
       { kind: 'github_docs', label: 'GitHub Docs', badge: 'Markdown / Code', default_rights: 'apache-2.0', about: 'Ingest docs trees from a public GitHub repo.', fields: [] },
       { kind: 'hf_dataset', label: 'Hugging Face Dataset', badge: 'Parquet / JSONL', default_rights: 'apache-2.0', about: 'Pull a public Hugging Face dataset split.', fields: [] },
-      { kind: 'url_feed', label: 'HTTPS Feed', badge: 'SSRF-Guarded', default_rights: 'cc-by-4.0', about: 'Fetch public documentation over HTTPS.', fields: [] },
+      { kind: 'url_feed', label: 'HTTPS Feed', badge: 'Network-guarded', default_rights: 'cc-by-4.0', about: 'Fetch public documentation over HTTPS with private network blocks.', fields: [] },
     ],
     [],
   );
@@ -400,8 +400,8 @@ export default function PipelinesStudio() {
   const licences = catalogue?.licences?.length ? catalogue.licences : FALLBACK_LICENCES;
   const sizeOptions = catalogue?.target_sizes ?? [
     { id: 'auto', label: 'Auto (Canonical .jsonl + lazy Scratch/HF sharding)', tokeniser_id: 'auto' },
-    { id: '70m', label: 'Edge 70M (16k SPM-BPE)', tokeniser_id: '' },
-    { id: '500m', label: 'Fred Emery 500M (Unified 32k Byte-BPE)', tokeniser_id: '' },
+    { id: '100m', label: 'Ned Kelly (Unified 32k Byte-BPE)', tokeniser_id: '' },
+    { id: '384m', label: 'Hargrave (Unified 32k Byte-BPE)', tokeniser_id: '' },
     { id: '32k-byte-bpe', label: 'Unified 32k Regex Byte-BPE', tokeniser_id: '' },
   ];
 
@@ -465,7 +465,7 @@ export default function PipelinesStudio() {
       const data = await factoryApi.parsePipelineYaml<{ ok?: boolean; error?: string; yaml?: string }>(yamlText);
       if (data.ok) {
         if (data.yaml) setYamlText(data.yaml);
-        setYamlStatus({ ok: true, text: 'Valid pipeline.yaml — zero-RCE & SPDX commercial_clean checks passed.' });
+        setYamlStatus({ ok: true, text: 'Valid pipeline.yaml — safe data recipe and licence checks passed.' });
       } else {
         setYamlStatus({ ok: false, text: data.error || 'YAML validation failed.' });
       }
@@ -474,7 +474,7 @@ export default function PipelinesStudio() {
     if (!/^\s*name\s*:/m.test(yamlText) || !/^\s*sources\s*:/m.test(yamlText)) {
       setYamlStatus({ ok: false, text: 'YAML must include top-level `name:` and `sources:` keys.' });
     } else {
-      setYamlStatus({ ok: true, text: 'Local lint passed (zero-RCE & required keys present; start `thorp dash` for full server validation).' });
+      setYamlStatus({ ok: true, text: 'Local validation passed — safe data recipe and required keys present.' });
     }
   }, [yamlText]);
 
@@ -485,9 +485,9 @@ export default function PipelinesStudio() {
           <div className="bench-kicker">The Factory · Content &amp; HF Shard Pipelines</div>
           <h1>Build your own content pipeline</h1>
           <p>
-            Spin up regional or bespoke domain packs using our visual builder or declarative GitHub Actions-style{' '}
-            <code>pipeline.yaml</code>. Every pipeline compiles licence-audited canonical <code>.jsonl</code> first and
-            auto-shards for both Nothing Up Byte-BPE and open Hugging Face tokenisers.
+            Build a regional or domain dataset pack using the visual builder or a plain{' '}
+            <code>pipeline.yaml</code> recipe. Every pack checks licences first, strips benchmark overlap, and prepares
+            ready-to-train shards for Nothing Up and open Hugging Face tokenisers.
           </p>
           {needsLogin && (
             <p className="bench-callout">

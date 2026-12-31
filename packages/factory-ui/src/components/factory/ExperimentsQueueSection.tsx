@@ -157,7 +157,7 @@ export function ExperimentsQueueSection({
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <h2 style={{ margin: 0 }}>Live Experiment Queue &amp; Coordinator</h2>
+          <h2 style={{ margin: 0 }}>Live Experiment Queue</h2>
           {liveSignedIn && liveCoordinator && (
             <span
               style={{
@@ -184,8 +184,8 @@ export function ExperimentsQueueSection({
                 }}
               />
               {liveCoordinator.active
-                ? `S2 Coordinator Online · ${fmtAgeShort(liveCoordinator.age_s)}`
-                : `S2 Coordinator Offline${liveCoordinator.last_heartbeat ? ` · last seen ${fmtAgeShort(liveCoordinator.age_s)}` : ''}`}
+                ? `Scheduler Online · ${fmtAgeShort(liveCoordinator.age_s)}`
+                : `Scheduler Offline${liveCoordinator.last_heartbeat ? ` · last seen ${fmtAgeShort(liveCoordinator.age_s)}` : ''}`}
             </span>
           )}
           {liveSignedIn && (
@@ -226,7 +226,7 @@ export function ExperimentsQueueSection({
             fontSize: 12.5,
           }}
         >
-          <span>Sign in as an operator to view live Vast.ai GPU phases, queue progress, and coordinator controls.</span>
+          <span>Sign in to view live GPU phases and queue progress.</span>
           <a href="/login" className="bench-tool" style={{ textDecoration: 'none', padding: '4px 12px', fontSize: 12, fontWeight: 600 }}>
             Sign In
           </a>
@@ -235,7 +235,7 @@ export function ExperimentsQueueSection({
 
       {liveSignedIn === null && (
         <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--sand)' }}>
-          Checking live S2 coordinator &amp; Vast.ai queue status…
+          Checking live queue status…
         </p>
       )}
 
@@ -315,10 +315,8 @@ export function ExperimentsQueueSection({
                 fontSize: 12.5,
               }}
             >
-              <strong>Waiting for S2 Coordinator:</strong> {liveJobs.length} arm{liveJobs.length === 1 ? '' : 's'} are
-              saved in Postgres and ready to sail, but no S2 coordinator heartbeat has been received in the last 3
-              minutes. Start <code>thorp-coordinator</code> (or run <code>nothingup coordinator --keep</code>) with{' '}
-              <code>VAST_API_KEY</code> to begin hiring Vast.ai GPUs.
+              <strong>Waiting for scheduler:</strong> {liveJobs.length} trial{liveJobs.length === 1 ? '' : 's'} queued
+              and ready to run. No cloud worker heartbeat has been received in the last 3 minutes.
             </div>
           )}
 

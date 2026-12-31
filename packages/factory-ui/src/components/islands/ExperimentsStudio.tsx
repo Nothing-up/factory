@@ -798,7 +798,7 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
                         <div className="exp-arm-field">
                           <label>
                             <span>Custom Pattern</span>
-                            <span className="exp-arm-hint">components.py syntax</span>
+                            <span className="exp-arm-hint">Custom layer pattern</span>
                           </label>
                           <input
                             type="text"
@@ -1278,10 +1278,10 @@ export default function ExperimentsStudio({ goals, embedded = false }: Experimen
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
             <div>
               <strong style={{ fontSize: 15, color: '#6ee7b7' }}>
-                ✓ Experiment Queued on Vast.ai Lane — {launchedScreen.screen_id}
+                ✓ Experiment Queued — {launchedScreen.screen_id}
               </strong>
               <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 2 }}>
-                {launchedScreen.arms.length} arms persisted to Postgres <code>fleet.run_specs</code> &amp; queued at top of S2 Vast lane (hard cap ${launchedScreen.hard_cap_usd}.00).
+                {launchedScreen.arms.length} arms queued for capped trial run (hard cap ${launchedScreen.hard_cap_usd}.00).
               </div>
             </div>
             <button type="button" className="bench-tool" onClick={() => setLaunchedScreen(null)}>

@@ -1,6 +1,5 @@
-// Revamped Factory Shipbuilder: simple, guided builder for Ned Kelly 100M
-// (100m@c6 4:1 GDN+NoPE + 3-stage curriculum + Rocket RLVR),
-// with instant hover explanations across every option, badge, layer block, and concept.
+// Advanced Model Builder: configure Ned Kelly and Hargrave architectures, pretraining curriculum,
+// and post-training options with hover explanations across every option and concept.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { withErrorBoundary } from '../IslandErrorBoundary';
@@ -109,7 +108,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
     if (scratchOnly) {
       const draft = readFactoryDraft();
       if (draft.scratchOverrideNote) return draft.scratchOverrideNote;
-      if (draft.scratchSpec) return 'Loaded hull, tokeniser, and Library plan from Simple mode for customisation.';
+      if (draft.scratchSpec) return 'Loaded architecture, tokeniser, and Library plan from Simple mode for customisation.';
     }
     return '';
   });
@@ -142,7 +141,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
           setCharteredBaseBSpec(clone);
           if (!userTouchedSpec.current) {
             setSpec(clone);
-            setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
+            setNote('Loaded Ned Kelly flagship blueprint (Commercial · Unified 32k · 100B).');
           }
         }
       } catch {
@@ -214,7 +213,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       setScreenConfirmOpen(false);
       if (data.status) setScreenStatus(data.status);
       else void refreshScreenStatus();
-      setNote(`Launched 3-arm hull screen (${data.screen_id}) on Vast.ai ($${shipClass.hullScreen.estTotalUsd.toFixed(2)} est).`);
+      setNote(`Launched 3-arm architecture trial (${data.screen_id}) ($${shipClass.hullScreen.estTotalUsd.toFixed(2)} est).`);
     } catch (err) {
       setScreenError(err instanceof Error ? err.message : 'Could not reach backend to launch screen.');
     } finally {
@@ -232,12 +231,12 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       setFitoutId(nextFitout);
       if (nextClass === 'ned-100m' && baseId === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
         setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-        setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
+        setNote('Loaded Ned Kelly flagship blueprint (Commercial · Unified 32k · 100B).');
         return;
       }
       setSpec(composeShipSpec(baseId, nextFitout, nextClass));
       const c = SHIP_CLASSES.find((x) => x.id === nextClass)!;
-      setNote(`Switched shipyard to ${c.label}.`);
+      setNote(`Switched preset to ${c.label}.`);
     },
     [baseId, fitoutId, charteredBaseBSpec],
   );
@@ -253,7 +252,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       setFitoutId(nextFitout);
       if (shipClassId === 'ned-100m' && nextBase === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
         setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-        setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
+        setNote('Loaded Ned Kelly flagship blueprint (Commercial · Unified 32k · 100B).');
         return;
       }
       setSpec(composeShipSpec(nextBase, nextFitout, shipClassId));
@@ -272,7 +271,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       setFitoutId(nextFitout);
       if (shipClassId === 'ned-100m' && baseId === 'base-b' && nextFitout === 'pretrain' && charteredBaseBSpec) {
         setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-        setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
+        setNote('Loaded Ned Kelly flagship blueprint (Commercial · Unified 32k · 100B).');
         return;
       }
       setSpec(composeShipSpec(baseId, nextFitout, shipClassId));
@@ -322,7 +321,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       } catch (err) {
         setRegisterResult({
           registered: false,
-          error: err instanceof Error ? err.message : 'Could not reach backend to register voyage.',
+          error: err instanceof Error ? err.message : 'Could not reach backend to register training run.',
         });
       } finally {
         setRegistering(false);
@@ -584,13 +583,13 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
   const doc = useMemo<Record<string, unknown>>(() => ({ schema_version: schemaVersion, ...spec }), [spec, schemaVersion]);
   const found: Problem[] = useMemo(() => problems(doc, schema), [doc, schema]);
   const text = useMemo(() => JSON.stringify(doc, null, 2) + '\n', [doc]);
-  const fileName = `${String(spec.name || 'ned-kelly-ship').replace(/[^\w.@-]+/g, '-') || 'ned-kelly-ship'}.json`;
+  const fileName = `${String(spec.name || 'ned-kelly-model').replace(/[^\w.@-]+/g, '-') || 'ned-kelly-model'}.json`;
 
 
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(text);
-      setNote('Copied ship spec JSON to clipboard.');
+      setNote('Copied model spec JSON to clipboard.');
     } catch {
       setNote('Clipboard unavailable — select and copy from the JSON preview.');
     }
@@ -647,15 +646,15 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
       <header className="ff-head">
         <div className="ff-headrow">
           <h1 className="pagetitle">
-            Factory <span className="q">{shipClass.label} Shipbuilder — hover any option or concept to see why it exists</span>
+            Factory <span className="q">{shipClass.label} Advanced Model Builder — hover any option or concept to see why it exists</span>
           </h1>
           <div className="ff-head-actions">
             <Tip tip={shipClass.tip} align="right">
               <label className="ff-class-wrap">
-                <span className="ff-class-lbl">Ship</span>
+                <span className="ff-class-lbl">Model preset</span>
                 <Select
                   className="ff-class-select"
-                  aria-label="Choose ship class"
+                  aria-label="Choose model preset"
                   value={shipClassId}
                   onChange={(e) => selectShipClass(e.target.value as ShipClassId)}
                 >
@@ -684,12 +683,12 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
         </div>
       ) : null}
 
-      {/* 1. Base Selector (Top): Choose Base A or Base B — hidden for Fred Emery, which is experiments-only */}
+      {/* 1. Base Selector (Top): Choose Base A or Base B — hidden for Hargrave, which is trials-only */}
       {!experimentsOnly ? (
-        <section className="ff-topbase" aria-label="Choose base hull">
+        <section className="ff-topbase" aria-label="Choose base architecture">
           <div className="ff-steplbl">
-            <span className="smallcaps">Choose Base ({shipClass.shortName} {shipClass.sizeLabel})</span>
-            <span className="ff-hint-inline">select the foundation hull — post-training (Decay, Soup, RLVR) is configured in Section 2 below</span>
+            <span className="smallcaps">Choose Base ({shipClass.shortName})</span>
+            <span className="ff-hint-inline">select the foundation architecture — post-training (Decay, Soup, RLVR) is configured in Section 2 below</span>
           </div>
           <div className="ff-bases">
             {shipClass.bases.map((b) => {
@@ -968,7 +967,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
             <div className="ff-subblock ff-subblock-post">
               <div className="ff-subhead">
                 <span className="smallcaps">
-                  {experimentsOnly ? 'Post-Training (what runs on top of the chosen hull)' : `Post-Training (what runs on top of ${activeBase.label})`}
+                  {experimentsOnly ? 'Post-Training (what runs on top of the chosen architecture)' : `Post-Training (what runs on top of ${activeBase.label})`}
                 </span>
                 <Tip tip={FIELD_TIPS['model.context']} align="right">
                   <label className="ff-ctx-inline">
@@ -1031,7 +1030,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
               <div className="ff-lockbar">
                 <span>
                   Execution profile is fixed for <strong>{activeBase.label}</strong> (<code>{activeBase.code}</code>,{' '}
-                  {activeBase.stats.speed}) — none of these speedups were used on her completed base run.
+                  {activeBase.stats.speed}) — none of these speedups were used on its completed base run.
                 </span>
                 <button
                   type="button"
@@ -1070,7 +1069,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                     checked={exec.dist_strategy === 'auto' || exec.dist_strategy === 'zero1'}
                     onChange={(e) => setExecField('dist_strategy', e.target.checked ? 'auto' : 'ddp')}
                   />
-                  <span>Auto ZeRO-1 Optimizer Sharding</span>
+                  <span>Auto ZeRO-1 Optimiser Sharding</span>
                 </label>
               </Tip>
               <Tip tip={FIELD_TIPS['execution.grad_comm_dtype']}>
@@ -1291,7 +1290,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                         type="button"
                         className="ff-btn quiet ff-toggle-compact"
                         onClick={() => {
-                          const cmd = `thorp soup --base ${activeBase.code} --seeds 2 --dtype fp32 --out ${activeBase.code}-soup`;
+                          const cmd = `nothingup soup --base ${activeBase.code} --seeds 2 --dtype fp32 --out ${activeBase.code}-soup`;
                           void navigator.clipboard?.writeText(cmd);
                           setNote(`Copied FP32 soup command for ${activeBase.code}-soup.`);
                         }}
@@ -1303,7 +1302,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                 </>
               ) : (
                 <p className="ff-muted-note">
-                  Off: toggle on to branch a Decay cooldown from <code>{activeBase.code}</code> (assistant-masked AIMS tools, <code>&lt;rate&gt;</code> EMD, and 2-seed FP32 <code>thorp soup</code>).
+                  Off: toggle on to branch a Decay cooldown from <code>{activeBase.code}</code> (assistant-masked AIMS tools, <code>&lt;rate&gt;</code> EMD, and 2-seed FP32 model averaging).
                 </p>
               )}
             </div>
@@ -1469,7 +1468,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
 
           {/* Collapsed Advanced / Fleet Specs Drawer */}
           <details className="ff-advanced bay">
-            <summary>Advanced: ship name, open a fleet spec or drop a custom file</summary>
+            <summary>Advanced: model name, open a preset spec or drop a custom file</summary>
             <div className="ff-adv-body">
               <label className="ff-field">
                 <span className="ff-lbl">Run Name</span>
@@ -1481,7 +1480,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
               </label>
               {examples.length ? (
                 <label className="ff-field">
-                  <span className="ff-lbl">Load Fleet Spec</span>
+                  <span className="ff-lbl">Load Preset Spec</span>
                   <Select
                     value=""
                     onChange={(e) => {
@@ -1497,10 +1496,10 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
                         }
                       }
                       setSpec(rebuilt);
-                      setNote(`Loaded fleet spec ${ex.file}.`);
+                      setNote(`Loaded preset spec ${ex.file}.`);
                     }}
                   >
-                    <option value="">Choose one of the fleet’s specs…</option>
+                    <option value="">Choose a preset spec…</option>
                     {examples.map((x) => (
                       <option key={x.file} value={x.file}>
                         {x.file}
@@ -1543,7 +1542,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
             setSailConfirmOpen(false);
             setRegisterResult(null);
             setSpec(JSON.parse(JSON.stringify(charteredBaseBSpec)) as Record<string, unknown>);
-            setNote('Loaded chartered Ned Kelly 100M (100m@c6 · Commercial · Unified 32k · 100B).');
+            setNote('Loaded Ned Kelly flagship blueprint (Commercial · Unified 32k · 100B).');
           }}
           submitFactoryRegister={submitFactoryRegister}
           copy={copy}

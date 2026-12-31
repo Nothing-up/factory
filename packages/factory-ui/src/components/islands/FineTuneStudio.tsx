@@ -51,7 +51,7 @@ import {
 
 export default function FineTuneStudio() {
   const [mode, setMode] = useState<SurfaceMode>('simple');
-  const [baseLane, setBaseLane] = useState<BaseLane>('huggingface');
+  const [baseLane, setBaseLane] = useState<BaseLane>('nothingup');
   const [nuBaseId, setNuBaseId] = useState<string>('ned-100m-c6');
   const [hfInput, setHfInput] = useState<string>('Qwen/Qwen2.5-0.5B');
   const [hfData, setHfData] = useState<HfPreflightData | null>(null);
@@ -146,7 +146,7 @@ export default function FineTuneStudio() {
           commercial_tier: 'red',
           commercial_badge: 'Could not reach Hugging Face Hub',
           commercial_allowed: false,
-          summary: 'Check your connection or start `nothingup serve` on :8787.',
+          summary: 'Check your connection or start the local engine.',
         });
       }
     } finally {
@@ -313,7 +313,7 @@ export default function FineTuneStudio() {
       if (!res.ok || !res.data) {
         setSubmitMessage({
           ok: false,
-          text: 'Live queue API (:8787) is offline — your fine-tune configuration is valid and ready once `nothingup serve` is running.',
+          text: 'Local engine is offline — your fine-tune configuration is valid and ready once the local engine is running.',
         });
       } else {
         const data = res.data;
@@ -324,7 +324,7 @@ export default function FineTuneStudio() {
         }
       }
     } catch {
-      setSubmitMessage({ ok: false, text: 'Queue API unreachable — start `nothingup serve` on :8787 to submit.' });
+      setSubmitMessage({ ok: false, text: 'Local engine unavailable — connect or start the local service to submit.' });
     } finally {
       setSubmitting(false);
     }
@@ -418,8 +418,8 @@ export default function FineTuneStudio() {
                 End-to-End Audited
               </b>
             </div>
-            <span>Ned Kelly 100M (Charter v20)</span>
-            <em>100% SPDX commercial-permissive pretraining + fine-tune passport.</em>
+            <span>Ned Kelly (Charter v20)</span>
+            <em>Every training source audited under commercial-permissive licences.</em>
           </button>
 
           <button
@@ -466,11 +466,12 @@ export default function FineTuneStudio() {
               }}
             >
               <strong style={{ color: '#8fb573', fontSize: 12.5, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                Commercialisation Provenance · End-to-End Commercial Verified
+                Commercially clear
               </strong>
               <p className="said" style={{ margin: '6px 0 0', color: '#e8dcc4' }}>
-                Both the pretraining corpus and your fine-tuning diet are SPDX-audited, zero-ND, zero-copyleft, and
-                benchmark-decontaminated. Audit-ready for commercial products and enterprise compliance.
+                Commercially clear — every training source audited, no hidden restrictions. Both the pretraining
+                corpus and your fine-tuning diet exclude non-commercial, share-alike, and no-derivatives licences, and
+                are checked against held-out benchmarks.
               </p>
             </div>
           </>
@@ -694,8 +695,8 @@ export default function FineTuneStudio() {
       <section className="bench-step">
         <h2>3 · Fine-tuning method {mode === 'advanced' ? '& advanced post-training' : ''}</h2>
         <p className="said">
-          Every method the kernel supports. Hugging Face models run LoRA and full SFT today (through mlx_lm / mlx_vlm
-          and PyTorch/PEFT); the reinforcement, preference and distillation methods run on Nothing Up bases.
+          Every method the Nothing Up engine supports. Nothing Up bases run the full suite (supervised, preference,
+          reinforcement, and distillation); Hugging Face models run LoRA and full fine-tuning today.
         </p>
         {isMultimodalBase && (
           <div className="bench-wing-card" style={{ marginBottom: 16 }}>
@@ -751,7 +752,6 @@ export default function FineTuneStudio() {
                       <span>{m.line}</span>
                       <em>{m.about}</em>
                       {m.used_on && <small className="ftm-used">{m.used_on}</small>}
-                      <code className="ftm-code">{m.code}</code>
                     </button>
                   );
                 })}

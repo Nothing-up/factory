@@ -51,7 +51,7 @@ export const LIBRARY_WING_LINKS: Record<string, LibraryLink> = {
     href: '/library/wings/character',
     tip: {
       title: 'Character Wing (/library/wings/character)',
-      summary: 'Who she is, voice/persona, refusals, evil & ethics, and balanced 7-tier Australian Classification (`<G>..<RC>`) training.',
+      summary: 'Identity, voice/persona, refusals, ethics, and balanced 7-tier Australian Classification (`<G>..<RC>`) training.',
       why: 'Paired with `<rate>` ordinal EMD loss in Stage 2 to eliminate `<G>` majority-class collapse.',
     },
   },
@@ -111,7 +111,7 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
   'model.attn_sink': {
     title: 'Learned Attention Sinks',
     summary: 'One learned number a head: a place the head can put its attention when nothing in view matters.',
-    why: 'gpt-oss pairs sinks with sliding windows. On a docked ship, start it low (-4) so it barely changes her at first.',
+    why: 'gpt-oss pairs sinks with sliding windows. On a trained checkpoint, start it low (-4) so it barely changes outputs at first.',
   },
   'model.attn_res': {
     title: 'Block Attention Residuals',
@@ -139,9 +139,9 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
     why: 'With the 3-Stage Curriculum on, Base B pretrains fast at 2,048 (Stage 1), anneals at 4,096 (Stage 2), and extends to 8,192+ (Stage 3).',
   },
   'phases.enabled': {
-    title: '3-Stage Olmicro Curriculum DAG',
+    title: '3-Stage Curriculum DAG',
     summary: 'Splits training into (1) Bulk Pretrain at 2k, (2) High-Purity AIMS/Tools Mid-Train at 4k, and (3) Long-Context Extension at 8k+.',
-    why: 'Pins every phase-boundary checkpoint automatically so you can branch multi-seed cooldowns and FP32 `thorp soup` without re-pretraining.',
+    why: 'Pins every phase-boundary checkpoint automatically so you can branch multi-seed cooldowns and FP32 weight averaging without re-pretraining.',
   },
   'phases.pretrain': {
     title: 'Stage 1 · Bulk Pretrain (0% → 80%)',
@@ -164,9 +164,9 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
     why: 'Fixes the old BF16 vs FP32 tolerance bug that disqualified fla-core on 100% of Base A runs. Non-hashed (never changes run_id).',
   },
   'execution.dist_strategy': {
-    title: 'ZeRO-1 Sharded Optimizer',
+    title: 'ZeRO-1 Sharded Optimiser',
     summary: 'Shards FP32 master weights and AdamW/Muon states across GPUs whenever `world_size > 1`.',
-    why: 'Halves optimizer HBM on 2× RTX 5090 with 100% identical checkpoint binary format.',
+    why: 'Halves optimiser HBM on 2× RTX 5090 with 100% identical checkpoint binary format.',
   },
   'execution.grad_comm_dtype': {
     title: 'BF16 Gradient Comms',
@@ -176,7 +176,7 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
   'execution.ema_device': {
     title: 'Pinned-CPU Async EMA',
     summary: 'Offloads EMA shadow weights and Sieves snapshots to pinned CPU RAM updated on a non-blocking CUDA copy stream.',
-    why: 'Reclaims 8 bytes/param of GPU HBM and eliminates the 15% late-voyage throughput drop seen on Base A.',
+    why: 'Reclaims 8 bytes/param of GPU HBM and eliminates the 15% late-run throughput drop seen on Base A.',
   },
   'execution.defer_generative_evals': {
     title: 'Off-Box Async Generative Evals',
@@ -205,7 +205,7 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
   },
   'decay.section': {
     title: 'Decay & Soup (Stage 2/3 Cooldown + FP32 Averaging)',
-    summary: 'Branches from an existing Base checkpoint to run a high-purity cooldown with assistant-only loss masking and `<rate>` EMD, then averages 2+ seeds in FP32 via `thorp soup`.',
+    summary: 'Branches from an existing Base checkpoint to run a high-purity cooldown with assistant-only loss masking and `<rate>` EMD, then averages 2+ seeds in FP32.',
     why: 'Produces the clean `*-soup` checkpoint that Rocket RLVR branches from — without re-pretraining the Base.',
   },
   'decay.seeded_from': {
@@ -215,13 +215,13 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
   },
   'decay.mode': {
     title: 'Init Mode (`seeded_from.mode`)',
-    summary: '`weights` loads model weights with a fresh optimizer for a clean cooldown; `resume` restores optimizer state too.',
+    summary: '`weights` loads model weights with a fresh optimiser for a clean cooldown; `resume` restores optimiser state too.',
     why: '`weights` is standard for Decay & Soup so the new high-purity mix doesn’t inherit stale pretraining momentum.',
   },
   'decay.lr_scale': {
     title: 'LR Scale (`seeded_from.lr_scale`)',
     summary: 'Multiplier on the learning rate when branching from the base checkpoint (default `0.2`).',
-    why: 'Keeps cooldown updates gentle so the ship retains its general English & knowledge while sharpening tools and ratings.',
+    why: 'Keeps cooldown updates gentle so the model retains its general English & knowledge while sharpening tools and ratings.',
   },
   'decay.lr': {
     title: 'Cooldown Learning Rate (`optim.lr`)',
@@ -234,14 +234,14 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
     why: 'Stops the model from wasting capacity memorising prompt boilerplate and sharpens turn-taking.',
   },
   'decay.soup': {
-    title: 'FP32 Model Soup (`thorp soup`)',
+    title: 'FP32 Model Soup',
     summary: 'Averages weights across 2+ independently seeded Decay cooldown runs in FP32 to smooth variance and lift held-out accuracy.',
     why: 'Consistently beats any single seed and creates a much stronger starting point for Rocket RLVR.',
   },
   'rl.enabled': {
     title: 'Chartered Rocket RLVR (Path B)',
-    summary: 'Runs preemption-safe RLVR under `thorp charter sail` with step-level checkpoints (weights, FP32 optimizer, prompt cursor, RNG state).',
-    why: 'Unlocks Olmicro’s 400–800 step post-soup reasoning & tool-calling jump with full AutoRL fault monitoring.',
+    summary: 'Runs preemption-safe RLVR with step-level checkpoints (weights, FP32 optimiser, prompt cursor, RNG state).',
+    why: 'Unlocks the 400–800 step post-soup reasoning & tool-calling jump with full AutoRL fault monitoring.',
   },
   'rl.mode': {
     title: 'RL Mode',
@@ -280,13 +280,13 @@ export const FIELD_TIPS: Record<string, ConceptTip> = {
   },
   'eval.section': {
     title: 'Scoring & Evals Schedule',
-    summary: 'Choose which held-out tests the ship is graded against (`eval.evaluators`) and how often readings fire during the voyage (`eval.every_steps`, `eval.light`, and `score_aboard_every`).',
+    summary: 'Choose which held-out tests the model is graded against (`eval.evaluators`) and how often readings fire during the training run (`eval.every_steps`, `eval.light`, and `score_aboard_every`).',
     why: 'Fast tensor-loss probes (`fast`) run on-box in seconds; generative writers (`gen`) defer off-box automatically when `Defer Generative Evals Off-Box` is enabled in Section 3.',
   },
   'eval.every_steps': {
     title: 'Full Eval Cadence (`eval.every_steps`)',
     summary: 'Number of training steps between full evaluation readings across every selected test.',
-    why: '5,000 steps on Ned Kelly 100M pretraining gives ~24 readings across 100B tokens without bloating total runtime.',
+    why: '5,000 steps on Ned Kelly pretraining gives ~24 readings across 100B tokens without bloating total runtime.',
   },
   'eval.light_every_steps': {
     title: 'Light Pulse Cadence (`eval.light.every_steps`)',

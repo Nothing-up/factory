@@ -74,7 +74,7 @@ export function HullScreenSection({
         </div>
         <div className="ff-screen-actions">
           <a className="ff-winglink" href="/settings/training">
-            ~{((hullScreen.estTotalUsd / founderQuotaUsd) * 100).toFixed(1)}% of ${founderQuotaUsd.toFixed(0)} Founder quota →
+            Check training credits →
           </a>
           <button
             type="button"
@@ -94,25 +94,23 @@ export function HullScreenSection({
             onClick={() => {
               const cmd = hullScreen.cliCommand;
               if (cmd) void navigator.clipboard?.writeText(cmd);
-              setNote('Copied 3-arm fixed-cost hull screen command.');
+              setNote('Copied 3-arm fixed-cost architecture trial command.');
             }}
           >
-            Copy Screen Command
+            Copy Trial Command
           </button>
         </div>
       </div>
 
       {/* Quote Confirmation Panel */}
       {screenConfirmOpen ? (
-        <div className="ff-screen-confirm" role="region" aria-label="Confirm Vast.ai hull screen quote">
+        <div className="ff-screen-confirm" role="region" aria-label="Confirm architecture trial quote">
           <div className="ff-screen-confirm-body">
-            <strong>Confirm 3-Arm Hull Screen on Vast.ai</strong>
+            <strong>Confirm 3-Arm Architecture Trial</strong>
             <p>
-              This will hire <strong>3× 1× RTX 5090</strong> machines on Vast.ai in parallel (2.5B tokens/arm)
-              for an estimated <strong>${hullScreen.estTotalUsd.toFixed(2)}</strong> (hard cap{' '}
-              <strong>${hullScreen.hardCapUsd.toFixed(2)}</strong> · ~
-              {((hullScreen.estTotalUsd / founderQuotaUsd) * 100).toFixed(1)}% of your $
-              {founderQuotaUsd.toFixed(0)} Founder monthly quota).
+              This runs <strong>3 parallel single-GPU trials</strong> (2.5B tokens per arm) for an estimated{' '}
+              <strong>${hullScreen.estTotalUsd.toFixed(2)}</strong> (hard cap{' '}
+              <strong>${hullScreen.hardCapUsd.toFixed(2)}</strong>).
             </p>
             {screenError ? (
               <p className="ff-screen-err" role="alert">
@@ -128,8 +126,8 @@ export function HullScreenSection({
               onClick={() => void confirmAndLaunchScreen()}
             >
               {screenLaunching
-                ? 'Launching 3 Vast Machines…'
-                : `Confirm & Launch on Vast ($${hullScreen.estTotalUsd.toFixed(2)})`}
+                ? 'Launching 3 Trial GPUs…'
+                : `Confirm & Start Trial ($${hullScreen.estTotalUsd.toFixed(2)})`}
             </button>
             <button
               type="button"
@@ -216,12 +214,12 @@ export function HullScreenSection({
         ))}
       </div>
 
-      {/* Live Vast.ai Screen Race Telemetry */}
+      {/* Live Trial Race Telemetry */}
       {screenStatus?.has_screen && screenStatus.arms.length > 0 ? (
-        <div className="ff-race" aria-label="Live Vast.ai hull screen race">
+        <div className="ff-race" aria-label="Live architecture trial">
           <div className="ff-race-head">
             <div className="ff-race-title">
-              <span className="smallcaps">Live Vast Screen Race</span>
+              <span className="smallcaps">Live Architecture Trial</span>
               <span className={`ff-badge${(screenStatus.active_machines ?? 0) > 0 ? ' good' : ''}`}>
                 {(screenStatus.active_machines ?? 0) > 0
                   ? `${screenStatus.active_machines} machine${screenStatus.active_machines === 1 ? '' : 's'} active`
@@ -244,9 +242,9 @@ export function HullScreenSection({
 
           {screenStatus.lane && screenStatus.lane.open === false ? (
             <div className="ff-race-lane-banner" role="status">
-              <strong>Vast lane paused</strong> — {String(screenStatus.lane.note || '').split('|').pop()?.trim()}{' '}
+              <strong>GPU lane paused</strong> — {String(screenStatus.lane.note || '').split('|').pop()?.trim()}{' '}
               <span className="ff-race-lane-remedy">
-                reopen with <code>thorp lane vast open --said …</code>
+                Reopen the paused lane in queue settings once resolved.
               </span>
             </div>
           ) : null}
@@ -306,7 +304,7 @@ export function HullScreenSection({
                   </div>
 
                   {isPretrain ? (
-                    <div className="ff-race-fitout" aria-label="launch fit-out stages">
+                    <div className="ff-race-fitout" aria-label="launch setup stages">
                       {FITOUT_PHASES.map((p, i) => {
                         const activeIdx =
                           a.stage === 'preparing'
@@ -335,7 +333,7 @@ export function HullScreenSection({
                         );
                       })}
                       <div className="ff-race-fitout-detail" title={a.stage_detail || a.last_line}>
-                        {a.stage_detail || a.last_line || 'waiting for the coordinator…'}
+                        {a.stage_detail || a.last_line || 'waiting for the scheduler…'}
                       </div>
                       {a.cargo?.chunks ? (
                         <div className="ff-race-transfer" aria-label="HF content transfer">
@@ -369,9 +367,9 @@ export function HullScreenSection({
                         <div className="ff-race-fitout-cmp" title="environment sync time against this size's past runs">
                           <span>
                             {a.fitout.synced_s != null
-                              ? `fitout ${fmtDur(a.fitout.synced_s)}`
-                              : `fitout ${fmtDur(a.fitout.elapsed_s)} so far`}
-                            {' · '}70m avg {fmtDur(a.fitout.avg_s)} (n={a.fitout.n ?? 0})
+                              ? `setup ${fmtDur(a.fitout.synced_s)}`
+                              : `setup ${fmtDur(a.fitout.elapsed_s)} so far`}
+                            {' · '}avg {fmtDur(a.fitout.avg_s)} (n={a.fitout.n ?? 0})
                           </span>
                           <span className="ff-race-fitout-cmpbar">
                             <span
@@ -425,7 +423,7 @@ export function HullScreenSection({
                     </div>
                   ) : (
                     /* The tightened 35/25/25/15 scorecard: 4 slots, the canonical evaluators' clean signals */
-                    <div className="ff-race-scorecard" aria-label="hull screen scorecard">
+                    <div className="ff-race-scorecard" aria-label="architecture trial scorecard">
                       <span className={`ff-sc-slot${a.bpb_separated ? ' sep' : ''}`}>
                         <em>
                           1. Language · AU <b>35%</b>

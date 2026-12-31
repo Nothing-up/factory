@@ -417,7 +417,7 @@ export function synthesizeHull(targetParams: number): SynthesizedHull {
     hardwareHint,
     q4Mb,
     bf16Mb,
-    rationale: `Deep-and-thin 4:1 Gated DeltaNet (neg-eigval, hd=128) + Gated NoPE (${layers}L × ${width}w, Softplus Attn-Gate, Value Residual, SwiGLU, RMSNorm, QK-Norm${mtp ? ', MTP-1' : ''}) trained with AdamW, as Ned Kelly 100M was (Muon tied with AdamW in his bake-off, so the simpler optimiser stayed) — full 128-dim GDN associative state, ~5× smaller KV cache, every width a multiple of 128, and no position encoding to stretch at 8k+ context.`,
+    rationale: `Deep-and-thin 4:1 Gated DeltaNet (neg-eigval, hd=128) + Gated NoPE (${layers}L × ${width}w, Softplus Attn-Gate, Value Residual, SwiGLU, RMSNorm, QK-Norm${mtp ? ', MTP-1' : ''}) trained with AdamW, as Ned Kelly was (Muon tied with AdamW in its bake-off, so the simpler optimiser stayed) — full 128-dim GDN associative state, ~5× smaller KV cache, every width a multiple of 128, and no position encoding to stretch at 8k+ context.`,
     model: {
       family: 'gpt',
       preset,
@@ -492,7 +492,7 @@ function niceTokens(raw: number): number {
 }
 
 function peerReferenceForSize(params: number): string {
-  if (params < 200_000_000) return 'SmolLM2-135M · MobileLLM-125M (Ned Kelly 100M was pretrained on 65B)';
+  if (params < 200_000_000) return 'SmolLM2-135M · MobileLLM-125M (Ned Kelly was pretrained on 65B)';
   if (params < 420_000_000) return 'SmolLM2-360M · Gemma 3-270M';
   if (params < 850_000_000) return 'Qwen3-0.6B';
   if (params < 2_200_000_000) return 'Gemma 3-1B · OLMo 2-1B · Llama 3.2-1B';
@@ -1580,7 +1580,7 @@ export const OFFLINE_LIBRARY_TREE: LibraryTreePayload = {
         {
           key: 'tools-and-the-web',
           name: 'Tools and the web',
-          about: 'The five browser tools, function calling, how the web works, and the machines she runs on.',
+          about: 'The five browser tools, function calling, how the web works, and the machines it runs on.',
           documents: 0,
           chars: 0,
           bookcases: [
@@ -1662,8 +1662,8 @@ export const OFFLINE_LIBRARY_TREE: LibraryTreePayload = {
         },
         {
           key: 'what-she-talks-about',
-          name: 'What she talks about',
-          about: 'The five kinds of talk she is for.',
+          name: 'What it talks about',
+          about: 'The five kinds of talk it covers.',
           documents: 0,
           chars: 0,
           bookcases: [
@@ -1679,22 +1679,22 @@ export const OFFLINE_LIBRARY_TREE: LibraryTreePayload = {
     {
       key: 'character',
       name: 'Character',
-      about: 'Know who she is, her name, her maker and her character, and keep people safe.',
+      about: 'Know who it is, its name, its maker and its character, and keep people safe.',
       documents: 0,
       chars: 0,
       rooms: [
         {
           key: 'who-she-is',
-          name: 'Who she is',
-          about: 'Her name, her maker, her character.',
+          name: 'Identity and maker',
+          about: 'Name, maker, and character.',
           documents: 0,
           chars: 0,
           bookcases: [{ key: 'identity', name: 'Identity', documents: 0, chars: 1_200_000, commercial_tokens: 0, research_tokens: 300_000 }],
         },
         {
           key: 'character-and-compass',
-          name: 'Her character and compass',
-          about: 'Her character, caring and wit.',
+          name: 'Character and compass',
+          about: 'Character, caring and wit.',
           documents: 0,
           chars: 0,
           bookcases: [
@@ -1706,8 +1706,8 @@ export const OFFLINE_LIBRARY_TREE: LibraryTreePayload = {
         },
         {
           key: 'authors-explained',
-          name: 'Her authors explained',
-          about: 'The authors she reads, explained.',
+          name: 'Authors explained',
+          about: 'Key authors explained.',
           documents: 0,
           chars: 0,
           bookcases: [{ key: 'explanations', name: 'Explanations', documents: 0, chars: 12_000_000, commercial_tokens: 3_000_000, research_tokens: 3_000_000 }],
@@ -1715,7 +1715,7 @@ export const OFFLINE_LIBRARY_TREE: LibraryTreePayload = {
         {
           key: 'rating-and-declining',
           name: 'Rating and declining',
-          about: 'Rate content for an Australian audience and decline what she should.',
+          about: 'Rate content for an Australian audience and decline what should be refused.',
           documents: 0,
           chars: 0,
           bookcases: [

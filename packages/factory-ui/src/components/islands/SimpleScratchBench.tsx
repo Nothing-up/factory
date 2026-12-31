@@ -445,7 +445,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
           navigate(`/login?next=${encodeURIComponent(window.location.pathname)}`);
           return;
         }
-        setError(data?.error ?? res.error ?? 'the factory would not take her');
+        setError(data?.error ?? res.error ?? 'Could not queue this training run');
       } else {
         setSailed(data);
         void loadJobs();
@@ -485,13 +485,12 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         <div className="bench-kicker">The Factory · Train From Scratch (Simple)</div>
         <h1>Design a model from scratch</h1>
         <p>
-          Pick any parameter size from <b>100M to 7B</b>, choose what the model is for, and let the Library matcher
-          balance wings, rooms, and bookcases to hit competitive token-per-parameter targets across a 3-stage context
-          curriculum (<code>2k → 4k → 8k</code>).
+          Pick a size from <b>100M to 7B</b>, choose what the model is for, and pick the licence-checked books it
+          should read. Training runs across three progressive reading lengths (<code>2k → 4k → 8k</code>).
         </p>
         <p>
-          This page covers pretraining only. Ned Kelly 100M was pretrained this way and then finished with worked
-          examples, good-or-bad answer pairs and marked practice: those methods are on the{' '}
+          This page covers base pretraining only. <b>Ned Kelly</b> was pretrained this way, then finished with worked
+          examples, good-or-bad answer pairs and marked practice: those methods live on the{' '}
           <a href="/factory/finetune">Fine-tune</a> page.
         </p>
       </header>
@@ -500,8 +499,8 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
       <section className="bench-step" data-testid="scratch-step-size">
         <h2>1 · Choose your model size (100M – 7B)</h2>
         <p className="said">
-          Slide anywhere between 100M and 7B parameters. Simple mode automatically selects our research-backed hull
-          geometry, layer pattern, and Byte-BPE tokeniser for your chosen size.
+          Slide anywhere between 100M and 7B parameters. Simple mode picks a proven architecture and vocabulary for your
+          chosen size automatically.
         </p>
 
         <div className="ss-slider-panel">
@@ -511,7 +510,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
               <div className="ss-size-readout">
                 <strong>{formatParamSize(targetParams)}</strong>
                 <span>
-                  Exact hull: <b>{formatWeightCount(hull.actualParams)}</b> weights · Q4 ~{formatMemory(hull.q4Mb)} · BF16 ~
+                  Model size: <b>{formatWeightCount(hull.actualParams)}</b> weights · Q4 ~{formatMemory(hull.q4Mb)} · BF16 ~
                   {formatMemory(hull.bf16Mb)}
                 </span>
               </div>
@@ -555,14 +554,12 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
           </div>
         </div>
 
-        {/* OPINIONATED RESEARCH-BACKED HULL & AUTO TOKENISER READOUT */}
+        {/* OPINIONATED RESEARCH-BACKED ARCHITECTURE READOUT (Plain-English summary + collapsible internals) */}
         <div className="ss-arch-card" data-testid="scratch-auto-architecture">
           <div className="ss-arch-head">
             <div>
-              <div className="bench-kicker">Recommended Architecture &amp; Tokeniser (Auto-selected)</div>
-              <h3>
-                4:1 Gated DeltaNet (neg-eigval) + Global NoPE · {hull.model.layers}L × {hull.model.width}w
-              </h3>
+              <div className="bench-kicker">Recommended Architecture (Auto-selected)</div>
+              <h3>Nothing Up Hybrid · {hull.model.layers} layers</h3>
             </div>
             {onSwitchToAdvanced && (
               <button
@@ -574,54 +571,81 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
                   )
                 }
               >
-                Override hull / layers / tokeniser in Advanced →
+                Customise architecture in Advanced →
               </button>
             )}
           </div>
 
-          <div className="ss-arch-grid">
-            <div className="ss-arch-metric">
-              <span>Backbone pattern</span>
-              <b>4× GDN + 1× Gated NoPE</b>
-              <small>hd={hull.model.head_dim} · {hull.model.heads}Q / {hull.model.kv_heads}KV GQA · {hull.model.layers / 5} NoPE layers</small>
-            </div>
-            <div className="ss-arch-metric">
-              <span>Feed-forward &amp; stability</span>
-              <b>SwiGLU ({hull.ffnHidden.toLocaleString()})</b>
-              <small>RMSNorm · QK-Norm · Softplus Gate · ValRes{hull.model.mtp ? ' · MTP-1' : ''}</small>
-            </div>
-            <div className="ss-arch-metric">
-              <span>Auto tokeniser</span>
-              <b>{hull.tokeniserLabel}</b>
-              <small>{hull.vocab.toLocaleString()} vocab · {hull.embedSharePct}% embed ({formatWeightCount(hull.nonEmbedParams)} body)</small>
-            </div>
-            <div className="ss-arch-metric">
-              <span>Optimiser &amp; context</span>
-              <b>AdamW · 8,192 ctx</b>
-              <small>AdamW {hull.optim.lr} · WSD-Slope · {(hull.optim.batch_tokens / 1024).toFixed(0)}k batch</small>
-            </div>
-          </div>
-
-          <p className="ss-arch-note">
-            {hull.rationale} To choose a different architecture (e.g. pure Transformer, Mamba-2, MoE, custom layer
-            depth/width) or swap the tokeniser, switch to the{' '}
-            {onSwitchToAdvanced ? (
-              <button
-                type="button"
-                className="bench-link-btn"
-                onClick={() =>
-                  handleOverrideInAdvanced(
-                    `Carried ${formatWeightCount(hull.actualParams)} (${hull.model.layers}L × ${hull.model.width}w) from Simple mode`,
-                  )
-                }
-              >
-                Advanced tab
-              </button>
-            ) : (
-              <b>Advanced tab</b>
-            )}
-            .
+          <p className="ss-arch-note" style={{ marginTop: 4 }}>
+            Recommended architecture: <b>Nothing Up Hybrid</b> — the same memory-efficient design used in{' '}
+            <b>Ned Kelly</b>, taking roughly one-fifth the memory of a standard transformer.
           </p>
+
+          <details style={{ marginTop: 10 }}>
+            <summary style={{ cursor: 'pointer', fontSize: 12.5, color: 'var(--muted)' }}>
+              Inspect technical architecture &amp; control tokens
+            </summary>
+            <div className="ss-arch-grid" style={{ marginTop: 12 }}>
+              <div className="ss-arch-metric">
+                <span>Backbone pattern</span>
+                <b>4× GDN + 1× Gated NoPE</b>
+                <small>
+                  hd={hull.model.head_dim} · {hull.model.heads}Q / {hull.model.kv_heads}KV GQA · {hull.model.layers / 5} NoPE layers
+                </small>
+              </div>
+              <div className="ss-arch-metric">
+                <span>Feed-forward &amp; stability</span>
+                <b>SwiGLU ({hull.ffnHidden.toLocaleString()})</b>
+                <small>
+                  RMSNorm · QK-Norm · Softplus Gate · ValRes{hull.model.mtp ? ' · MTP-1' : ''}
+                </small>
+              </div>
+              <div className="ss-arch-metric">
+                <span>Auto tokeniser</span>
+                <b>{hull.tokeniserLabel}</b>
+                <small>
+                  {hull.vocab.toLocaleString()} vocab · {hull.embedSharePct}% embed ({formatWeightCount(hull.nonEmbedParams)} body)
+                </small>
+              </div>
+              <div className="ss-arch-metric">
+                <span>Optimiser &amp; context</span>
+                <b>AdamW · 8,192 ctx</b>
+                <small>
+                  AdamW {hull.optim.lr} · WSD-Slope · {(hull.optim.batch_tokens / 1024).toFixed(0)}k batch
+                </small>
+              </div>
+            </div>
+            <p className="ss-arch-note" style={{ marginTop: 10 }}>
+              {hull.rationale}
+            </p>
+            <div className="ss-ctrl-strip" data-testid="scratch-control-tokens-note" style={{ marginTop: 10 }}>
+              <div className="ss-ctrl-top">
+                <span>
+                  <b>Control tokens (Nothing Up / Qwen 3 default):</b> {activeControlTokens.length} special pieces
+                </span>
+                {onSwitchToAdvanced && (
+                  <button
+                    type="button"
+                    className="bench-link-btn"
+                    onClick={() =>
+                      handleOverrideInAdvanced(
+                        `Carried ${formatWeightCount(hull.actualParams)} (${enableToolCalling ? 'Tool Calling' : 'No Tools'}, ${enableReasoning ? 'Reasoning' : 'No Reasoning'}) — select ChatML, Harmony, Llama 3, Gemma, DeepSeek, or custom control tokens below.`,
+                      )
+                    }
+                  >
+                    Choose control token standard in Advanced →
+                  </button>
+                )}
+              </div>
+              <div className="ss-ctrl-chips">
+                {activeControlTokens.map((tok) => (
+                  <code key={tok} className="ss-ctrl-chip">
+                    {tok}
+                  </code>
+                ))}
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -707,9 +731,9 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
               <strong>Tool Calling</strong>
               <b className="bench-badge">{enableToolCalling ? 'Enabled · ✓' : 'Off'}</b>
             </div>
-            <span>&lt;tools&gt; · &lt;tool_call&gt; · &lt;tool_response&gt;</span>
+            <span>Calls functions &amp; external tools cleanly</span>
             <em>
-              Trains structured function calling and argument schemas, declaring tool control tokens and prioritising{' '}
+              Teaches structured tool use and argument formatting, prioritising{' '}
               <code>Skills → Tools and the web</code> shelves.
             </em>
           </button>
@@ -724,45 +748,12 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
               <strong>Reasoning</strong>
               <b className="bench-badge">{enableReasoning ? 'Enabled · ✓' : 'Off'}</b>
             </div>
-            <span>&lt;think&gt; … &lt;/think&gt;</span>
+            <span>Thinks step by step before answering</span>
             <em>
-              Trains explicit step-by-step chain-of-thought reasoning traces, declaring reasoning control tokens and
-              prioritising <code>Skills → Logic and reasoning</code> &amp; <code>Mathematics</code> shelves.
+              Teaches step-by-step reasoning traces, prioritising <code>Skills → Logic and reasoning</code> &amp;{' '}
+              <code>Mathematics</code> shelves.
             </em>
           </button>
-        </div>
-
-        <div className="ss-ctrl-strip" data-testid="scratch-control-tokens-note">
-          <div className="ss-ctrl-top">
-            <span>
-              <b>Control tokens (Nothing Up / Qwen 3 default):</b> {activeControlTokens.length} special pieces
-            </span>
-            {onSwitchToAdvanced && (
-              <button
-                type="button"
-                className="bench-link-btn"
-                onClick={() =>
-                  handleOverrideInAdvanced(
-                    `Carried ${formatWeightCount(hull.actualParams)} (${enableToolCalling ? 'Tool Calling' : 'No Tools'}, ${enableReasoning ? 'Reasoning' : 'No Reasoning'}) — select ChatML, Harmony, Llama 3, Gemma, DeepSeek, or custom control tokens below.`,
-                  )
-                }
-              >
-                Choose specific control token standard in Advanced →
-              </button>
-            )}
-          </div>
-          <div className="ss-ctrl-chips">
-            {activeControlTokens.map((tok) => (
-              <code key={tok} className="ss-ctrl-chip">
-                {tok}
-              </code>
-            ))}
-          </div>
-          <p className="ss-ctrl-hint">
-            Simple mode uses Nothing Up / Qwen 3 control tokens automatically based on your Tool Calling and Reasoning
-            switches. To pick ChatML, OpenAI Harmony, Llama 3, Gemma, DeepSeek, or custom control token standards, use
-            the <b>Advanced</b> tab.
-          </p>
         </div>
 
         {/* Capability Purposes */}
@@ -794,7 +785,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         {/* Optional Domain Tags */}
         <div className="ss-domain-bar">
           <div className="ss-sublabel" style={{ marginBottom: 8 }}>
-            Optional domain focus tags — boosts matching Postgres Library bookcases directly
+            Optional domain focus tags — boosts matching Nothing Up Library bookcases directly
           </div>
           <div className="bench-tools" role="group" aria-label="Optional domain tags">
             {DOMAIN_TAGS.map((tag) => {
@@ -821,9 +812,9 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         <h2>3 · Token budget &amp; dynamic Library wings</h2>
         <p className="said">
           Smaller models require far more tokens per parameter than 7B models to compete with world leaders at inference
-          time. Pick your token budget regime below, then adjust the <b>{plan.wings.length} Postgres Library wings, rooms, and
-          bookcases</b> — the matcher automatically trims oversized wings (like English on a 100M model) so small
-          curated shelves aren’t drowned out, while enforcing the 4× repetition ceiling.
+          balance wings, rooms, and bookcases to hit competitive token-per-parameter targets. Adjust the{' '}
+          <b>{plan.wings.length} Nothing Up Library wings, rooms, and bookcases</b> below — oversized wings are trimmed
+          automatically for small models while enforcing the 4× repetition ceiling.
         </p>
 
         {/* Token-per-Parameter Regime Cards */}
@@ -911,7 +902,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
           </div>
           <div>
             <b>{plan.bookcases.length}</b>
-            <span>active bookcases · {loadingTree ? 'syncing…' : liveTree ? 'Postgres live' : 'offline snapshot'}</span>
+            <span>active bookcases · {loadingTree ? 'syncing…' : liveTree ? 'Live catalogue' : 'offline snapshot'}</span>
           </div>
         </div>
 
@@ -1057,7 +1048,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
 
       {/* STEP 4: 3-STAGE CURRICULUM + SPEED VS COST QUOTE & SAIL */}
       <section className="bench-step" data-testid="scratch-step-quote">
-        <h2>4 · 3-stage curriculum, compute quote &amp; sail</h2>
+        <h2>4 · 3-stage curriculum, compute quote &amp; launch</h2>
         <p className="said">
           Every from-scratch run trains across three progressive context stages (<code>2k → 4k → 8k</code>). Choose your
           speed vs. cost cluster tier and name your model.
@@ -1117,10 +1108,10 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         </div>
 
         <p className="said" style={{ margin: '10px 0 0' }}>
-          Quotes are calibrated on Ned Kelly 100M&apos;s real Stage 1: about{' '}
+          Quotes are calibrated on Ned Kelly&apos;s real Stage 1: about{' '}
           {Math.round(NED_MEASURED_TOK_S / 1000)}k tokens a second on 4× RTX 5090 once boots, slower machines, saves
-          and evaluations are counted (about $1.67 per billion tokens at his size). Other sizes and GPUs are scaled by
-          the same measured efficiency, and the stage split follows his 62 / 26 / 12.
+          and evaluations are counted (about $1.67 per billion tokens at its size). Other sizes and GPUs are scaled by
+          the same measured efficiency, and the stage split follows its 62 / 26 / 12.
         </p>
 
         <div className="bench-credit-bar">
@@ -1161,7 +1152,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
         </div>
 
         <div className="bench-field" style={{ marginBottom: 0 }}>
-          <label htmlFor="ss-model-name">Her name</label>
+          <label htmlFor="ss-model-name">Model name</label>
           <input
             id="ss-model-name"
             type="text"
@@ -1215,7 +1206,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
           </a>
         ) : (
           <button type="button" className="bench-sail" onClick={() => void sail()} disabled={sailing}>
-            {sailing ? 'Sailing…' : `Sail her · ${formatUsd(selectedQuote.total_usd)}`}
+            {sailing ? 'Starting…' : `Start training · ${formatUsd(selectedQuote.total_usd)}`}
           </button>
         )}
       </div>
@@ -1224,9 +1215,9 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
 
       {jobs && jobs.length > 0 && (
         <section className="bench-ships">
-          <h2>Your ships</h2>
+          <h2>Your training runs</h2>
           <p className="said">
-            {queued?.at_sea ? `${queued.at_sea} at sea now, ` : ''}
+            {queued?.at_sea ? `${queued.at_sea} running now, ` : ''}
             {jobs.length} of yours in the queue. Only you can see this list.
           </p>
           <ul>
@@ -1248,7 +1239,7 @@ export default function SimpleScratchBench({ onSwitchToAdvanced }: SimpleScratch
 
       {sailed?.registered && (
         <p className="bench-ok">
-          She is registered as <b>{sailed.run_id?.slice(0, 12)}</b>
+          Registered as <b>{sailed.run_id?.slice(0, 12)}</b>
           {typeof sailed.tagged_documents === 'number' && sailed.tagged_documents > 0
             ? ` with ${sailed.tagged_documents.toLocaleString()} Library documents tagged`
             : ''}

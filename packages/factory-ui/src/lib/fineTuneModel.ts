@@ -23,7 +23,7 @@ export const TRAIN_SCOPES: readonly { id: TrainScope; label: string; about: stri
   {
     id: 'all_towers',
     label: 'All Towers (Encoders + Projector + Decoder)',
-    about: 'Unfreezes vision/audio encoders alongside the decoder for specialized imagery or acoustic domains.',
+    about: 'Unfreezes vision/audio encoders alongside the decoder for specialised imagery or acoustic domains.',
   },
 ];
 
@@ -62,10 +62,10 @@ export interface NothingUpBaseCard {
 export const NOTHINGUP_BASES: readonly NothingUpBaseCard[] = [
   {
     id: 'ned-100m-c6',
-    label: 'Ned Kelly 100M',
+    label: 'Ned Kelly',
     size: '100M',
     code: '100m@c20',
-    about: 'The finished flagship (Charter v20, Apache-2.0): 65.1B tokens of audited pretraining, plus SFT, KL-DPO and RLVR (Op 7–0 Champion Soup). 4:1 GDN+NoPE, 32k Byte-BPE, 8k context. Public weights from 12 January 2027.',
+    about: 'The shipped flagship (Charter v20, Apache-2.0): 65.1B tokens of audited pretraining, plus worked examples, preference pairs, and RLVR. 4:1 GDN+NoPE, 32k Byte-BPE, 8k context. Public weights from 12 January 2027.',
     quotes: {
       lora: { economy: 0.95, balanced: 1.45, fast: 2.9 },
       full_sft: { economy: 1.35, balanced: 2.1, fast: 4.5 },
@@ -292,6 +292,6 @@ export async function fallbackBrowserHfPreflight(repoId: string): Promise<HfPref
     github_issue_url: supported ? null : `https://github.com/Nothing-up/factory/issues/new?${issueQs.toString()}`,
     summary: supported
       ? `${cleaned} (${paramsLabel}, ${modelType}) is ready for Cloud GPU & Local Apple Silicon MLX fine-tuning.`
-      : `Architecture ${archDisplay} is not supported by the Thorp kernel yet.`,
+      : `Architecture ${archDisplay} is not supported by the Nothing Up engine yet.`,
   };
 }

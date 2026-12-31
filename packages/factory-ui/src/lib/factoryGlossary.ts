@@ -145,15 +145,15 @@ export {
 export const NED_100M_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
-    label: 'Ned Kelly 100M Base A',
-    phrase: 'Pure GQA control hull',
+    label: 'Ned Kelly Base A',
+    phrase: 'Pure GQA control architecture',
     code: '100m@c5',
     status: 'Control',
     stats: { params: '103.1M', tokensPerParam: '~970 tok/p (100B)', speed: '2× 5090 · ~24h', context: '4k RoPE' },
     tip: {
-      title: 'Ned Kelly 100M Base A (100m@c5) — Pure GQA control hull',
-      summary: 'Control 100M baseline using pure GQA attention at 4k context for apples-to-apples comparison against the 4:1 GDN+NoPE flagship.',
-      why: 'Bolt Decay & Soup or Rocket RLVR directly onto a control base to measure post-training gains.',
+      title: 'Ned Kelly Base A (100m@c5) — Pure GQA control architecture',
+      summary: 'Control baseline using pure GQA attention at 4k context for apples-to-apples comparison against the 4:1 GDN+NoPE flagship.',
+      why: 'Attach Decay & Soup or Rocket RLVR directly onto a control base to measure post-training gains.',
     },
     model: {
       family: 'gpt',
@@ -178,15 +178,15 @@ export const NED_100M_BASES: readonly ShipBaseConfig[] = [
   },
   {
     id: 'base-b',
-    label: 'Ned Kelly 100M Flagship',
+    label: 'Ned Kelly Flagship',
     phrase: 'Commercial 4:1 GDN+NoPE · Unified 32k',
     code: '100m@c6',
     status: 'Commercial · Flagship',
     stats: { params: '103.1M', tokensPerParam: '~970 tok/p (100B)', speed: '2× 5090 · ~20h', context: '2k → 4k → 8k NoPE' },
     tip: {
-      title: 'Ned Kelly 100M (100m@c6) — Commercial 4:1 GDN+NoPE + Unified 32k',
+      title: 'Ned Kelly (100m@c6) — Commercial 4:1 GDN+NoPE + Unified 32k',
       summary: '25-layer 4:1 Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], head_dim=128) + gated NoPE GQA hybrid at width=512 (ffn_ratio=2.75) with Unified 32k Byte-BPE, MTP=1, and commercial-clean WSD trunk.',
-      why: '100% commercial-clean MCP tool-calling flagship sized for ~60 MB Q4 in-browser WebGPU execution.',
+      why: 'Commercially clean tool-calling model sized for ~65 MB Q4 in-browser execution.',
     },
     model: {
       family: 'gpt',
@@ -225,12 +225,12 @@ export const FITOUT_OPTIONS: readonly FitoutOption[] = [
   {
     id: 'pretrain',
     label: 'Pretrain Base',
-    phrase: 'Lay the raw foundation keel',
+    phrase: 'Build the foundation weights from scratch',
     costHint: 'Base B ~20h · ~$28',
     tip: {
-      title: 'Pretrain Base (Full 3-Stage Keel)',
-      summary: 'Trains the base hull from scratch through Bulk Pretrain (2k) → High-Purity Mid-Train (4k) → Long-Context Extension (8k).',
-      why: 'Only needed when pouring a new Base (Base B). Base A is already pretrained.',
+      title: 'Pretrain Base (Full 3-Stage Pretraining)',
+      summary: 'Trains the base architecture from scratch through Bulk Pretrain (2k) → High-Purity Mid-Train (4k) → Long-Context Extension (8k).',
+      why: 'Only needed when training a new base model. Base A is already pretrained.',
     },
   },
   {
@@ -240,7 +240,7 @@ export const FITOUT_OPTIONS: readonly FitoutOption[] = [
     costHint: '~4–6h · ~$8',
     tip: {
       title: 'Decay & Soup (Stage 2/3 Cooldown)',
-      summary: 'Branches from an existing Base checkpoint to run high-purity AIMS tools (inline schemas), <rate> ordinal EMD loss, and contiguous 4k–8k long docs, then averages 2 seeds via FP32 `thorp soup`.',
+      summary: 'Branches from an existing Base checkpoint to run high-purity AIMS tools (inline schemas), <rate> ordinal EMD loss, and contiguous 4k–8k long docs, then averages 2 seeds in FP32.',
       why: 'Works on either Base A (`step-908986`) or Base B without re-pretraining.',
     },
   },
@@ -589,9 +589,9 @@ export const NED_BASES: readonly ShipBaseConfig[] = [
     status: 'Built · Control',
     stats: { params: '7.1M', tokensPerParam: '~280 tok/p (2.0B)', speed: 'Local MLX · ~18m', context: '4k RoPE' },
     tip: {
-      title: 'Ned Kelly Base A (7m@c9) — 8-layer parallel Mamba-2 + attention hull',
-      summary: 'Your actual 7m@c7 / 7m@c9 hull: 8 layers running Mamba-2 and RoPE attention in parallel side-by-side (`mixer: parallel`), width=192, head_dim=48, 4k context.',
-      why: 'Great local baseline; Base B tests replacing parallel Mamba+Attention in every layer with Olmicro’s leaner 4:1 Gated DeltaNet + NoPE.',
+      title: 'Ned Kelly Base A (7m@c9) — 8-layer parallel Mamba-2 + attention architecture',
+      summary: 'Earlier 7M baseline: 8 layers running Mamba-2 and RoPE attention in parallel side-by-side (`mixer: parallel`), width=192, head_dim=48, 4k context.',
+      why: 'Compact local baseline; Base B tests replacing parallel Mamba+Attention in every layer with the leaner 4:1 Gated DeltaNet + NoPE.',
     },
     model: {
       family: 'gpt',
@@ -613,14 +613,14 @@ export const NED_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-b',
     label: 'Ned Kelly Base B',
-    phrase: 'Compact hybrid memory testbed hull',
+    phrase: 'Compact hybrid memory testbed',
     code: '7m@c10',
     status: 'New · Fast Probe',
     stats: { params: '7.0M', tokensPerParam: '~360 tok/p (2.5B)', speed: 'Local MLX · ~12m', context: '1k → 2k → 4k NoPE' },
     tip: {
-      title: 'Ned Kelly Base B (7m@c10) — Compact hybrid memory testbed hull',
-      summary: '5-layer miniature of Ned Kelly 100M: 4× Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], hd=64) + 1× NoPE attention.',
-      why: 'Proves the exact 4:1 GDN+NoPE math, 3-stage curriculum, and Rocket RLVR loop locally in ~12 minutes for $0.',
+      title: 'Ned Kelly Base B (7m@c10) — Compact hybrid memory testbed',
+      summary: '5-layer miniature of Ned Kelly: 4× Gated DeltaNet (allow_neg_eigval β ∈ [0, 2], hd=64) + 1× NoPE attention.',
+      why: 'Proves the exact 4:1 GDN+NoPE maths, 3-stage curriculum, and Rocket RLVR loop locally in ~12 minutes for $0.',
     },
     model: {
       family: 'gpt',
@@ -686,7 +686,7 @@ export const NED_HULL_OPTIONS: readonly HullOption[] = [
     tip: {
       title: 'Mini Olmicro 4:1 Gated DeltaNet + NoPE (Ned Kelly Base B)',
       summary: 'One full 5-layer cycle of 4× Gated DeltaNet (β ∈ [0, 2]) + 1× NoPE attention scaled down to 7M.',
-      why: 'Fastest way to verify every Ned Kelly 100M upgrade locally on Apple Silicon.',
+      why: 'Fastest way to verify every Ned Kelly upgrade locally on Apple Silicon.',
     },
   },
 ];
@@ -703,7 +703,7 @@ export const NED_COMPARISON_ROWS: readonly {
     next: '5L 4:1 GDN + NoPE (hd=64)',
     tip: {
       title: 'Miniature 4:1 Hybrid Testbed',
-      summary: 'Mirrors Ned Kelly 100M’s exact 4:1 Gated DeltaNet (β ∈ [0, 2]) + NoPE ratio at 7M scale.',
+      summary: 'Mirrors Ned Kelly’s exact 4:1 Gated DeltaNet (β ∈ [0, 2]) + NoPE ratio at 7M scale.',
       why: 'Lets you validate recurrent state parity and curriculum transitions locally in minutes.',
     },
   },
@@ -808,12 +808,12 @@ export const COMPARISON_ROWS: readonly {
 ];
 
 export const NED_100M_HULL_SCREEN: HullScreenPlan = {
-  title: '3-Arm Fixed-Cost Hull Screen',
-  subtitle: 'Race all 3 challenger hulls head-to-head on 2.5B identical tokens before spending on the full 100B flagship voyage.',
+  title: '3-Arm Fixed-Cost Architecture Trial',
+  subtitle: 'Compare all 3 candidate architectures head-to-head on 2.5B identical tokens before running the full training run.',
   tokensPerArm: '2.5B tokens / arm (~38k steps · identical seed, batch & corpus)',
   estTotalUsd: 4.2,
   hardCapUsd: 5.0,
-  cliCommand: 'thorp hull-screen --ship ned-100m --arms gdn-nope-10l,mamba2-rope-12l,swa-nope-12l --tokens 2.5B --budget-usd 5.00',
+  cliCommand: 'nothingup trial --model ned-kelly --arms gdn-nope-10l,mamba2-rope-12l,swa-nope-12l --tokens 2.5B --budget-usd 5.00',
   arms: [
     {
       hullId: 'gdn-nope-10l',
@@ -913,15 +913,15 @@ export const NED_100M_HULL_SCREEN: HullScreenPlan = {
 export const EMERY_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
-    label: 'Fred Emery Base A',
-    phrase: '24-layer pure GQA baseline (500M)',
+    label: 'Hargrave Base A',
+    phrase: '24-layer pure GQA baseline',
     code: '500m@c1',
-    status: 'Gated · Control',
-    stats: { params: '494M', tokensPerParam: '1,000 tok/p (500B)', speed: 'measured in the hull screen', context: '4k RoPE' },
+    status: 'Phase B · Control',
+    stats: { params: '494M', tokensPerParam: '1,000 tok/p (500B)', speed: 'measured in architecture trial', context: '4k RoPE' },
     tip: {
-      title: 'Fred Emery Base A (500m@c1) — Pure GQA 500M Reference',
-      summary: 'Standard 24-layer 128-aligned GQA transformer (w=1280, 20 heads, 4 KV heads, 32k vocab): the screen\'s control arm.',
-      why: 'Reference baseline only; hard-gated until Ned Kelly 100M clears its flagship release gate.',
+      title: 'Hargrave Base A — Pure GQA Reference',
+      summary: 'Standard 24-layer 128-aligned GQA transformer (w=1280, 20 heads, 4 KV heads, 32k vocab): the trial control arm.',
+      why: 'Reference baseline for comparing hybrid architectures on identical data and compute.',
     },
     model: {
       family: 'gpt',
@@ -943,15 +943,15 @@ export const EMERY_BASES: readonly ShipBaseConfig[] = [
   },
   {
     id: 'base-b',
-    label: 'Fred Emery Base B',
-    phrase: '128-aligned 4:1 GDN + NoPE hull',
+    label: 'Hargrave Base B',
+    phrase: '128-aligned 4:1 GDN + NoPE architecture',
     code: '500m@c2',
-    status: 'Gated · Target',
-    stats: { params: '491M', tokensPerParam: '1,000 tok/p (500B)', speed: 'measured in the hull screen', context: '4k → 8k → 16k NoPE' },
+    status: 'Phase B · Target',
+    stats: { params: '491M', tokensPerParam: '1,000 tok/p (500B)', speed: 'measured in architecture trial', context: '4k → 8k → 16k NoPE' },
     tip: {
-      title: 'Fred Emery Base B (500m@c2) — 500M Hybrid Flagship',
+      title: 'Hargrave Base B — Hybrid Flagship Candidate',
       summary: '20-layer 4:1 Gated DeltaNet (allow_neg_eigval) + NoPE hybrid with 128-aligned Tensor Core widths and 32k vocab.',
-      why: 'Hard-gated: zero 500M GPU spend until Ned Kelly 100M proves the full 4:1 GDN + Rocket RLVR stack.',
+      why: 'Hargrave Phase B compares candidate architectures before committing to the full training run.',
     },
     model: {
       family: 'gpt',
@@ -998,10 +998,10 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'nope',
     estimate: { hours: '~66h', usd: 45 },
     tip: {
-      title: 'Fred Emery 4:1 Gated DeltaNet + NoPE (20L · 128-aligned · 491M)',
+      title: 'Hargrave 4:1 Gated DeltaNet + NoPE (20L · 128-aligned · 491M)',
       summary:
         'Four cycles of 4 DeltaNet layers + 1 global NoPE attention layer at width=1280 and head_dim=128. Screen estimate: ~$45 · ~66h (10B tokens, 1× RTX 5090).',
-      why: 'Scales the Ned Kelly 100M winning recipe to 500M with 16k+ context headroom and the smallest dense KV cache.',
+      why: 'Scales the Ned Kelly winning recipe upward with 16k+ context headroom and the smallest dense KV cache.',
     },
   },
   {
@@ -1018,7 +1018,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'nope',
     estimate: { hours: '~71h', usd: 48 },
     tip: {
-      title: 'Fred Emery 3:1 Sliding-Window (1024) + NoPE (24L · 494M)',
+      title: 'Hargrave 3:1 Sliding-Window (1024) + NoPE (24L · 494M)',
       summary:
         'Wider 1,024-token local attention windows paired with global NoPE layers every 4th block. Screen estimate: ~$48 · ~71h (10B tokens, 1× RTX 5090).',
       why: 'Pure FlashAttention alternative at 500M with a much smaller KV cache than full GQA.',
@@ -1038,7 +1038,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'rope',
     estimate: { hours: '~88h', usd: 59 },
     tip: {
-      title: 'Fred Emery Pure GQA (24L Control · 494M)',
+      title: 'Hargrave Pure GQA (24L Control · 494M)',
       summary:
         'Conventional 24-layer GQA transformer with a 128-aligned FFN (3,456). Screen estimate: ~$59 · ~88h (10B tokens, 1× RTX 5090).',
       why: 'Standard dense transformer baseline for 500M comparisons, and the shape Qwen and Gemma use at this size.',
@@ -1072,7 +1072,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
       title: 'Fine-Grained MoE (477M Total / ~114M Active)',
       summary:
         'Sparse Mixture-of-Experts FFN (E=24, top_k=2 + 1 shared, F.grouped_mm + quantile balancing) on a 128-aligned 3:1 GDN+NoPE backbone: about the dense arms\' total params at ~114M active compute.',
-      why: 'Cuts scratch training FLOPs by ~75%. Whether an MoE counts as "the 500m" (total vs active weights) is Justin\'s call before the screen sails.',
+      why: 'Cuts scratch training FLOPs by ~75%. Total vs active parameter classification is settled before any trial starts.',
     },
   },
   {
@@ -1089,7 +1089,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'rope',
     estimate: { hours: '~90h', usd: 61 },
     tip: {
-      title: 'Fred Emery Deep-narrow GQA (32L · 491M)',
+      title: 'Hargrave Deep-narrow GQA (32L · 491M)',
       summary:
         'Thirty-two 1,024-wide GQA layers with a 128-aligned FFN (3,456). Screen estimate: ~$61 · ~90h (10B tokens, 1× RTX 5090).',
       why: 'Tests whether depth beats width at 500M for code and reasoning (MobileLLM\'s finding for sub-billion models).',
@@ -1104,13 +1104,13 @@ export const EMERY_COMPARISON_ROWS: readonly {
   tip: ConceptTip;
 }[] = [
   {
-    aspect: 'Gate Status',
-    current: 'Locked ($0 spend)',
-    next: 'Unlocks after Ned Kelly 100M Gate',
+    aspect: 'Phase Status',
+    current: 'Phase A complete',
+    next: 'Phase B public trials live',
     tip: {
-      title: 'Hard 500M Spend Gate',
-      summary: 'Zero GPU budget may be spent on Fred Emery (500M) until Ned Kelly (100M) proves every upgrade.',
-      why: 'Protects your Founder quota from expensive unvalidated runs.',
+      title: 'Hard Spend Gate',
+      summary: 'Full training budget unlocks only once candidate architectures pass public Phase B trials.',
+      why: 'Protects your training budget from expensive unvalidated runs.',
     },
   },
   {
@@ -1118,8 +1118,8 @@ export const EMERY_COMPARISON_ROWS: readonly {
     current: '16k vocab · 64-align',
     next: '32k vocab · 128-align FP8',
     tip: {
-      title: '500M Hardware Geometry',
-      summary: 'Upgrades to a 32,768 tokeniser and strict 128-multiple GEMMs for full Blackwell MXFP8 / FP8 utilization.',
+      title: 'Hardware Geometry',
+      summary: 'Upgrades to a 32,768 tokeniser and strict 128-multiple GEMMs for full Blackwell MXFP8 / FP8 utilisation.',
       why: 'Better code/Australian compression and >55% MFU on multi-GPU boxes.',
     },
   },
@@ -1163,8 +1163,8 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
       rl: { steps: 600, groupSize: 16 },
       tokeniserTrainOn: 'lists/unified-32k-tokeniser-v1.csv',
     },
-    label: 'Ned Kelly (100M)',
-    shortName: 'Ned Kelly 100M',
+    label: 'Ned Kelly',
+    shortName: 'Ned Kelly',
     sizeLabel: '100M',
     vocab: 32768,
     bases: NED_100M_BASES,
@@ -1177,9 +1177,9 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
     },
     hullScreen: NED_100M_HULL_SCREEN,
     tip: {
-      title: 'Ned Kelly (100M) — Flagship MCP Tool-Calling Ship',
-      summary: 'Your primary 100M cloud-trained flagship: 25L×512w 4:1 GDN+NoPE built to call MCP tools locally in the browser.',
-      why: 'Unified 32k tokeniser, 2k→4k→8k context, ~60 MB Q4 WebGPU footprint.',
+      title: 'Ned Kelly — Flagship Browser Tool-Calling Model',
+      summary: 'Compact cloud-trained model built to call tools reliably offline in the browser.',
+      why: 'Unified 32k tokeniser, 2k→4k→8k context, ~64.8 MB Q4 footprint.',
     },
   },
   {
@@ -1232,23 +1232,23 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
       execution: { distStrategy: 'auto', emaDevice: 'auto', deferGenerativeEvals: true, align: 128 },
       rl: { steps: 600, groupSize: 16 },
     },
-    label: 'Fred Emery (500M · Gated)',
-    shortName: 'Fred Emery',
-    sizeLabel: '500M',
+    label: 'Hargrave (Phase B)',
+    shortName: 'Hargrave',
+    sizeLabel: 'Phase B',
     vocab: 32768,
-    gated: 'Hard-gated: zero 500M GPU spend until Ned Kelly (100M) clears its flagship release gate.',
+    gated: 'Phase B architecture trials live — full training run waits for public trial sign-off.',
     bases: EMERY_BASES,
     hulls: EMERY_HULL_OPTIONS,
     comparison: EMERY_COMPARISON_ROWS,
     fitoutHints: {
-      pretrain: 'Gated · ~500B tokens · ~$1,500–3,000',
-      'decay-soup': 'Gated · ~24h · ~$37',
-      'rocket-rlvr': 'Gated · ~14h · ~$27',
+      pretrain: 'Phase B · under US$500 budget',
+      'decay-soup': 'Post-trial · ~24h',
+      'rocket-rlvr': 'Post-trial · ~14h',
     },
     tip: {
-      title: 'Fred Emery (500M) — The First Public Flagship (Gated)',
-      summary: '500M class with 128-aligned Tensor Core geometry, 32k vocab, 4k→16k context, and optional MoE 500M-A115M.',
-      why: 'You can inspect and configure 500M blueprints here, but GPU hiring stays locked until Ned Kelly 100M proves out.',
+      title: 'Hargrave (Phase B) — Next Local Flagship',
+      summary: 'Public architecture trials comparing candidate designs before committing to the full training run.',
+      why: 'Inspect and configure blueprints here; full training runs wait on Phase B trial sign-off.',
     },
   },
 ];

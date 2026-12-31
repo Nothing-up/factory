@@ -93,7 +93,8 @@ export default function LocalFactory() {
         </div>
         <h1>Run the Factory locally</h1>
         <p>
-          Train and fine-tune models on your own hardware for <b>$0</b>—no cloud spend or terminal setup required.
+          The exact Apache-2.0 workshop that built <b>Ned Kelly</b> — free for anyone to run on your own machine for{' '}
+          <b>$0</b>. No cloud bill, no black box, and it runs offline once set up.
         </p>
       </header>
 
@@ -168,7 +169,7 @@ export default function LocalFactory() {
                     launch.
                   </p>
                 </div>
-                <span className="bench-badge">CUDA · WebView2</span>
+                <span className="bench-badge">CUDA · NVIDIA</span>
               </div>
 
               <div className="lf-action-row">
@@ -246,47 +247,53 @@ export default function LocalFactory() {
           </div>
         </div>
 
-        <details className="lf-details">
-          <summary>What&apos;s included — models, validation &amp; runtimes</summary>
+        <section className="lf-details" aria-label="What is included">
+          <div style={{ fontWeight: 600, fontSize: 13.5, marginBottom: 12 }}>
+            What&apos;s included — models, validation &amp; runtimes
+          </div>
           <dl className="lf-details-grid">
             <div>
               <dt>Supported models</dt>
               <dd>
-                Pretrain <b>Ned Kelly (7M)</b>, fine-tune <b>Ned Kelly (100M)</b>, or LoRA-adapt open Hugging Face bases
-                (0.5B–7B: Qwen, SmolLM2, Mistral).
+                Pretrain small models from scratch, fine-tune <b>Ned Kelly</b> or <b>Hargrave</b>, or adapt open Hugging
+                Face models (0.5B–7B: Qwen, SmolLM2, Mistral).
               </dd>
             </div>
             <div>
               <dt>Same guarantees as cloud</dt>
               <dd>
-                Full JSON schema validation, audited Library manifests, and signed Model Passports stored locally.
+                Full JSON schema validation, licence-checked Library manifests, and signed Model Passports stored
+                locally.
               </dd>
             </div>
             <div>
               <dt>Zero-config runtimes</dt>
               <dd>
-                Tauri v2 desktop app auto-installs Python 3.12 and MLX (Mac) or CUDA/PyTorch (PC) on first launch—then
+                Desktop app installs Python 3.12 and MLX (Mac) or CUDA/PyTorch (PC) automatically on first launch — then
                 runs offline. Headless servers can use <code>nothingup-tui</code>.
               </dd>
             </div>
           </dl>
-        </details>
+        </section>
       </section>
 
       <section className="lf-cloud">
         <div className="lf-cloud-copy">
           <strong>Need sovereign cloud GPUs?</strong>
-          <span>Hard-capped experiments, full pretrains, or OpenShell inference.</span>
+          <span>Hard-capped pilot trials, full training runs, or sandboxed OpenShell deployment.</span>
         </div>
         <div className="lf-cloud-actions">
           <a href="/factory/scratch#screen" className="bench-sail lf-cloud-primary">
-            Screen first ($4–$25) →
+            Pilot trial ($4–$25) →
           </a>
           <a href="/factory/scratch" className="bench-tool lf-cloud-link">
             Train from scratch →
           </a>
           <a href="/factory/finetune" className="bench-tool lf-cloud-link">
             Fine-tune →
+          </a>
+          <a href="/factory/inference" className="bench-tool lf-cloud-link">
+            Deploy in OpenShell →
           </a>
         </div>
       </section>

@@ -22,10 +22,10 @@ export function PipelinesYamlPanel({
 }: PipelinesYamlPanelProps) {
   return (
     <section className="bench-step">
-      <h2>Declarative <code>pipeline.yaml</code> (Zero-RCE)</h2>
+      <h2>Declarative <code>pipeline.yaml</code> (Safe data recipe)</h2>
       <p className="said">
-        Version this file in Git and reuse the exact same licence-verified dataset across <b>Train From Scratch</b>{' '}
-        and <b>Fine-Tune</b> (Nothing Up or Hugging Face models). Arbitrary shell <code>run:</code> keys are rejected.
+        Safe data recipe — no shell commands run. Keep this file in Git and reuse the same licence-checked dataset
+        across <b>Train From Scratch</b> and <b>Fine-Tune</b> (Nothing Up or Hugging Face models).
       </p>
       <textarea
         value={yamlText}
@@ -93,7 +93,7 @@ export function PipelinesSavedSection({ mine, shared, onEdit, onDelete }: Pipeli
         <section className="bench-ships">
           <h2>Your content pipelines &amp; HF shards</h2>
           <p className="said">
-            Every sharded pack below is ready to attach in Step 3 of the Beginner or Intermediate Bench.
+            Every sharded pack below is ready to attach in Step 3 of Train From Scratch.
           </p>
           <div className="bench-pipe-cards">
             {mine.map((p) => {
@@ -116,20 +116,12 @@ export function PipelinesSavedSection({ mine, shared, onEdit, onDelete }: Pipeli
                         Edit
                       </button>
                       {p.status === 'sharded' && (
-                        <>
-                          <a
-                            className="bench-link-btn"
-                            href={`/factory/scratch?mode=simple&pack=${encodeURIComponent(p.pipeline_id)}`}
-                          >
-                            Use in Beginner →
-                          </a>
-                          <a
-                            className="bench-link-btn"
-                            href={`/factory/scratch?mode=simple&pack=${encodeURIComponent(p.pipeline_id)}`}
-                          >
-                            Use in Intermediate →
-                          </a>
-                        </>
+                        <a
+                          className="bench-link-btn"
+                          href={`/factory/scratch?mode=simple&pack=${encodeURIComponent(p.pipeline_id)}`}
+                        >
+                          Use in Train From Scratch →
+                        </a>
                       )}
                       <button type="button" className="bench-link-btn" onClick={() => onDelete(p.pipeline_id)}>
                         Delete
@@ -177,7 +169,7 @@ export function PipelinesSavedSection({ mine, shared, onEdit, onDelete }: Pipeli
       {shared.length > 0 && (
         <section className="bench-ships">
           <h2>Community shared HF shard packs</h2>
-          <p className="said">Openly licensed regional and domain packs already sharded and available in the Bench.</p>
+          <p className="said">Openly licensed regional and domain packs already prepared and ready to attach.</p>
           <ul>
             {shared.map((p) => (
               <li key={p.pipeline_id}>
@@ -191,7 +183,7 @@ export function PipelinesSavedSection({ mine, shared, onEdit, onDelete }: Pipeli
                   className="bench-link-btn"
                   href={`/factory/scratch?mode=simple&pack=${encodeURIComponent(p.pipeline_id)}`}
                 >
-                  Use in Bench →
+                  Use in Train From Scratch →
                 </a>
               </li>
             ))}

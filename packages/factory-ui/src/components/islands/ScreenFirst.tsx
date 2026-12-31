@@ -39,7 +39,7 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
   return (
     <section
       id="screen"
-      aria-label="Screen first"
+      aria-label="Pilot trial"
       style={{ maxWidth, width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '14px 24px 0' }}
     >
       <div
@@ -64,11 +64,11 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
               color: '#c9a24a',
             }}
           >
-            Screen first · optional
+            Pilot trial · optional
           </span>
           <span style={{ fontSize: 13.5, color: '#d9ccb2', lineHeight: 1.45 }}>
-            Not sure {decides}? Race 2 to 4 options on the same data and seed under a hard spend cap ($4–$25), then
-            promote the winner into the form below.
+            Not sure {decides.replace(/\bhull\b/g, 'architecture')}? Test 2 to 4 options on the same data and seed
+            under a hard spend cap ($4–$25), then send the winner straight into the form below.
           </span>
         </div>
         <button
@@ -89,12 +89,12 @@ export default function ScreenFirst({ goals, decides, maxWidth = 1040 }: Props) 
             whiteSpace: 'nowrap',
           }}
         >
-          {open ? 'Close the screen' : 'Screen first →'}
+          {open ? 'Close trial' : 'Run a cheap trial first →'}
         </button>
       </div>
       {open && (
         <div id="screen-panel" style={{ borderLeft: '1px solid rgba(201, 162, 74, 0.28)', borderRight: '1px solid rgba(201, 162, 74, 0.28)', borderBottom: '1px solid rgba(201, 162, 74, 0.28)' }}>
-          <Suspense fallback={<p style={{ padding: 16, color: 'var(--muted)', margin: 0 }}>Loading the screen…</p>}>
+          <Suspense fallback={<p style={{ padding: 16, color: 'var(--muted)', margin: 0 }}>Loading trial options…</p>}>
             <ExperimentsStudio goals={goals} embedded />
           </Suspense>
         </div>

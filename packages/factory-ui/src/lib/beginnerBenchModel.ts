@@ -250,7 +250,7 @@ export const TOKENISER_PRESETS: readonly TokeniserPresetCard[] = [
     codeBpt: 2.37,
     byteFallbackPct: 0.18,
     about:
-      'Legacy 16k SentencePiece tokeniser — balanced prose density and compact embedding share, superseded on Ned Kelly 100M by Unified 32k Byte-BPE.',
+      'Legacy 16k SentencePiece tokeniser — balanced prose density and compact embedding share, superseded on Ned Kelly by Unified 32k Byte-BPE.',
   },
   {
     id: 'spm-bpe-32k',
@@ -263,7 +263,7 @@ export const TOKENISER_PRESETS: readonly TokeniserPresetCard[] = [
     codeBpt: 2.48,
     byteFallbackPct: 0.02,
     about:
-      'Former Fred Emery (300M) vocabulary — captures domain terms across robotics, agronomy, metallurgy and clinical medicine as whole tokens.',
+      'Wide 32k SentencePiece vocabulary — captures domain terms across robotics, agronomy, metallurgy and clinical medicine as whole tokens.',
   },
   {
     id: 'byte-bpe-32k',

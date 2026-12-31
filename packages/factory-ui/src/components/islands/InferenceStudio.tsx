@@ -9,7 +9,7 @@ import { Select } from '../ui/select';
 import { withErrorBoundary } from '../IslandErrorBoundary';
 
 type PackageTierId = 'edge' | 'sovereign' | 'airgap';
-type ModelChoice = 'ned-kelly-100m' | 'ned-kelly-7m' | 'custom-finetune';
+type ModelChoice = 'ned-kelly-100m' | 'hargrave' | 'custom-finetune';
 type ServingEngine = 'vllm' | 'trt-llm' | 'llama-cpp' | 'mlx';
 type PolicyProfile = 'airgap' | 'gateway' | 'tools';
 type HostTarget = 'au-dc' | 'self-hosted' | 'local';
@@ -36,7 +36,7 @@ const PACKAGES: readonly InferencePackageTier[] = [
     name: 'Edge & Tool Caller',
     badge: 'OpenShell · Local / Edge',
     price: '$0 local · from A$19/mo AU',
-    models: 'Ned Kelly 100M · Ned Kelly 7M',
+    models: 'Ned Kelly · local builds',
     runtime: 'llama.cpp / MLX inside OpenShell container',
     isolation: 'Deny-by-default sandbox · read-only weights · zero secret env',
     blurb: 'Deterministic tool routing and small-model serving inside a locked OpenShell sandbox on your own hardware or a light AU node.',
@@ -51,7 +51,7 @@ const PACKAGES: readonly InferencePackageTier[] = [
     name: 'Dedicated Sovereign Endpoint',
     badge: 'OpenShell · GPU Sandbox',
     price: 'from A$149/mo · Cohort 1 eligible',
-    models: 'Ned Kelly 100M · 1B–7B custom runs',
+    models: 'Ned Kelly · Hargrave · 1B–7B custom runs',
     runtime: 'vLLM / TensorRT-LLM behind OpenShell Gateway',
     isolation: 'Kernel-isolated GPU sandbox · provider-brokered keys · Passport header',
     blurb: 'Dedicated Australian-hosted GPU inference wrapped in NVIDIA OpenShell so callers never touch raw weights, host disks, or upstream credentials.',
@@ -80,20 +80,20 @@ const PACKAGES: readonly InferencePackageTier[] = [
 
 const MODEL_META: Record<ModelChoice, { label: string; image: string; weightsPath: string; vram: string }> = {
   'ned-kelly-100m': {
-    label: 'Ned Kelly 100M (flagship MCP tool caller)',
-    image: 'ghcr.io/nothing-up-my-sleeve/openshell-ned-kelly-100m:latest',
+    label: 'Ned Kelly (flagship MCP tool caller)',
+    image: 'ghcr.io/nothing-up/openshell-ned-kelly-100m:latest',
     weightsPath: '/weights/ned-kelly-100m.safetensors',
     vram: 'CPU / WebGPU / 1 GB VRAM',
   },
-  'ned-kelly-7m': {
-    label: 'Ned Kelly 7M (local testbed)',
-    image: 'ghcr.io/nothing-up-my-sleeve/openshell-ned-kelly-7m:latest',
-    weightsPath: '/weights/ned-kelly-7m.safetensors',
-    vram: 'CPU / 1 GB VRAM',
+  hargrave: {
+    label: 'Hargrave (Phase B trial builds)',
+    image: 'ghcr.io/nothing-up/openshell-hargrave:latest',
+    weightsPath: '/weights/hargrave.safetensors',
+    vram: 'CPU / 2 GB VRAM',
   },
   'custom-finetune': {
     label: 'Custom Factory Passport (100M–32B)',
-    image: 'ghcr.io/nothing-up-my-sleeve/openshell-custom-runner:latest',
+    image: 'ghcr.io/nothing-up/openshell-custom-runner:latest',
     weightsPath: '/weights/model.safetensors',
     vram: '8–80 GB VRAM',
   },
@@ -148,7 +148,7 @@ function buildPolicyYaml(
 
   return [
     '# Nothing Up Factory — NVIDIA OpenShell Inference Package',
-    '# Mandatory runtime: NVIDIA OpenShell (https://github.com/ai-openshell/openshell)',
+    '# Runtime: NVIDIA OpenShell (https://github.com/ai-openshell/openshell)',
     'apiVersion: openshell.nvidia.com/v1alpha1',
     'kind: SandboxPolicy',
     'metadata:',
@@ -261,24 +261,24 @@ function InferenceStudio() {
           <div className="bench-kicker">The Factory · Sandboxed Inference Packages</div>
           <div className="try-hw-pill">
             <span className="try-hw-dot">●</span>
-            <span>NVIDIA OpenShell Required · Deny-by-Default</span>
+            <span>Sandboxed with NVIDIA OpenShell</span>
           </div>
         </div>
         <h1>Deploy verified models inside NVIDIA OpenShell</h1>
         <p>
-          Every Factory inference package ships wrapped in{' '}
+          Every hosted deployment runs inside{' '}
           <a href={OPENSHELL_REPO} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent)' }}>
             NVIDIA OpenShell
-          </a>
-          —an open-source, policy-enforced sandbox runtime (CNCF Sandbox). No bare unsandboxed endpoints: filesystem,
-          syscalls, outbound network, and credentials are enforced deterministically outside the model.
+          </a>{' '}
+          — an open sandbox that locks down files, network access, and credentials outside the model. No bare
+          unsandboxed endpoints; the rules live in code the model cannot rewrite.
         </p>
       </header>
 
-      {/* Mandatory OpenShell Guardrail Summary */}
+      {/* OpenShell Guardrail Summary */}
       <section className="bench-step" style={{ marginTop: 8 }}>
         <div className="bench-kicker" style={{ marginBottom: 6 }}>
-          Why NVIDIA OpenShell is Mandatory on All Factory Inference Packages
+          What the Sandbox Enforces
         </div>
         <div className="bench-classes try-download-grid">
           <div className="bench-class" style={{ cursor: 'default' }}>

@@ -15,7 +15,7 @@ export interface CloudClassInfo {
 export const CLOUD_CLASSES: readonly CloudClassInfo[] = [
   {
     id: 'flagship-100m',
-    label: 'Ned Kelly 100M (Flagship MCP)',
+    label: 'Ned Kelly (Flagship MCP)',
     size: '100M',
     gpu: '1× RTX 5090 (Cloud)',
     usdPerArmBase: 2.2,
@@ -23,10 +23,10 @@ export const CLOUD_CLASSES: readonly CloudClassInfo[] = [
   },
   {
     id: 'emery-500m',
-    label: 'Fred Emery (500M)',
-    size: '500M',
+    label: 'Hargrave',
+    size: '~384M',
     gpu: '2× RTX 5090 (Cloud)',
-    usdPerArmBase: 8.0, // the 300M's 4.8 scaled by size (decision 605)
+    usdPerArmBase: 8.0,
     estMinsBase: 125,
   },
   {
@@ -53,9 +53,9 @@ export const GOALS: readonly GoalConfig[] = [
   {
     id: 'hull',
     goalTitle: 'Faster inference & long context (8k+)',
-    experimentType: 'Hull Architecture Screen',
+    experimentType: 'Architecture Trial',
     badge: 'Speed · KV-State',
-    why: 'Mix & match candidate attention/SSM mixers, looped depths, positional encodings, and MoE/skip switches to find the fastest hull with clean 8k extrapolation.',
+    why: 'Mix & match candidate attention/SSM mixers, looped depths, positional encodings, and MoE/skip switches to find the fastest architecture with clean 8k extrapolation.',
     promoteTarget: 'scratch',
     rubric: [
       { weight: '35%', label: 'Speed & KV-State' },
@@ -69,7 +69,7 @@ export const GOALS: readonly GoalConfig[] = [
     goalTitle: 'Better English, domain knowledge, or code',
     experimentType: 'Data-Mix & Pipeline Ablation',
     badge: 'Quality · Provenance',
-    why: 'Race corpus recipes on the exact same hull & seed to prove your domain mix or pipeline.yaml lifts target evals without hurting English.',
+    why: 'Race corpus recipes on the exact same architecture & seed to prove your domain mix or pipeline.yaml lifts target evals without hurting English.',
     promoteTarget: 'scratch',
     rubric: [
       { weight: '40%', label: 'Language AU (BPB)' },
