@@ -90,12 +90,8 @@ table.clickable tbody tr:focus-visible { outline: 2px solid var(--accent); outli
 }
 tr.aside td { opacity: .55; }
 /* RunGrid: a GitHub contribution graph of runs (UI.md) */
-.gridsum { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: var(--fs-sm); color: var(--muted); margin-bottom: 10px; }
-.gridsum b { color: var(--text); font-weight: var(--fw-semi); }
 .gridsum .legend { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 3px; }
 .gridsum .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
-.gridband + .gridband { margin-top: 10px; }
-.gridlabel { font-size: var(--fs-xs); color: var(--muted); margin-bottom: 4px; }
 .rungrid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 3px; overflow-x: auto; padding: 2px; }
 .rungrid i { border-radius: 2px; cursor: pointer; outline-offset: 1px; }
 .g0 { background: var(--heat0); } .g1 { background: var(--heat1); } .g2 { background: var(--heat2); } .g3 { background: var(--heat3); } .g4 { background: var(--heat4); }
@@ -185,6 +181,8 @@ nav.trail .trailmenu .trailmark { margin-inline-end: 6px; }
   .pagebody { overflow: visible; flex: 1 0 auto; }
   body.scroll-locked { overflow: hidden; }
   body > header { position: sticky; top: 0; }
+  body > header #home { min-height: 40px; display: inline-flex; align-items: center; }
+  nav.trail a, nav.trail .trailbtn { min-height: 36px; display: inline-flex; align-items: center; }
 }
 @media (max-width: 640px) {
   .pintabs {
@@ -242,6 +240,12 @@ nav.trail .trailmenu a:hover, nav.trail .trailmenu a:focus-visible { background:
 nav.trail .trailmenu a[data-here="true"], nav.trail .trailmenu a[aria-current="page"] { color: var(--accent); }
 nav.trail .trailmenu a[data-here="true"]::after, nav.trail .trailmenu a[aria-current="page"]::after { content: "here"; margin-inline-start: auto; color: var(--muted); font-size: var(--fs-xs); }
 nav.trail .trailmenu a[data-here="true"] .s, nav.trail .trailmenu a[aria-current="page"] .s { display: none; }
+@media (max-width: 640px) {
+  nav.trail .trailmenu a { flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; min-height: 44px; }
+  nav.trail .trailmenu a > span:first-child { white-space: normal; }
+  nav.trail .trailmenu a .s { text-align: start; font-size: 12px; line-height: 1.38; }
+  nav.trail .trailmenu a[data-here="true"]::after, nav.trail .trailmenu a[aria-current="page"]::after { margin-inline-start: 0; }
+}
 /* the trail says where a page sits, so the old one-step "← back" links in a page's title are not drawn;
    a title that is itself a trail (h1.crumbs) keeps its links */
 main h1 > a.back, .section h1 > a.back { display: none; }
@@ -303,71 +307,37 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 .info .pop { display: none; position: fixed; z-index: 50; }
 .info .pop b { color: var(--accent); font-weight: var(--fw-semi); }
 .info:hover .pop, .info:focus .pop, .info.open .pop { display: block; }
-.booktabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-.bookswrap { max-height: 420px; overflow: auto; }
 /* `hidden` must win over the display a component class sets: a panel hidden per size or tab (the 1m's
    calibration on the 300k, the stage and library-aboard panels) otherwise shows with a blank chart */
 [hidden] { display: none !important; }
 /* the queue as a table (/expeditions/queue): scrolls in .pagebody without a nested vertical scroll trap */
-.qpanelhead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
-.qpanelhead h2 { margin-bottom: 0; }
-.qhelp { font-size: var(--fs-sm); color: var(--muted); }
-.qhelp > summary { cursor: pointer; color: var(--brass-hi); user-select: none; }
-.qhelp > summary:hover { color: var(--brass-glow); }
-.qhelp p { margin: 6px 0 2px; max-width: 82ch; line-height: 1.5; }
-.qsummary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 10px 0 12px; }
 .qstat { padding: 10px 12px; border: 1px solid var(--brass-dim); border-radius: var(--r-carve); background: var(--raise); min-width: 0; }
 .qstat .k { color: var(--brass); font-family: var(--display); font-size: var(--fs-sm); font-variant-caps: all-small-caps; letter-spacing: .12em; }
 .qstat .v { margin-top: 2px; font-size: var(--fs-lg); font-weight: var(--fw-semi); color: var(--text); font-variant-numeric: tabular-nums; }
 .qstat .s { margin-top: 2px; font-size: var(--fs-xs); color: var(--muted); line-height: 1.35; overflow-wrap: anywhere; }
 .qstat .qeta { color: var(--muted); font-weight: var(--fw-normal); font-size: var(--fs-md); }
-.qwarn { color: var(--accent); }
-.qlintbanner { margin: 0 0 10px; font-size: var(--fs-sm); }
 @media (max-width: 900px) { .qsummary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .qsummary { grid-template-columns: 1fr; } }
 
-.qtoolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 8px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-carve); background: var(--raise); }
-.queuescroll { overflow-x: auto; }
-.qfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
 .qchip { background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: var(--r-carve); padding: 3px 9px; font-size: var(--fs-sm); cursor: pointer; transition: border-color var(--t-field) var(--ease-field), color var(--t-field) var(--ease-field); }
 .qchip:hover { border-color: var(--brass-dim); color: var(--brass-glow); }
 .qchip.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--brass) 10%, var(--panel)); }
 .qchip .s { margin-inline-start: 2px; }
-.qsearchwrap { position: relative; margin-inline-start: auto; flex: 1 1 220px; max-width: 320px; min-width: 180px; }
 .qsearch { width: 100%; background: var(--bg); border: 1px solid var(--line); color: var(--text); border-radius: var(--r-carve); padding: 4px 26px 4px 9px; font-size: var(--fs-sm); }
 .qsearch:focus { border-color: var(--brass); }
-.qsearchclear { position: absolute; top: 50%; inset-inline-end: 4px; transform: translateY(-50%); width: 20px; height: 20px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: var(--fs-base); line-height: 1; }
-.qsearchclear:hover { color: var(--text); }
 @media (max-width: 760px) { .qsearchwrap { margin-inline-start: 0; max-width: none; flex-basis: 100%; } }
 #queuetable tr.qgroup { cursor: pointer; background: var(--raise); }
 #queuetable tr.qgroup:hover td { background: color-mix(in srgb, var(--brass) 8%, var(--raise)); }
-#queuetable .qcaret { display: inline-block; width: 1em; color: var(--accent); }
-#queuetable .qprogsub, #queuetable .qhire, #queuetable .qhome { margin-top: 2px; white-space: normal; }
-#queuetable .qstagehead { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 3px; }
-.qlblock.qlgroupblock { background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--black) 18%, transparent) 0 1px, transparent 1px 14px); }
-#queuetable tbody tr[data-qi] { cursor: pointer; }
-#queuetable tbody tr[data-qi]:hover td { background: var(--raise); }
 #queuetable tbody tr.sel td { color: var(--text); background: color-mix(in srgb, var(--blue) 8%, transparent); }
 #queuetable tbody tr.sel td:first-child { box-shadow: inset 3px 0 var(--blue); }
 #queuetable tbody tr.sel:hover td { background: color-mix(in srgb, var(--blue) 14%, var(--raise)); }
-#queuetable .qrowbtn { padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: var(--fw-semi); text-align: start; cursor: pointer; }
 #queuetable tr.qstep .qrowbtn { font-style: normal; }
-#queuetable tr[data-qi]:hover .qrowbtn, #queuetable .qrowbtn:hover, #queuetable .qrowbtn:focus-visible { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-#queuetable .qsched { position: relative; padding-inline-end: 20px; white-space: nowrap; }
-#queuetable .qopen { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); color: var(--muted); opacity: 0; font-size: var(--fs-base); transition: opacity var(--t-field) var(--ease-field); }
-#queuetable tbody tr[data-qi]:hover .qopen, #queuetable tbody tr[data-qi]:focus-within .qopen { opacity: 1; color: var(--accent); }
 #queuetable tr.qstep td { padding-top: 3px; padding-bottom: 3px; font-style: italic; }
 /* S4's scheduled intelligence audit is its own item type (12 November): a tinted row and its S4 badge, so a Liberty Machine
    task never reads as one more step between voyages */
 #queuetable tr.qstep.qintel td { font-style: normal; background: color-mix(in srgb, var(--c8) 9%, transparent); }
 #queuetable tr.qstep.qintel td:first-child { box-shadow: inset 3px 0 var(--c8); }
-.qintelbadge { display: inline-block; margin-inline-end: 4px; padding: 0 6px; border-radius: var(--r-pill); background: var(--c8);
-               color: var(--bg); font-size: var(--fs-xs); font-style: normal; font-weight: var(--fw-bold); letter-spacing: .04em; vertical-align: 1px; }
 /* the queue's complete column: the voyage's step of its schedule, the same bar its card draws */
-#queuetable .qcomplete { white-space: nowrap; }
-#queuetable .qprog { display: flex; align-items: center; gap: 6px; }
-#queuetable .qprog .qminibar { flex: 0 0 68px; width: 68px; max-width: 68px; height: 8px; margin: 0; }
-#queuetable .qprog b { font-variant-numeric: tabular-nums; font-weight: var(--fw-semi); }
 
 /* the queue's voyage card: carved modal frame with pinned header/footer and scrolling body */
 .qv-dialog { position: fixed; inset: 0; margin: auto; z-index: var(--z-modal, 200); width: min(1080px, calc(100vw - 2rem)); height: fit-content; max-height: 90vh; overflow: hidden;
@@ -376,54 +346,18 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 .qv-dialog::backdrop, .qv-backdrop { background: color-mix(in srgb, var(--black) 66%, transparent); backdrop-filter: blur(2px); }
 .qv-backdrop { position: fixed; inset: 0; z-index: var(--z-modal, 200); } /* ui-sdk's backdrop part (10 December) */
 .qvwrap { display: flex; flex-direction: column; max-height: 90vh; min-height: 0; }
-.qvhead { flex: none; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px 14px; padding: 14px 20px 14px; text-align: start; background: var(--scale), var(--panel); }
-.qvheadmain { min-width: 0; flex: 1 1 320px; }
 .qvtitle { margin: 0; font-family: var(--display); font-size: var(--fs-2xl); font-weight: var(--fw-medium); letter-spacing: .01em; line-height: 1.15; }
-.qvsub { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-md); }
-.qvheadctl { flex: none; display: inline-flex; align-items: center; gap: 8px; }
-.qvnav { display: inline-flex; align-items: center; gap: 4px; }
-.qvnavbtn { width: 28px; height: 28px; border: 1px solid var(--brass-dim); border-radius: var(--r-carve); background: var(--bg); color: var(--text); cursor: pointer; font-size: var(--fs-md); line-height: 1; }
-.qvnavbtn:hover:not(:disabled), .qvnavbtn:focus-visible { border-color: var(--brass); color: var(--brass-glow); }
-.qvnavbtn:disabled { opacity: .35; cursor: not-allowed; }
-.qvpos { font-variant-numeric: tabular-nums; padding: 0 4px; }
-.qvclose { width: 28px; height: 28px; border: 1px solid var(--brass-dim); border-radius: var(--r-carve);
-           background: var(--bg); color: var(--muted); font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
-.qvclose:hover, .qvclose:focus-visible { color: var(--brass-glow); border-color: var(--brass); }
-.qvbadges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
-.qvbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
-.qvmissing { border: 1px solid var(--bad); border-radius: var(--r-carve); padding: 8px 10px; color: var(--bad); font-size: var(--fs-sm); }
-.qvgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-.qvsec { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 12px; border: 1px solid var(--brass-dim); border-radius: var(--r-carve); background: var(--panel); }
 .qvsec.wide { grid-column: 1 / -1; }
-.qvsec h3 { margin: 0 0 2px; font-family: var(--display); font-size: var(--fs-md); font-weight: var(--fw-medium); color: var(--brass); font-variant-caps: all-small-caps; letter-spacing: .12em; }
 .qvsec .armrow { grid-template-columns: 108px minmax(0, 1fr); }
-.qvtext { margin: 0; font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; }
-.qvquiet { margin: 0; font-size: var(--fs-xs); }
-.qvprogress { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
-.qvbar { flex: 1 1 180px; max-width: 320px; height: 9px; border: 0; border-radius: var(--r-carve); background: var(--line); appearance: none; overflow: hidden; }
-.qvbar::-webkit-progress-bar { background: var(--line); border-radius: var(--r-carve); }
-.qvbar::-webkit-progress-value { background: var(--blue); border-radius: var(--r-carve); }
-.qvbar::-moz-progress-bar { background: var(--blue); border-radius: var(--r-carve); }
-.qvprogress b { font-variant-numeric: tabular-nums; }
-.qvexp { color: var(--muted); }
 .qvexp .k { margin-inline-end: 4px; }
-.qvsubhead { margin-top: 6px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
 .qvlist { display: grid; gap: 3px; margin: 0; padding-inline-start: 18px; }
 .qvlist li { font-size: var(--fs-sm); }
 /* a step's command on its card (12 November): the line as it runs, wrapped, never a scroll of its own */
-.qvcmd { margin: 0; padding: 8px 10px; border-radius: var(--r-carve); background: var(--bg); border: 1px solid var(--line); font: var(--fs-xs)/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 #queuetable tr.qstep[data-qi] { cursor: pointer; }
 #queuetable tr.qstep[data-qi]:hover td, #queuetable tr.qstep[data-qi]:focus-within td { background: var(--raise); }
-.qvsteps { list-style: decimal; padding-inline-start: 20px; }
-.qvseen { margin-top: 3px; padding: 4px 8px; border-inline-start: 2px solid var(--bad); color: var(--bad); font-size: var(--fs-xs); line-height: 1.4; }
-.qvcards { display: flex; flex-wrap: wrap; gap: 5px 8px; }
-.qvfoot { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px; background: var(--incised), var(--panel); }
-.qvfootacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 @media (max-width: 800px) { .qvgrid { grid-template-columns: 1fr; } .qvhead, .qvbody, .qvfoot { padding-inline: 14px; } }
 .chart { width: 100%; height: 320px; }
-#stripwrap > summary { cursor: pointer; color: var(--muted); font-size: var(--fs-md); font-weight: var(--fw-semi); text-transform: uppercase; letter-spacing: .06em; }
 #stripwrap > summary .note { text-transform: none; letter-spacing: 0; font-weight: var(--fw-normal); margin-inline-start: 8px; }
-#stripwrap[open] > summary { margin-bottom: 8px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
 
 /* the three size bands (11 November): the same cards on the Market Harbour and the leaderboard, so a
@@ -435,7 +369,6 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 .card.bandcard .nm { text-transform: none; letter-spacing: .04em; }
 
 /* a band's unread candidates sit after its read ships, a shade quieter */
-.candidatecard { opacity: .92; }
 .candidatecard .cardart { filter: grayscale(.3); }
 
 /* the chat's hidden parameters panel (11 November): closed until asked, then the facts behind the chat */
@@ -457,7 +390,7 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 
 /* the chat's prompt and context ring pinned to the bottom (11 November, Justin): the chat page is a
    viewport-height column, its log scrolls, and the footer sits on the bottom edge */
-.chatpage > section.panel { display: flex; flex-direction: column; min-height: calc(100vh - 230px); }
+.chatpage > section.panel { display: flex; flex-direction: column; min-height: calc(100vh - 230px); min-height: calc(100dvh - 230px); }
 .chatpage .chatlog { flex: 1 1 auto; overflow-y: auto; }
 .chatfoot { position: sticky; bottom: 0; z-index: 6; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 6px; margin-top: 10px; }
 .chatfoot form { flex: 1 1 320px; }
@@ -465,19 +398,14 @@ a.crumb:not(:empty)::after { content: ' ›'; }
 .chatembed .chatfoot { background: var(--panel, transparent); }
 
 /* the planning table (11 November): filter by status/expedition/text, sort by any column, set priority by number */
-.priofilters { gap: 12px; align-items: center; flex-wrap: wrap; margin: 8px 0 10px; }
-.prioinput { width: 58px; border: 1px solid var(--line); border-radius: 4px; background: var(--raise, transparent); color: var(--text); padding: 2px 4px; font: inherit; font-size: var(--fs-sm); }
 th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
 th.sortable:hover { color: var(--text); }
-.priolist td:last-child { white-space: nowrap; }
 
 /* the plans page's expedition cards (11 November): one fal image an expedition, the same 16:9 card as the
    class, harbour and SOP cards, with the aim and the finding clamped so every card reads alike. */
-.expcards { margin-top: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .expcard .goal, .expcard .ov { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
 .expcard .goal { -webkit-line-clamp: 3; }
 .expcard .ov { -webkit-line-clamp: 4; }
-.expcard .expcounts { font-variant-numeric: tabular-nums; }
 .card .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card .preset { font-size: var(--fs-2xl); font-weight: var(--fw-semi); }
 .card .nm { color: var(--accent); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .06em; }
@@ -488,19 +416,12 @@ th.sortable:hover { color: var(--text); }
 .rungover .k { color: var(--muted); font-size: var(--fs-sm); } 
 .chart.tall { height: 380px; }
 .chart.short { height: 240px; }
-th.dt-sortable { cursor: pointer; user-select: none; }
-th.dt-sortable:hover { color: var(--text); }
-th.dt-sortable::after { content: '↕'; margin-inline-start: 4px; opacity: 0; font-size: var(--fs-xs); }
-th.dt-sortable:hover::after { opacity: .5; }
-th.dt-asc, th.dt-desc { color: var(--accent); }
-th.dt-asc::after { content: '▲'; opacity: 1; } th.dt-desc::after { content: '▼'; opacity: 1; }
 tr.sel td { color: var(--accent); }
 .mono { font-family: var(--mono); font-size: var(--fs-sm); }
 .samples div { margin: 0 0 10px; }
 .samples .p { color: var(--accent); }
 .samples .t { color: var(--muted); font-size: var(--fs-xs); }
 .samples pre { white-space: pre-wrap; margin: 2px 0 0; font: var(--fs-sm)/1.4 var(--mono); }
-.allruns { margin-inline-end: 8px; letter-spacing: .06em; text-transform: uppercase; vertical-align: 2px; }
 .scroll { overflow-x: auto; min-width: 0; max-width: 100%; }
 .claim { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .claim .k { color: var(--accent); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .06em; }
@@ -522,10 +443,7 @@ tr.sel td { color: var(--accent); }
 /* Cards: a model's attention heads as a hand of playing cards (lib/cards.js, UI.md). The back has a
    pattern; the face rises from the bottom as a head forms (--turn), and is whole once it is a
    Nevermore (♠). */
-.handsum { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 10px; }
-.handsum b { color: var(--text); }
 .handrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.handlabel { width: 56px; flex: 0 0 56px; font-size: var(--fs-xs); color: var(--muted); }
 .pcard { position: relative; width: 56px; height: 80px; flex: 0 0 56px; border-radius: var(--r-sm); border: 1px solid var(--line);
   color: var(--text); overflow: hidden; font-variant-numeric: tabular-nums;
   background:
@@ -548,9 +466,6 @@ tr.sel td { color: var(--accent); }
 .handrow.fan .pcard:nth-child(4) { transform: rotate(4deg); } .handrow.fan .pcard:nth-child(5) { transform: rotate(8deg); }
 .handtools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: var(--fs-sm); color: var(--muted); }
 .handtools input[type=range] { width: 220px; padding: 0; }
-.minihand { display: inline-flex; gap: 2px; vertical-align: middle; }
-.minihand i { width: 9px; height: 13px; border-radius: 2px; border: 1px solid var(--line);
-  background: linear-gradient(to top, var(--card-face) 0 var(--turn), var(--card-back) var(--turn)); }
 .minihand i.up { background: var(--card-face); border-color: var(--accent); }
 
 /* a ship's sailings (its runs, one per seed), as chips under its name */
@@ -580,8 +495,6 @@ details.archive[open] > summary { margin-bottom: 8px; }
 .journeys { display: grid; grid-template-columns: 1fr; gap: 16px; }
 .journeys.two { grid-template-columns: 1fr 1fr; }
 @media (max-width: 1100px) { .journeys.two { grid-template-columns: 1fr; } }
-.j-title { font-weight: var(--fw-semi); margin-bottom: 4px; }
-.j-none { margin: 4px 0 8px; }
 svg.journey text { font-family: inherit; }
 svg.journey { display: block; max-width: 720px; height: auto; }
 svg.journey .j-box { fill: var(--panel); stroke: var(--line); }
@@ -594,7 +507,6 @@ svg.journey .j-layer { fill: var(--muted); font-size: var(--fs-xs); }
 svg.journey .j-bpb { fill: var(--text); font-size: var(--fs-md); font-weight: var(--fw-semi); }
 svg.journey .j-good { fill: var(--good); font-size: var(--fs-xs); }
 svg.journey .j-bad { fill: var(--bad); font-size: var(--fs-xs); }
-#journeymods label { display: inline-flex; gap: 4px; align-items: center; font-size: var(--fs-sm); color: var(--muted); cursor: pointer; }
 svg.journey .j-box.j-transplant { stroke: var(--accent); stroke-width: 2; }
 svg.journey .j-tp { fill: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-semi); }
 /* Discoveries' views: the tricks, one trick, the stars, the traits */
@@ -633,30 +545,15 @@ svg.journey .j-tp { fill: var(--accent); font-size: var(--fs-xs); font-weight: v
 .chiplist li { margin: 0 0 5px; }
 .chipbody { margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.5; }
 .qt { display: flex; flex-direction: column; gap: 14px; }
-.qtchain { border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
-.qtchain header h3 { margin: 0 0 2px; font-size: var(--fs-base); }
-.qtchain header p { margin: 0 0 10px; color: var(--muted); font-size: var(--fs-sm); }
-.qtladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-.qtstep { display: flex; flex-direction: column; gap: 4px; text-align: start; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); padding: 9px 10px; cursor: pointer; font: inherit; }
-.qtstep:hover, .qtstep:focus-visible { border-color: var(--accent); background: var(--raise); }
 .qtstep .n { color: var(--accent); font-size: var(--fs-xs); font-weight: var(--fw-semi); }
-.qtstep b { font-size: var(--fs-sm); }
 .qtstep .adds { color: var(--muted); font-size: var(--fs-xs); line-height: 1.35; flex: 1; }
-.qtstep em { color: var(--muted); font-style: normal; font-size: var(--fs-2xs); }
 .qmodal { position: fixed; inset: 0; z-index: var(--z-modal, 200); background: color-mix(in srgb, var(--black) 72%, transparent); display: flex; align-items: center; justify-content: center; padding: 24px; }
 .qmodalbox { position: relative; width: min(900px, 100%); max-height: 86vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px 22px; box-shadow: 0 24px 80px color-mix(in srgb, var(--black) 60%, transparent); }
 .qmodalbox h3 { margin: 2px 0 4px; }
 .qmodalbox p { margin: 0 0 8px; }
 .qclose { position: absolute; top: 8px; inset-inline-end: 10px; border: 0; background: transparent; color: var(--muted); font-size: var(--fs-2xl); cursor: pointer; line-height: 1; }
 .qclose:hover { color: var(--accent); }
-.qlist { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.qlist li { border-top: 1px solid var(--line); padding-top: 8px; }
-.qprompt { font-size: var(--fs-sm); }
-.qprompt b { color: var(--accent); }
 .qans { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 3px; font-size: var(--fs-xs); }
-.qidea, .qrival { padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid var(--line); }
-.qidea { color: var(--good); border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
-.qrival { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
 .skillgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .skillstep { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; min-width: 0; }
 .skillstep h3 { margin: 0 0 4px; font-size: var(--fs-base); display: flex; align-items: baseline; gap: 6px; }
@@ -697,25 +594,18 @@ main a.ccell { color: var(--text); text-decoration: none; display: block; }
 .nextsteps { margin: 6px 0 0; padding-inline-start: 20px; display: grid; gap: 6px; line-height: 1.5; }
 
 /* the table: a conversation with a ship (components/TableTalk.astro) */
-.tablegrid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
 @media (max-width: 900px) { .tablegrid { grid-template-columns: 1fr; } }
-.tablelog { max-height: 520px; min-height: 240px; overflow-y: auto; display: grid; gap: 12px; align-content: start; padding-inline-end: 4px; }
 .tablelog .ex { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
 .tablelog .q, .tablelog .a { white-space: pre-wrap; line-height: 1.5; }
 .tablelog .q b { color: var(--accent); }
 .tablelog .a { font-family: var(--serif); font-size: var(--fs-lg); margin-top: 4px; }
 .tablelog .a b { color: var(--good); font-family: inherit; }
 .tablelog .m { color: var(--muted); font-size: var(--fs-xs); margin-top: 4px; }
-.tableform { display: flex; gap: 8px; align-items: center; margin-top: 12px; }
-.tableform b { color: var(--accent); }
-.tableform input { flex: 1; font-size: var(--fs-base); padding: 8px 10px; }
 #tablereadings .rd { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 3px 0; }
 #tablereadings .k { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: var(--fs-xs); }
 #tablereadings .rd.none { color: var(--muted); }
 
 /* stages along the journey's step slider */
-.jstages { display: flex; gap: 2px; margin: 4px 0 8px; font-size: var(--fs-xs); }
-.jstages span { background: var(--raise); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .jstages span.on { color: var(--accent); border-color: var(--accent); }
 .lead { font-size: var(--fs-xs); color: var(--muted); margin-top: 2px; font-weight: var(--fw-normal); }
 .route .step .gt a.ld { color: var(--muted); }
@@ -733,19 +623,11 @@ main a.ccell { color: var(--text); text-decoration: none; display: block; }
 #chaintable .cr.ref b, .cevid .cr.ref b { color: var(--muted); }
 
 /* one chain (#/discoveries/chains/<key>): the climb, step by step, keel first */
-#chainsteps { position: relative; }
 #chainsteps .cstep { display: flex; gap: 14px; position: relative; }
 #chainsteps .cstep + .cstep::before { content: ''; position: absolute; inset-inline-start: 31px; top: -14px; height: 14px; border-inline-start: 2px solid var(--line); }
 #chainsteps .cnum { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: var(--fw-semi); color: var(--muted); }
 #chainsteps .cstep.bet .cnum { border-color: var(--accent); color: var(--accent); }
-#chainsteps .cbody { flex: 1; min-width: 0; }
-#chainsteps .crung { font-size: var(--fs-sm); color: var(--muted); }
-#chainsteps .crung b { color: var(--accent); font-weight: var(--fw-semi); }
-#chainsteps h2 { margin: 2px 0 4px; }
-#chainsteps .cadds { margin: 0 0 10px; max-width: 75ch; line-height: 1.5; }
 #chainsteps .cev { gap: 18px; align-items: flex-start; flex-wrap: wrap; }
-#chainsteps .cevid { flex: 0 0 240px; }
-#chainsteps .cpairs { flex: 1; min-width: 280px; }
 #chainsteps .k { font-size: var(--fs-sm); color: var(--muted); margin-bottom: 4px; }
 .cevid .cr em { font-style: normal; color: var(--muted); font-size: 0.85em; min-width: 72px; text-align: end; }
 #chainsteps table.pairs td, #chainsteps table.pairs th { padding: 3px 8px; font-size: var(--fs-sm); }
@@ -754,7 +636,6 @@ main a.ccell { color: var(--text); text-decoration: none; display: block; }
 #chainsteps .pr { color: var(--bad); opacity: 0.85; }
 #chainsteps .pok { color: var(--good); text-align: center; }
 #chainsteps .pno { color: var(--muted); text-align: center; }
-#chainsteps details summary { cursor: pointer; color: var(--blue); font-size: var(--fs-sm); margin-top: 6px; }
 @media (max-width: 700px) { #chainsteps .cevid { flex-basis: 100%; } }
 #chainsteps .cevid > .s { font-size: var(--fs-sm); color: var(--muted); margin-top: 6px; }
 #chaintable .grade, #chainover .ginv { margin-top: 4px; font-size: var(--fs-sm); }
@@ -763,7 +644,6 @@ main a.ccell { color: var(--text); text-decoration: none; display: block; }
 #chainover .ginv ul { margin: 4px 0 0 16px; padding: 0; color: var(--muted); }
 #chainover .ginv summary { cursor: pointer; color: var(--blue); }
 #chainsteps .pframe { color: var(--text); font-weight: var(--fw-semi); }
-#chainsteps .pfsep { color: var(--line); }
 
 /* the leaderboard: a climb bar (0 to 5, ticked at each rung) and the four-chain strip */
 .climb { position: relative; width: 180px; height: 16px; border-radius: 3px; background: var(--raise); border: 1px solid var(--line); display: inline-block; vertical-align: middle; }
@@ -898,13 +778,9 @@ main a.libwingslead:hover b, main a.libwingslead:focus-visible b { color: var(--
 #discoveries .bad { color: var(--bad); }
 #discoveries .pframe { font-weight: var(--fw-semi); color: var(--text); }
 #discoveries .pfsep { color: var(--line); }
-#tfexamples td { vertical-align: top; font-size: var(--fs-sm); }
-.tfstatus { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: flex-end; }
 .tfs { display: flex; flex-direction: column; }
 .tfs b { font-size: var(--fs-2xl); font-weight: var(--fw-semi); }
 .tfs span { font-size: var(--fs-sm); color: var(--muted); max-width: 220px; }
-.tfcomp { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--fs-sm); }
-.tfcomp i { font-style: normal; color: var(--muted); }
 .tfgrades { display: grid; gap: 6px; }
 .tfg { font-size: var(--fs-sm); }
 #tfbacktest .sqbk.good { color: var(--good); } #tfbacktest .sqbk.bad { color: var(--bad); }
@@ -1048,8 +924,6 @@ main a.pc2-more:hover { color: var(--black); }
 #lbcandidates tr.lb-candidate td { background: color-mix(in srgb, var(--accent) 3.5%, transparent); }
 
 /* the card census grid */
-.censushead { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin: 12px 0 6px; }
-.cenposs b { font-size: var(--fs-xl); }
 .censustable td.cen { text-align: center; font-variant-numeric: tabular-nums; font-size: var(--fs-sm);
   background: linear-gradient(to right, color-mix(in srgb, var(--accent) 18%, transparent) 0 var(--near, 0%), transparent var(--near, 0%)); }
 [dir="rtl"] .censustable td.cen { background: linear-gradient(to left, color-mix(in srgb, var(--accent) 18%, transparent) 0 var(--near, 0%), transparent var(--near, 0%)); }
@@ -1078,18 +952,7 @@ main a.pc2-more:hover { color: var(--black); }
 .foruns { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: var(--fs-sm); }
 
 /* SOPs (the old Fitouts tab) */
-.sopcard { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px; }
-.sopcard:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
-.sophead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.sophead b { font-size: 1.05em; }
-.sopbars { display: flex; gap: 3px; margin-top: 10px; }
-.sopseg { border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; font-size: var(--fs-xs); background: var(--panel); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sopseg b { font-weight: var(--fw-semi); text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-2xs); color: var(--muted); }
-.sopmeta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
 
-.censustable tr.cenrow { cursor: pointer; }
-.censustable tr.cenrow:hover td { background-color: var(--raise); }
-.censustable tr.censtage td { font-size: var(--fs-xs); background: var(--raise); }
 .censustable td.cen .s { font-size: var(--fs-2xs); font-weight: var(--fw-normal); }
 
 /* the knockout */
@@ -1104,7 +967,6 @@ main a.pc2-more:hover { color: var(--black); }
 .koro > .scroll { flex: 1.2; min-width: 320px; }
 .kotable td { font-size: var(--fs-sm); vertical-align: top; }
 .kohd { font-size: var(--fs-xs); color: var(--muted); }
-.komodel h3 { margin: 12px 0 6px; }
 
 /* the fitout builder */
 .fbwrap { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
@@ -1115,21 +977,11 @@ main a.pc2-more:hover { color: var(--black); }
 .triscatter .tsaxis { stroke: var(--line); stroke-width: 1; }
 .triscatter .tsb { fill: var(--muted); opacity: .6; }
 .triscatter .tsf { fill: var(--accent); stroke: var(--card-face); stroke-width: .6; }
-.fbrow { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
-.fbrow #fbname { width: 260px; }
 .fblabel { font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
 .fblabel .s { text-transform: none; letter-spacing: 0; }
-.fbactions { margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: var(--fs-sm); }
-.fbactions button { background: var(--raise); border: 1px solid var(--line); color: var(--text); border-radius: 4px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: var(--fs-sm); }
-.fbactions button:hover:not([disabled]) { border-color: var(--accent); }
-.fbactions button[disabled] { opacity: .45; cursor: not-allowed; }
-.fbactions #fbsave { border-color: var(--good); }
-.fbactions #fbqueue:not([disabled]) { border-color: var(--accent); color: var(--accent); }
-.fbmsg { margin-top: 8px; font-size: var(--fs-sm); }
 .fbmsg.good { color: var(--good); } .fbmsg.bad { color: var(--bad); }
 @media (max-width: 760px) { .fbpalette { flex-basis: 100%; max-height: 360px; } .fbmain { min-width: 0; } }
 
-.indverdict { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
 [data-voyage="induction"] .row > div { flex: 1; min-width: 280px; }
 [data-voyage="induction"] .k { font-size: var(--fs-sm); color: var(--muted); }
 
@@ -1144,44 +996,12 @@ main a.pc2-more:hover { color: var(--black); }
 /* the queue at a glance, and where a voyage's reading came from */
 /* the plan, and the waters each ship sails in (the Queue tab, /api/waters) */
 .waters { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px; }
-.watercard { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--raise); border-inline-start: 4px solid var(--blue); }
 .watercard.vast { border-inline-start-color: var(--accent); }
 .watercard .wtop { margin-bottom: 6px; }
 .spend { margin-top: 6px; }
-.spendbar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
-.spendbar span { display: block; height: 100%; background: var(--accent); }
-.plantable td { vertical-align: top; }
-.plantable .plantime { white-space: nowrap; }
-.plantable .plangoal { font-size: var(--fs-md); color: var(--text); max-width: 90ch; margin-top: 3px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.plantable tr.plan-cmd td, .plantable tr.plan-wait td { color: var(--muted); }
-.plantable tr.plan-hold td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
-.lanechip { white-space: nowrap; }
-.postag { display: inline-block; font-size: var(--fs-xs); padding: 0 5px; margin-inline-start: 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); white-space: nowrap; }
-.postag.pos-THING { border-color: var(--blue); color: var(--blue); }
-.postag.pos-OPERATION { border-color: var(--accent); color: var(--accent); }
-.postag.pos-QUALITY { border-color: var(--good); color: var(--good); }
-.lookingfor { margin: 6px 0; font-size: var(--fs-sm); }
-.mathcredit { font-size: var(--fs-sm); margin: 4px 0 10px; line-height: 1.6; }
 .mathcredit .bookbtn { margin-inline-start: 6px; }
-.mathstable .srcbtn { padding: 0 4px; height: auto; font-size: var(--fs-xs); white-space: nowrap; }
-.mathstable tr.mathchap td { border-top: 2px solid var(--line); padding-top: 8px; }
-.mathstable tr.mathsum td { font-size: var(--fs-sm); }
-.mathstable .mathbar { width: 120px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
-.mathstable .mathbar span { display: block; height: 100%; background: var(--good); }
-.plantable .plantitle { font-weight: var(--fw-semi); }
-.plantable .plantitle a { color: inherit; }
 .plantable tr.atsea td { background: color-mix(in srgb, var(--good) 7%, transparent); }
-.plantable tr.plan-spec td { padding-top: 10px; padding-bottom: 10px; }
-.plantable .plandet { margin-top: 4px; font-size: var(--fs-sm); }
-.plantable .plandet summary { cursor: pointer; color: var(--blue); }
-.plantable .plandetgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 6px; }
-.plantable .planwhat { min-width: 240px; }
-.plantable .planlist { margin: 2px 0 0; padding-inline-start: 16px; color: var(--muted); }
-.plantable .planlist li { margin: 0; }
 
-.ovsea { font-size: var(--fs-sm); margin-bottom: 4px; }
-.ovbar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--raise); border: 1px solid var(--line); }
-.ovbar span { min-width: 3px; }
 .ovq { font-size: var(--fs-sm); margin: 6px 0; }
 .ovq b { font-size: 1.15em; }
 .ovsw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: middle; }
@@ -1189,36 +1009,13 @@ main a.pc2-more:hover { color: var(--black); }
 .pill.awaiting { font-weight: var(--fw-semi); }
 
 /* the observation deck: a voyage at sea, and its star chart */
-.obsship { display: grid; gap: 10px; }
 .obshead .s { margin-top: 2px; }
-.obsrow { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
-.obsprog { flex: 1 1 260px; }
-.obsbar { height: 10px; background: var(--raise); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; margin-bottom: 4px; }
-.obsbar span { display: block; height: 100%; background: var(--blue); }
-.obsspark polyline { fill: none; stroke: var(--accent); stroke-width: 1.5; }
-.obsfig { display: flex; gap: 16px; }
-.obsfig > div { display: flex; flex-direction: column; }
-.obsfig b { font-size: var(--fs-xl); font-weight: var(--fw-semi); }
-.obsfig span { font-size: var(--fs-xs); color: var(--muted); }
-.obscards { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: var(--fs-sm); }
-.obscard { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
 .obscard.lit { color: var(--good); }
 /* the star chart: each find lit in the order it was made (dashboard.js skyChart) */
 .sky { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md);
   background: radial-gradient(ellipse at 30% 0%, var(--sky-2) 0%, var(--bg) 70%); }
-.skytop { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
-.skyctl { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.skyrange { width: 180px; accent-color: var(--accent); }
-.skycap { font-size: var(--fs-sm); min-height: 18px; }
-.skywrap { overflow-x: hidden; min-width: 0; }
-.skysvg { display: block; width: 100%; max-width: 100%; min-width: 0; height: auto; }
-.skyhead { fill: var(--muted); font-size: var(--fs-2xs); letter-spacing: .14em; }
-.skyhead tspan { letter-spacing: 0; font-style: italic; }
-.skyline { stroke: var(--track); stroke-width: 1; opacity: .5; }
 .skyline.dash { stroke-dasharray: 3 3; }
 .skyline.on { stroke: var(--accent); opacity: .8; stroke-width: 1.4; }
-.skyobj path, .skyobj rect { fill: var(--muted); opacity: var(--near); transition: opacity .3s, fill .3s; }
-.skyobj text { fill: var(--muted); font-size: var(--fs-2xs); opacity: .75; }
 .skyobj.found path { fill: var(--accent); opacity: 1; filter: drop-shadow(0 0 4px var(--accent)); }
 .skyobj.found rect { fill: var(--blue); opacity: 1; filter: drop-shadow(0 0 4px var(--blue)); }
 .skyobj.found text { fill: var(--text); opacity: 1; }
@@ -1230,35 +1027,16 @@ main a.pc2-more:hover { color: var(--black); }
 .skyobj .pulse { fill: none; stroke: var(--accent); stroke-width: 1.5; animation: skypulse 1.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes skypulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .skyobj .pulse { animation: none; } }
-.skyorder { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.skychip { font-size: var(--fs-xs); padding: 2px 8px; border: 1px solid var(--line); border-radius: var(--r-pill); background: transparent; color: var(--muted); cursor: pointer; }
 .skychip.on { color: var(--text); border-color: var(--accent); }
 .skychip .s { font-size: var(--fs-2xs); }
-.skytabs { display: inline-flex; gap: 4px; }
-.obsnav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
 /* the Nevermore card traced: every head through the sieves to the link */
-.nvsvg { display: block; width: 100%; min-width: 760px; height: auto; }
 .nvlink { fill: none; stroke: var(--track); opacity: .55; }
 .nvlink:hover { opacity: .9; }
 .nvlink.to-nm, .nvlink.to-nm_alone { stroke: var(--blue); }
 .nvlink.to-pw, .nvlink.to-pw_alone { stroke: var(--accent); }
 .nvlink.to-nm_near, .nvlink.to-pw_near, .nvlink.to-forming { stroke: var(--accent); opacity: .3; }
 .nvlink.to-linked { stroke: var(--good); opacity: .8; }
-.nvnode rect { fill: var(--muted); }
-.nvnode text { fill: var(--text); font-size: var(--fs-xs); }
 .nvnode text .n { fill: var(--muted); }
-.nvnode.job-nm rect, .nvnode.end-nm_alone rect { fill: var(--blue); }
-.nvnode.job-pw rect, .nvnode.end-pw_alone rect { fill: var(--accent); }
-.nvnode.job-nm_near rect, .nvnode.job-pw_near rect, .nvnode.end-forming rect { fill: var(--accent); opacity: .5; }
-.nvnode.job-none rect, .nvnode.job-other rect { fill: var(--track); }
-.nvnode.end-linked rect { fill: var(--good); }
-.nvheads { font-size: var(--fs-sm); }
-.nvbar { display: inline-block; position: relative; width: 70px; height: 6px; background: var(--raise); border: 1px solid var(--line); border-radius: 3px; vertical-align: middle; }
-.nvbar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-.nvbar i { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--muted); }
-.nvdot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-inline-end: 6px; background: var(--track); }
-.nvdot.job-nm { background: var(--blue); } .nvdot.job-pw { background: var(--accent); }
-.nvdot.job-nm_near, .nvdot.job-pw_near { background: var(--accent); opacity: .5; }
 #voyage > h2.band { margin-top: 18px; }
 
 /* an expedition page's tabs */
@@ -1273,7 +1051,6 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 
 /* the four cards (a class's Overview head) */
 .cardstrip .csum { margin: 2px 0 10px; font-size: var(--fs-md); }
-.cardstrip .cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
 .cardstrip .ctile { background: var(--raise); border: 1px solid var(--line); border-inline-start: 3px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cardstrip .ctile.good { border-inline-start-color: var(--good); }
 .cardstrip .ctile.warn { border-inline-start-color: var(--accent); }
@@ -1287,9 +1064,7 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .cardstrip .s a { word-break: break-all; }
 
 /* ask the best version (a class's Scoring head) */
-#askpanel .askwho { margin-bottom: 8px; font-size: var(--fs-md); }
 #askpanel .askrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; align-items: center; }
-#askpanel textarea { width: 100%; font-family: inherit; }
 #askpanel .askchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
 #askpanel .askchip { cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--raise); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 3px 10px; font-size: var(--fs-sm); }
 #askpanel .askchip:hover { border-color: var(--accent); color: var(--accent); }
@@ -1298,7 +1073,6 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 #askpanel .guess i { height: 8px; background: var(--blue); border-radius: 4px; display: block; }
 #askpanel .guess.hit .mono { color: var(--good); font-weight: var(--fw-semi); }
 #askpanel .guess.hit i { background: var(--good); }
-#askpanel .askanswer { white-space: pre-wrap; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; margin-top: 6px; }
 #askpanel .asktable td.mono { white-space: pre-wrap; }
 
 /* the Expeditions page's subtabs, and the queue's two views */
@@ -1341,7 +1115,6 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .selbooks { font-size: var(--fs-xs); }
 /* the Library's sources (the catalogue's publishers) and a house's corpora: a wide ledger, so it scrolls inside
    .scroll at phone width rather than wrapping every cell to a word a line */
-.srctable { min-width: 680px; }
 .statmatrix th, .statmatrix td { text-align: end; }
 .statmatrix th:first-child, .statmatrix td:first-child { text-align: start; }
 .statmatrix .zero { color: var(--muted); opacity: .45; }
@@ -1366,9 +1139,6 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 /* A language's books by year (16 November): two handles on one track, the chosen span filled */
 .bdates { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 8px; }
 .bdaterange { position: relative; flex: 1 1 320px; width: 100%; max-width: 760px; height: 26px; }
-.bdtrack, .bdfill { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: var(--r-pill); }
-.bdtrack { inset-inline-start: 0; inset-inline-end: 0; background: var(--track); }
-.bdfill { background: var(--blue); }
 .bdaterange input[type=range] { position: absolute; inset: 0; width: 100%; height: 26px; margin: 0; padding: 0; background: none; border: 0; appearance: none; -webkit-appearance: none; pointer-events: none; }
 .bdaterange input[type=range]::-webkit-slider-runnable-track { background: none; border: 0; }
 .bdaterange input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; pointer-events: auto; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 2px solid var(--panel); cursor: pointer; }
@@ -1382,45 +1152,29 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .bdopts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .bdopts .selchip { cursor: pointer; color: var(--text); }
 .bspec { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: var(--fs-xs); overflow: auto; }
-.bbranches { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-top: 6px; }
-.bbranch { text-align: start; display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--raise); color: var(--text); cursor: pointer; font: inherit; font-size: var(--fs-sm); align-content: start; }
-.bbranch:hover { border-color: var(--accent); }
 .bbranch.none { opacity: .4; }
 .bhand { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 8px 0 2px; }
 .bhand .bsize.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--raise)); }
-.bbwork { color: var(--muted); }
-.bbname { font-size: var(--fs-lg); font-weight: var(--fw-bold); color: var(--accent); }
-.bbpurpose { color: var(--muted); line-height: 1.45; }
-.bbvars { display: flex; flex-wrap: wrap; gap: 4px; }
 .bcrumb { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
 .bvars { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .bvar .s { font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the $100 bet (#/bet, UI.md "The $100 bet"): Justin's words, then lists that read as prose */
-.betsaid { margin: 0 0 12px; padding: 0 0 0 12px; border-inline-start: 2px solid var(--accent); font-size: var(--fs-lg); max-width: 90ch; }
 .betsaid .who { display: block; margin-top: 4px; color: var(--muted); font-size: var(--fs-sm); }
-.betlist { margin: 0; padding-inline-start: 18px; display: grid; gap: 8px; }
-.betlist li { max-width: 92ch; }
-.betlist span { color: var(--muted); }
 .betlist .s { color: var(--muted); font-size: var(--fs-sm); margin-top: 2px; }
 .betq { margin: 0; }
 .betq dt { color: var(--muted); font-size: var(--fs-sm); margin-top: 10px; }
 .betq dt:first-child { margin-top: 0; }
 .betq dd { margin: 2px 0 0; max-width: 80ch; }
 .betq ul { margin: 2px 0 0; padding-inline-start: 18px; }
-#betladder td { vertical-align: top; }
 #betladder td .s, #betchain td .s { color: var(--muted); font-size: var(--fs-sm); white-space: normal; }
 /* the story: running prose at a reading measure */
-.betstory { display: grid; gap: 12px; }
-.betstory p { margin: 0; max-width: 72ch; font-size: var(--fs-lg); line-height: 1.65; }
 
 /* the Scoring tab's subtabs */
 #rung .ssub { display: none; }
 #rung .ssub.active { display: block; }
 .subjtable td.pass { color: var(--good); font-weight: var(--fw-semi); }
 .subjtable tr.mine td:first-child { border-inline-start: 3px solid var(--accent); }
-.shapesmass h3 { font-size: var(--fs-md); margin: 14px 0 6px; }
 
-#askpanel .askset { display: flex; gap: 6px; width: 100%; margin-bottom: 4px; }
 #askpanel .askchip.on { border-color: var(--accent); color: var(--accent); }
 
 /* the deck at a class (the Overview) */
@@ -1447,7 +1201,6 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .deckclass .dcard.r-uncharted > .dface { opacity: .55; }  /* on the faces: opacity on the card would flatten the flip */
 .deckclass .dart { position: relative; aspect-ratio: 3 / 4; background: var(--black); border-radius: var(--r-sm); overflow: hidden; }
 .deckclass .dart img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.deckclass .dscan { bottom: 6px; inset-inline-end: 6px; font-style: italic; }
 .deckclass .dstage, .deckclass .dcost, .deckclass .drarity, .deckclass .dscan { position: absolute; font-size: var(--fs-xs); background: color-mix(in srgb, var(--black) 65%, transparent); color: var(--white); padding: 2px 6px; border-radius: var(--r-pill); }
 .deckclass .dstage { top: 6px; inset-inline-start: 6px; } .deckclass .dcost { top: 6px; inset-inline-end: 6px; } .deckclass .drarity { bottom: 6px; inset-inline-start: 6px; text-transform: uppercase; letter-spacing: .04em; }
 .deckclass .dname { font-weight: var(--fw-semi); font-size: var(--fs-md); }
@@ -1458,44 +1211,26 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 
 /* Watch it train (a class's Training tab) */
 #watchpanel .wtop { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 8px; }
-#watchpanel .wnums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin: 6px 0; }
-#watchpanel .wnums > div { background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 10px; }
-#watchpanel .wnums b { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
-#watchpanel .wprog { height: 6px; background: var(--track); border-radius: 3px; margin: 6px 0 2px; overflow: hidden; }
-#watchpanel .wprog i { display: block; height: 100%; background: var(--blue); }
 /* where the clock goes: training, readings, the rest (size-page.ts clockLine) */
-#watchpanel .wclock { margin: 6px 0 2px; }
-#watchpanel .wclockbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--track); margin-bottom: 3px; }
-#watchpanel .wclockbar i { display: block; height: 100%; }
 #watchpanel .wclockbar i.train { background: var(--good); }
 #watchpanel .wclockbar i.read { background: var(--accent); }
 #watchpanel .wclockbar i.other { background: var(--muted); opacity: .5; }
 /* how a size stands (size-page.ts drawVerdict): the answer first, the evidence after */
-#verdictpanel .vlead { font-size: 1.02rem; line-height: 1.55; margin: 2px 0 12px; max-width: 70em; }
 #verdictpanel .v-good { color: var(--good); }
 #verdictpanel .v-bad { color: var(--bad); }
 #verdictpanel .v-accent { color: var(--accent); }
-#verdictpanel .vtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-#verdictpanel .vtile { background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; min-width: 0; }
 #verdictpanel .vtile .k, #verdictpanel .vwait .k { color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; }
 #verdictpanel .vbig { font-size: 1.35rem; font-weight: var(--fw-semi); margin: 2px 0; }
 #verdictpanel .vbig small { font-size: var(--fs-sm); font-weight: var(--fw-normal); color: var(--muted); }
 #verdictpanel .vtile .s { overflow-wrap: anywhere; }
-#verdictpanel .vwait { margin-top: 12px; border-inline-start: 3px solid var(--accent); padding: 4px 0 4px 12px; }
-#verdictpanel .vwait ul { margin: 4px 0 0; padding-inline-start: 18px; }
-#verdictpanel .vwait li { margin: 3px 0; }
-#verdictpanel .vcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 10px; margin-top: 8px; }
 #verdictpanel .vcard { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; min-width: 0; }
-#verdictpanel .vgoal { margin-bottom: 6px; line-height: 1.8; }
 #verdictpanel .vrow { display: inline-block; font-size: var(--fs-xs); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-inline-end: 3px; }
 #verdictpanel .vrow i { font-style: normal; color: var(--muted); }
 #verdictpanel .vrow.signed i { color: var(--good); }
 #verdictpanel .vrow.ready i { color: var(--accent); }
-#verdictpanel .vwords { font-size: var(--fs-sm); margin-bottom: 6px; color: var(--muted); }
 #verdictpanel .vvoy { border-top: 1px solid var(--line); padding: 7px 0 2px; }
 #verdictpanel .vvoy .s { overflow-wrap: anywhere; }
 #verdictpanel .vline { margin-bottom: 2px; }
-#verdictpanel .vmatrix th { font-size: var(--fs-xs); font-weight: var(--fw-normal); color: var(--muted); max-width: 80px; white-space: normal; vertical-align: bottom; }
 #verdictpanel .vcell { text-align: center; font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
 #verdictpanel .vcell.good { background: color-mix(in srgb, var(--good) 28%, transparent); }
 #verdictpanel .vcell.near { background: color-mix(in srgb, var(--accent) 22%, transparent); }
@@ -1512,63 +1247,28 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 #watchpanel .wpass.done i { opacity: .7; }
 #watchpanel .wpass.now { border-color: var(--accent); }
 #watchpanel .wpass span { position: relative; font-size: var(--fs-xs); padding: 4px 6px; display: block; }
-#watchpanel .wchips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
-#watchpanel .wchip { display: flex; gap: 6px; align-items: center; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-pill); padding: 3px 10px 3px 3px; font-size: var(--fs-sm); }
-#watchpanel .wchip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
-#watchpanel .watchgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-#watchpanel .watchgrid h3 { font-size: var(--fs-md); margin: 4px 0; }
-#watchpanel .watchlog { font-size: var(--fs-xs); white-space: pre-wrap; word-break: break-all; max-height: 300px; overflow: auto; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-md); padding: 8px; margin: 0; }
 @media (max-width: 900px) { #watchpanel .watchgrid { grid-template-columns: 1fr; } }
 
 .deckclass .dtop { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .deckclass .dtop .dsum { margin: 0; }
-.deckclass .darrange { display: inline-flex; gap: 4px; align-items: center; }
-.deckclass .dscanrow { margin-bottom: 16px; }
-.deckclass .dscanhead { margin-bottom: 6px; font-size: var(--fs-md); }
 .deckclass .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 
 /* the Scoring tab's Versus */
-.vspick { display: flex; gap: 16px; flex-wrap: wrap; margin: 4px 0 12px; }
-.vspick :is(select,[data-slot="select-trigger"]) { margin-inline-start: 6px; }
-.vsgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 12px 0 20px; }
-.vslist { margin: 6px 0 0; padding-inline-start: 20px; }
-.vslist li { margin-bottom: 10px; }
-.vsnums { margin: 2px 0; }
 .vsme { font-weight: var(--fw-semi); }
-.vsshare { font-variant-numeric: tabular-nums; padding: 0 6px; border-radius: 4px; }
 .vsshare.ahead { color: var(--good); font-weight: var(--fw-semi); }
 .vsshare.far { color: var(--bad); }
 
 /* the deck panel's switch, and the logic deck */
-.dswitches { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.lggrid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
-.lgcard { gap: 6px; }
 .lgex { font-size: var(--fs-sm); line-height: 1.35; margin: 4px 0; }
 .lgex i { color: var(--bad); font-style: normal; }
-.lgrow { display: grid; grid-template-columns: 1fr; gap: 2px; margin-top: 4px; }
 .lgv { font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
-.lgbar { position: relative; height: 10px; background: var(--raise); border-radius: 3px; }
-.lgbar::before { content: ""; position: absolute; inset-inline-start: 50%; top: 0; bottom: 0; width: 1px; background: var(--track); }
-.lgbar::after { content: ""; position: absolute; inset-inline-start: 60%; top: -2px; bottom: -2px; width: 1px; border-inline-start: 1px dotted var(--accent); }
-.lgbar i { position: absolute; top: 2px; bottom: 2px; background: var(--blue); opacity: .35; border-radius: 2px; }
 .lgbar.ref i { background: var(--accent); }
-.lgbar b { position: absolute; top: 0; bottom: 0; width: 3px; margin-inline-start: -1px; background: var(--blue); }
 .lgbar.ref b { background: var(--accent); }
 
-.lglink { text-decoration: none; color: inherit; cursor: pointer; }
-.lglink:hover { outline: 1px solid var(--accent); }
-.lgdetail h3 { margin: 10px 0 6px; } .lgdetail h4 { margin: 18px 0 6px; }
-.lgdetail p, .lgdetail li { max-width: 860px; line-height: 1.5; }
-.lgnav { margin: 6px 0; } .lgnav a { color: var(--blue); }
-.lgvariants td:first-child { width: 220px; vertical-align: top; }
-.lgdetail u { text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .lgdetail .good { color: var(--good); } .lgdetail .bad { color: var(--bad); }
-.lgline { display: grid; grid-template-columns: minmax(160px, 260px) 1fr 70px; gap: 10px; align-items: center; margin: 3px 0; }
 .lgline .lgbar.other i { background: var(--track); } .lgline .lgbar.other b { background: var(--track); }
 @media (max-width: 640px) { .lgline { grid-template-columns: 1fr 60px; } .lgline .lgname { grid-column: 1 / -1; } .lgvariants td:first-child { width: auto; } }
 
-.lgall td:nth-child(2) { min-width: 320px; max-width: 560px; font-size: var(--fs-md); line-height: 1.4; }
-.lgall td:nth-child(3) { min-width: 130px; font-size: var(--fs-md); }
 
 /* Harbours: two tiles, each a harbour */
 .harbours { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
@@ -1577,12 +1277,10 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .harbourcard .preset .flag { width: 30px; height: 20px; vertical-align: -5px; margin-inline-end: 6px; }
 .section > h1 .flag { width: 30px; height: 20px; vertical-align: -3px; margin-inline-end: 6px; }
 .harbourcard .job { line-height: 1.5; color: var(--muted); }
-.hships { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* the harbour cards flip to five views (views/harbourflip.ts): front and back share one grid cell, so the card
    is as tall as the taller face, and turn together on a Y axis */
 .hflip { position: relative; perspective: 1600px; min-width: 0; }
-.hflip-inner { display: grid; height: 100%; transform-style: preserve-3d; transition: transform var(--t-flip) var(--ease-flip); }
 .hflip.on .hflip-inner { transform: rotateY(180deg); }
 .hflip .hface { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .hflip .hback { transform: rotateY(180deg); padding: 0; gap: 0; overflow: hidden; align-content: start; }
@@ -1591,19 +1289,13 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 .hflipicon { font-size: 1.1em; line-height: 1; transition: transform var(--t-flip) var(--ease-flip); }
 .hflip.on .hflipicon { transform: rotate(-180deg); }
 .hflip .hback { display: flex; flex-direction: column; }
-.hshotbox { flex: 1 1 auto; min-height: 190px; position: relative; background: var(--black); overflow: hidden; }
-.hshot { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; animation: hshotin .45s ease; }
 @keyframes hshotin { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 .hcap { display: grid; gap: 3px; padding: 12px 20px 10px; min-height: 4.6em; align-content: start; }
-.hcaplabel { color: var(--accent); font-size: var(--fs-md, 1rem); letter-spacing: .02em; text-transform: lowercase; }
-.hcapnote { color: var(--muted); line-height: 1.45; font-size: var(--fs-sm); }
-.hthumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 0 20px; }
 .hthumb { padding: 0; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; background: var(--black); cursor: pointer; aspect-ratio: 16 / 9; opacity: .55; transition: opacity .2s, border-color .2s, transform .2s; }
 .hthumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hthumb:hover { opacity: .9; }
 .hthumb.on { opacity: 1; border-color: var(--accent); transform: translateY(-2px); }
 .hthumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
-.hbackfoot { padding: 12px 20px 16px; font-size: var(--fs-sm); }
 /* !important: the page's own `main a:not(.card)…` link rule out-weighs any class selector */
 .hflip .hbackfoot a { color: var(--accent); text-decoration: none; }
 .hflip .hbackfoot a:hover { text-decoration: underline; }
@@ -1617,17 +1309,9 @@ button[aria-busy="true"] { cursor: progress; opacity: .7; }
 /* The orbitals are the plates alone (12 November, Justin: "remove the text from the cards. so that the
    image shows more"): the front is the image edge to edge, no name or counts under it; the flip still
    carries the five views, and the link's tooltip/aria-label name the orbital. */
-#rungcards .orbitalfront { display: block; padding: 0; gap: 0; position: relative; overflow: hidden; aspect-ratio: 4 / 3; }
 #rungcards .orbitalfront .cardart.ship {
   position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; margin: 0;
   aspect-ratio: auto; object-fit: cover; border-radius: 0;
-}
-#rungcards .orbitalfront:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#rungcards .orbitalfront .orbitalname {
-  position: absolute; inset-inline-start: 0; inset-inline-end: 0; bottom: 0; z-index: 2; pointer-events: none;
-  padding: 54px 22px 16px; color: var(--accent); font-size: clamp(1.5rem, 2.2vw, 2.2rem); font-weight: var(--fw-bold);
-  letter-spacing: .02em; line-height: 1.15;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--sky-1) 0%, transparent) 0%, color-mix(in srgb, var(--sky-1) 38%, transparent) 48%, color-mix(in srgb, var(--sky-1) 92%, transparent) 100%);
 }
 
 /* Labs (12 November): one card per house that builds the outside ships. The plate is the same 16:9 art
@@ -1752,8 +1436,6 @@ ul.labflagship { list-style: none; padding: 0; margin: 0; }
 .sizefilter .s { color: var(--muted); }
 @media (max-width: 900px) { .labprofile { grid-template-columns: 1fr; } .labhero { height: auto; aspect-ratio: 16 / 9; max-height: none; } }
 .harbourrules { border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: var(--raise); display: grid; gap: 8px; }
-.hrule { font-size: var(--fs-sm); }
-.hdraught { display: grid; gap: 4px; }
 .hrow { display: grid; grid-template-columns: 14ch 1fr 26ch; gap: 10px; align-items: center; font-size: var(--fs-sm); }
 .hrow.out { opacity: .5; }
 .htrack { position: relative; height: 8px; background: var(--track); border-radius: var(--r-pill); overflow: hidden; }
@@ -1762,8 +1444,6 @@ ul.labflagship { list-style: none; padding: 0; margin: 0; }
 .htrack .hdepth { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); }
 
 /* the depth: layers across, the deck's cards down (the Training tab) */
-.depthgrid td { height: 13px; min-width: 13px; border: 1px solid var(--line); padding: 0; }
-.depthgrid th { font-size: var(--fs-xs); font-weight: var(--fw-normal); }
 
 /* the ship_builder: the second section of a harbour page, the SOP variables under the harbour's seal */
 #shipbuilder { margin-top: 22px; overflow-anchor: none; }
@@ -1777,7 +1457,6 @@ ul.labflagship { list-style: none; padding: 0; margin: 0; }
 #shipbuilder .hmgrid { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
 #shipbuilder .hmfacts { flex: 0 0 260px; display: grid; gap: 6px; font-size: var(--fs-sm); }
 #shipbuilder .hmedit { flex: 1; min-width: min(420px, 100%); }
-#hmsop { width: 100%; min-height: 420px; resize: vertical; font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.45; background: var(--raise); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px; }
 #shipbuilder :is(select,[data-slot="select-trigger"]), #shipbuilder input[type=text] { background: var(--raise); color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font: inherit; font-size: var(--fs-sm); }
 #shipbuilder .hmvars { font-size: var(--fs-sm); color: var(--muted); }
 @media (max-width: 760px) { #shipbuilder .hmedit { min-width: 0; } }
@@ -1787,17 +1466,8 @@ ul.labflagship { list-style: none; padding: 0; margin: 0; }
 
 /* the ship builder's five section tabs (Library, Star chart, Stages, Phases, Physical) use the same
    tab row as every page: lib/ui.ts's tabCls/tabsCls, drawn by scripts/views/shipbuilder.ts */
-.sopnote { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 8px; }
 
 /* the ship builder's Library tab at a glance: language, kinds, size, date range */
-.libsum { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin: 0 0 8px; }
-.libsum .libstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 6px; }
-.libsum .libstat { border-inline-start: 2px solid var(--line); padding-inline-start: 8px; display: grid; gap: 2px; }
-.libsum .libstat b { font-size: var(--fs-lg); font-variant-numeric: tabular-nums; }
-.libsum .libstat span { color: var(--muted); font-size: var(--fs-xs); }
-.libsum .libkinds { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); }
-.libsum .libkind { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 1px 8px; font-size: var(--fs-sm); }
-.libsum .libkind b { font-weight: var(--fw-semi); }
 
 /* foreign ships' flags: the yard's flag on the card and the spy page */
 .flag { display: inline-block; width: 22px; height: 15px; object-fit: cover; border: 1px solid var(--line); border-radius: 2px; vertical-align: -2px; margin-inline-end: 3px; background: var(--black); }
@@ -1807,49 +1477,16 @@ ul.labflagship { list-style: none; padding: 0; margin: 0; }
    the SOP tabs; the row's look is the shared tabCls/tabsCls in scripts/views/shipbuilder.ts */
 /* the builder's tab rows are block-level flex, so the leg and SOP rows stack (an inline-flex row
    in a plain block would sit beside the next one) */
-#phasenav, #sopnav, #sopsub { display: flex; }
-.phasebody { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin-bottom: 12px; }
-.phasebody .phasehead { margin-bottom: 6px; }
-.phasebody .phasestage { border-inline-start: 2px solid var(--accent); padding: 2px 0 2px 10px; margin-top: 8px; display: grid; gap: 4px; }
-.phasebody .psname { font-weight: var(--fw-semi); }
-.phasebody .psmeta { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: var(--fs-sm); }
-.phasebody .psmeta b { color: var(--text); font-weight: var(--fw-medium); }
-.phasebody .pscards { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* the ship builder's Star chart tab: the depth the SOP includes, then the ten-point star chart */
-.depthsum { border: 1px solid var(--line); border-radius: 6px; background: var(--raise); padding: 10px 12px; margin: 0 0 8px; }
-.depthsum .depthbig { font-size: var(--fs-lg); margin: 4px 0; }
-.depthsum .depthbig b { font-size: var(--fs-2xl); color: var(--accent); font-variant-numeric: tabular-nums; }
-.depthsum .depthpills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-.depthsum .depthpill { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 1px 8px; font-size: var(--fs-sm); }
-.depthsum .depthpill b { font-variant-numeric: tabular-nums; }
-.depthsum .depthchart { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
-.depthtable { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.depthtable th { text-align: start; color: var(--muted); font-weight: var(--fw-medium); border-bottom: 1px solid var(--line); padding: 4px 6px; }
-.depthtable td { border-bottom: 1px solid var(--line); padding: 5px 6px; vertical-align: top; }
-.depthtable td:nth-child(1) { width: 28px; color: var(--accent); }
-.depthtable td:nth-child(4) { white-space: nowrap; }
 
 /* under Pretraining: the stages, and the SOP phases — what each phase includes */
-.phaseplan { display: grid; gap: 8px; }
-.planphase { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; background: var(--panel); }
 .planphase.scaffold { border-inline-start: 3px solid var(--accent); }
 .planphase.content { border-inline-start: 3px solid var(--line); }
-.pphead { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
-.pphead b { text-transform: uppercase; letter-spacing: .05em; font-size: var(--fs-xs); }
-.pphead span { color: var(--accent); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
-.ppmeta { color: var(--muted); font-size: var(--fs-xs); margin-top: 4px; }
-.ppcards { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 5px; }
-.phasebody .ppcard { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 1px 7px; font-size: var(--fs-xs); }
 
 /* the Phases tab: the ordered course, its token split, and the cards the scaffold pulls */
-.phaseorder { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 8px; font-size: var(--fs-sm); }
-.phaseorder span { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 1px 8px; }
-.phaseorder span span { border: 0; padding: 0; }
-.phaseorder b { color: var(--accent); margin-inline-end: 2px; }
 
 /* the ship builder's second level: Training splits into Content/Process, Parts into Physical/Embeddings */
-.subsop { margin-top: -4px; padding-inline-start: 10px; }
 
 
 /* the shipyard's three cards (Training / Fitting Out / Raiding): large, with their own art, filling the page */
@@ -1867,47 +1504,24 @@ ul.labflagship { list-style: none; padding: 0; margin: 0; }
 
 /* the expeditions page's SOP cards (9 November): the standard's aim, its art, and its goals.
    The running one is marked; a version without art still gets its goals. */
-.sopcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin: 14px 0 20px; }
-.sopcard { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel, transparent); max-width: 680px; }
 /* the size page's SOP summary keeps the old top rule; inside the card grid every card is a box */
-.sopcards .sopcard { border-top: 1px solid var(--line); margin-top: 0; padding-top: 0; }
 .sopcard.atsea { border-color: var(--good); box-shadow: 0 0 0 1px var(--good) inset; }
-.sopart { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--line); }
-.sopbody { padding: 12px 14px 14px; }
-.sophead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-.sophead b { font-size: var(--fs-md); }
-.sopgoals { margin: 4px 0 0; padding-inline-start: 18px; line-height: 1.5; }
-.sopgoals li { margin-bottom: 4px; }
 /* the line beneath the cards in play: which open expedition shares the grid, and what its card opens */
-.sopnote { max-width: 680px; margin: -6px 0 20px; color: var(--muted); font-size: var(--fs-sm); }
 /* a SOP card is a link; it must read as a card, not as body text */
-main a.sopcard, main a.sopcard:hover { color: inherit; text-decoration: none; }
-a.sopcard:hover { border-color: var(--blue); }
 /* Plans keeps the standards whose voyages are home (10 November): one archive card, not a wall of art */
-.paststandards .sopcards { max-width: 680px; margin: 12px 0 20px; }
 .paststandards .band { margin-top: 4px; }
 
 /* the plans page's three ages (11 November, Justin: "collapsible sections here ... currently sailing,
    recently finished, older ones"): a native details a band, so the page opens on what is out now and
    folds the older expeditions away */
-details.expgroup { margin-top: 16px; }
-details.expgroup > summary { cursor: pointer; list-style: none; }
-details.expgroup > summary::-webkit-details-marker { display: none; }
 details.expgroup > summary .band { margin-top: 0; }
 details.expgroup > summary .band::before { content: '▸'; color: var(--muted); margin-inline-end: 9px; }
 details.expgroup[open] > summary .band::before { content: '▾'; }
 details.expgroup > summary:hover .band::before { color: var(--accent); }
-details.expgroup[open] > summary { margin-bottom: 2px; }
-details.paststandards[open] > summary { margin-bottom: 0; }
 
 /* the control-token taxonomy under Embeddings: classes as checkboxes, the ships they apply to */
-.ctlclasses { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 10px; }
-.ctlclass { display: flex; align-items: baseline; gap: 8px; }
-.ctlclass input { accent-color: var(--accent); }
 
 /* the ladder's rung cards on a harbour page (9 November): the metaphor's art, its name, its ship */
-.rungcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; grid-column: 1 / -1; }
-.rungcard { padding: 0; overflow: hidden; align-content: start; }
 .rungcard .cardart { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin: 0; display: block; }
 .rungcard .top, .rungcard .job, .rungcard .foot { padding: 0 14px; }
 .rungcard .top { margin-top: 12px; }
@@ -1942,45 +1556,21 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 /* the shipyard's fleet cards (15 November): the same card as a harbour's rung, but seven in a grid, so the
    objective is held to four lines and every card is read as a list rather than a wall of prose */
 .rungcard.fleetcard .job { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-.rungcard.fleetcard { min-height: 0; }
 /* its foot keeps the size and the lane whole and lets a long state take the second line, rather than breaking "Mac lane" */
 .rungcard.fleetcard .foot { flex-wrap: wrap; row-gap: 3px; }
 .rungcard.fleetcard .foot > span:first-child { white-space: nowrap; }
 
 /* the sieve on the charting overview: one row a job, one column a size, the dot its layer by depth */
 .sieve { display: flex; flex-direction: column; gap: 2px; }
-.svrow { display: grid; grid-template-columns: 190px repeat(4, minmax(0, 1fr)); gap: 10px; align-items: center; }
-.svhead { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
-.svname { font-size: var(--fs-sm); }
-.svcol { display: flex; flex-direction: column; gap: 2px; }
-.svtrack { position: relative; height: 10px; background: color-mix(in oklab, var(--line) 55%, transparent); border-radius: 5px; }
-.svband { position: absolute; top: 0; bottom: 0; background: var(--blue); opacity: .18; border-radius: 5px; }
-.svdot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--blue); }
-.sienote { margin-top: 6px; }
 
 /* the ship builder's forms (9 November): stacked fields, one row per question, never a run-on line */
-.hmform { display: flex; flex-direction: column; gap: 12px; margin: 10px 0 6px; }
-.hmrow { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-end; }
-.hmfield { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
 .hmfield.grow { flex: 1 1 320px; }
 .hmfield .k { font-size: var(--fs-xs); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.hmfield :is(select,[data-slot="select-trigger"]), .hmfield input { min-width: 120px; }
-.hmsizes { display: flex; flex-wrap: wrap; gap: 10px; }
-.hmsizes label { display: inline-flex; gap: 5px; align-items: center; }
-.hmyears { display: inline-flex; align-items: center; gap: 6px; }
-.hmyears input { width: 84px; }
-.hmyears i { color: var(--muted); font-style: normal; }
-.hmfilters :is(select,[data-slot="select-trigger"])[multiple] { min-width: 150px; background: var(--panel); }
-.hmhint { flex: 1 1 260px; color: var(--muted); font-size: var(--fs-sm); }
 
 /* on a section page the facts column keeps only the SOP version: make it a quiet inline control */
-.hmfacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .hmfacts .k { margin: 0; }
-.hmfacts :is(select,[data-slot="select-trigger"]) { min-width: 120px; }
 
 /* the plan's comparison table: the rows where the arms differ are the experiment */
-#plantable .plandiff td { background: color-mix(in oklab, var(--accent) 12%, transparent); }
-#plantable .plandiff td:first-child { font-weight: var(--fw-semi); }
 
 /* the plan's info hovers and control-token chips */
 .sym { display: inline-block; padding: 1px 6px; margin: 1px 4px 1px 0; border-radius: 4px; background: color-mix(in oklab, var(--blue) 14%, transparent); font-family: var(--mono); font-size: var(--fs-xs); }
@@ -1991,15 +1581,6 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 #discCards td { white-space: nowrap; }
 
 /* the Decks tab's item decks: 40 logic items and 96 cause items, each with all seven variants */
-#discDeckItems { font-size: var(--fs-xs); }
-#discDeckItems th, #discDeckItems td { padding: 4px 9px; vertical-align: top; }
-#discDeckItems th { color: var(--muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap; }
-#discDeckItems td:nth-child(1) { width: 2.4rem; color: var(--muted); }
-#discDeckItems td:nth-child(2) { width: 7.5rem; white-space: nowrap; }
-#discDeckItems td:nth-child(3) { white-space: nowrap; }
-#discDeckItems td:nth-child(4) { min-width: 30rem; white-space: normal; }
-#discDeckItems td:nth-child(5), #discDeckItems td:nth-child(6) { white-space: nowrap; }
-#discDeckItems td:nth-child(7) { white-space: nowrap; color: var(--muted); }
 #scaffoldtable, #scaffoldruns { width: 100%; border-collapse: collapse; }
 #scaffoldtable th, #scaffoldtable td, #scaffoldruns th, #scaffoldruns td { padding: 5px 9px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); white-space: nowrap; }
 #scaffoldtable th, #scaffoldruns th { color: var(--muted); font-weight: var(--fw-medium); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; }
@@ -2011,70 +1592,39 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 .hint > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); font-size: var(--fs-2xs); color: var(--muted); cursor: pointer; }
 .hint > summary::-webkit-details-marker { display: none; }
 .hint[open] > summary, .hint > summary:hover { border-color: var(--blue); color: var(--blue); }
-.hintbody { position: absolute; z-index: 30; inset-inline-start: -8px; top: 20px; width: 280px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 8px 24px color-mix(in srgb, var(--black) 35%, transparent); font-size: var(--fs-sm); line-height: 1.45; color: var(--text); }
 
 /* the control tokens' documentation popover: a definition list, wider than the usual hint */
-.hintbody:has(.symdoc) { width: 340px; }
-.symdoc dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 6px 0 0; }
-.symdoc dt { font-family: var(--mono); font-size: var(--fs-xs); color: var(--blue); white-space: nowrap; }
-.symdoc dd { margin: 0; font-size: var(--fs-xs); line-height: 1.4; }
 
 /* what is at sea on this lane: one chip a ship, however many seats it holds */
 .atsea { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 0 4px; font-size: var(--fs-sm); }
 .atsea .seat { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
 
 /* the hulls card on the shipyard: the charting card's shape, one level up from the dimensions */
-.hullcard { display: flex; gap: 14px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; background: var(--panel); max-width: 640px; margin-top: 14px; }
-.hullcard:hover { border-color: var(--blue); }
-.hullcard img { width: 132px; height: 86px; object-fit: cover; border-radius: 6px; }
 .hullcard .hname { font-weight: var(--fw-semi); margin-bottom: 2px; }
 
 /* the shipyard's two cards: the harbour card's frame, so the row reads as part of the same place */
-#shipyardcards { margin-top: 16px; }
-.sycard { display: flex; flex-direction: column; gap: 8px; padding: 12px; text-decoration: none; color: inherit; }
-.sycard:hover { border-color: var(--blue); }
-.sycard img { width: 100%; height: 128px; object-fit: cover; border-radius: 6px; }
 .sycard .kk { font-weight: var(--fw-semi); }
 .sycard .goal { color: var(--muted); font-size: var(--fs-sm); }
 
 /* the arms at sea: the control row held apart so the levers read against it */
-#armstable .armcontrol td { font-weight: var(--fw-semi); }
-#armstable td, #armstable th { font-variant-numeric: tabular-nums; }
 
 /* the pins: a strip a layer, a chip a card, so the filled layers stand out from the free ones */
 .pins { display: flex; flex-direction: column; gap: 10px; }
-.pinrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.pinname { min-width: 190px; font-weight: var(--fw-semi); font-size: var(--fs-sm); }
-.pinstrip { display: flex; gap: 4px; flex-wrap: wrap; }
-.pincell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 54px; padding: 4px 6px; border: 1px dashed var(--line); border-radius: 6px; font-size: var(--fs-2xs); color: var(--muted); }
 .pincell.used { border-style: solid; border-color: var(--blue); color: var(--text); }
-.pincell i { font-style: normal; font-size: var(--fs-2xs); color: var(--blue); }
-.pincell b { font-size: var(--fs-2xs); font-weight: var(--fw-semi); color: var(--muted); }
 
 /* the arm cards: one voyage each, everything about it in one place */
-.armcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-.armcard { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--panel); display: flex; flex-direction: column; gap: 7px; }
-.armcard.armcontrol { border-color: var(--blue); }
-.armcard header { display: flex; align-items: baseline; gap: 8px; }
-.armcard header b { font-size: var(--fs-md); }
 .armrow { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: start; font-size: var(--fs-sm); }
 .armrow .k { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding-top: 2px; }
 .armrow .pinstrip { flex-wrap: wrap; }
 
 /* a card's readings: the score against its mark, lit when it clears it, with what survived the fade */
-.cardreadings { display: flex; flex-wrap: wrap; gap: 4px 8px; }
-.cardlight { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); font-size: var(--fs-xs); }
 .cardlight.lit { border-color: var(--blue); color: var(--text); }
-.cardlight i { font-style: normal; color: var(--muted); }
 
 /* the stage a voyage is in, on its card: hold, fade, content */
-.stagechip { display: inline-block; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--blue); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; color: var(--blue); }
 
 /* how far a voyage is through its own plan, under its name */
-.armprogress { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; margin: -2px 0 2px; }
 
 /* the schedule bar: a stage a segment, the ship's position marked */
-.schedbar { position: relative; display: flex; height: 12px; border-radius: 6px; overflow: visible; background: var(--line); }
 .schedbar .seg { height: 100%; }
 .schedbar .seg:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
 .schedbar .seg:last-of-type { border-start-end-radius: 6px; border-end-end-radius: 6px; }
@@ -2083,14 +1633,11 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 .schedbar .release { background: color-mix(in oklab, var(--accent) 55%, transparent); }
 .schedbar .content { background: color-mix(in oklab, var(--line) 80%, transparent); }
 .schedbar .marker { position: absolute; top: -3px; width: 2px; height: 18px; background: var(--text); border-radius: 1px; }
-.schedcap { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
 
 /* per-card schedules: the groups of cards that run different schedules (some released, some faded) */
-.schedgroups { display: grid; gap: 6px; margin-top: 8px; }
 .schedgroups .g { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 8px; }
 .schedgroups .g > .s:first-child { text-align: end; }
 .schedgroups .g > .s:last-child { white-space: nowrap; }
-.schedgroups .schedbar { height: 8px; }
 .schedgroups .schedbar .seg:first-child { border-start-start-radius: 4px; border-end-start-radius: 4px; }
 .schedgroups .schedbar .seg:last-of-type { border-start-end-radius: 4px; border-end-end-radius: 4px; }
 
@@ -2107,17 +1654,13 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 .legend .sw.content { background: color-mix(in oklab, var(--line) 80%, transparent); }
 
 /* the arm cards: the label column and the legend were colliding on a narrow card */
-.armcards { grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); }
 .armrow { grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
 .armrow > span:last-child { min-width: 0; }
 .legend { position: relative; display: inline-flex; }
 .legend > summary { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .legend .hintbody { inset-inline-start: 0; top: 22px; }
-.armcard .hintbody { z-index: 60; }
-.schedcap { flex-wrap: wrap; row-gap: 4px; }
 
 /* the phase name, written in its own segment of the schedule bar */
-.schedbar { height: 18px; }
 .schedbar .seg { display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .schedbar .seg b { font-size: var(--fs-2xs); font-weight: var(--fw-semi); letter-spacing: .06em; text-transform: uppercase; color: var(--bg); opacity: .85; white-space: nowrap; padding: 0 3px; }
 .schedbar .seg.content b { color: var(--muted); }
@@ -2127,14 +1670,8 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 .sched > summary::-webkit-details-marker { display: none; }
 .sched .openhint { opacity: .7; }
 .sched[open] .openhint { display: none; }
-.scheddetail { margin-top: 6px; }
-.scheddetail table { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); }
-.scheddetail th { text-align: start; color: var(--muted); font-weight: var(--fw-medium); padding: 2px 8px 2px 0; text-transform: uppercase; letter-spacing: .04em; }
-.scheddetail td { padding: 3px 8px 3px 0; vertical-align: top; border-top: 1px solid var(--line); }
 
 /* the queue: the voyage cell carries the name and its one-line goal, without crowding the counts */
-#queuetable { width: 100%; }
-#queuetable td:nth-child(2) { max-width: 620px; }
 #queuetable td:nth-child(2) .s { white-space: normal; }
 
 .testrow .cpsum { display: flex; flex-wrap: wrap; gap: 20px; margin: 8px 0 12px; }
@@ -2150,53 +1687,20 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 /* the Vast tab (12 November): the ship out and its task bar, then the hires' table */
 .phasebar { display: flex; height: 8px; width: 100%; margin: 7px 0 2px; border-radius: 4px; background: var(--raise); overflow: hidden; }
 .phasebar i { display: block; height: 100%; }
-.vastdetail { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .vastdetail.stalled, .vastdetail.stalled b { color: var(--bad); }
 /* the Cost tab (CostTab.tsx): spend by hour, day, week or month, a stacked bar a bucket */
-.costchart { display: grid; grid-template-columns: auto 1fr; gap: 8px; margin-top: 12px; }
-.costaxis { display: flex; flex-direction: column; justify-content: space-between; height: 180px; margin-top: -7px; text-align: end; font-variant-numeric: tabular-nums; }
-.costaxis span { line-height: 14px; }
-.costbars { display: grid; gap: 2px; align-items: end; height: 180px; margin-bottom: 30px; border-bottom: 1px solid var(--line);
-  background: linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 0 / 100% 90px repeat-y; }
-.costcol { position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 180px; min-width: 0; cursor: default; }
-.costcol:hover .coststack { opacity: .8; }
-.coststack { display: flex; flex-direction: column-reverse; gap: 2px; min-height: 0; max-width: 40px; width: 100%; margin: 0 auto; }
-.coststack i { display: block; min-height: 2px; }
-.coststack i:last-child { border-radius: 4px 4px 0 0; }
 .costcol.now .coststack { outline: 1px dashed var(--accent); outline-offset: 2px; }
-.costlabel { position: absolute; top: 186px; inset-inline-start: 50%; transform: translateX(-50%); white-space: nowrap; font-size: var(--fs-xs); }
 #settings .costtable th { text-align: start; color: var(--muted); font-weight: var(--fw-medium); font-size: var(--fs-xs); padding: 5px 8px; border-bottom: 1px solid var(--line); }
 #settings .costtable th.num { text-align: end; }
 #settings .costtable td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
-.costdot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; vertical-align: middle; }
 .phasebar.big { height: 12px; margin-top: 16px; }
-.vastnow .vastnowhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
-.vastnow .vastnowid { min-width: 300px; }
-.vastnow .vastnowname { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; font-size: var(--fs-lg); }
-.vastnow .vastnowstats { display: grid; grid-template-columns: repeat(3, minmax(100px, 1fr)); gap: 20px; min-width: 330px; }
 .vastnow .stat .v { font-size: var(--fs-xl); }
 .vastnow .over { color: var(--bad); }
-.vastnow .phaselegend { margin-top: 9px; }
-.phaselegend { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 15px; font-size: var(--fs-xs); color: var(--muted); }
-.phaselegend span { display: inline-flex; align-items: center; gap: 5px; }
-.phaselegend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }
-.phaselegend b { color: var(--text); font-weight: var(--fw-semi); font-variant-numeric: tabular-nums; }
 .phaselegend .now, .phaselegend .now b { color: var(--accent); }
-.vasttabletop { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
-#vasttimings, #vasttable { font-size: var(--fs-md); }
-#vasttimings { width: 100%; min-width: 780px; table-layout: fixed; border-collapse: collapse; }
-#vasttimings th, #vasttable th { padding: 5px 7px; color: var(--muted); font-size: var(--fs-xs); font-weight: var(--fw-medium);
-  letter-spacing: .06em; text-transform: uppercase; text-align: end; white-space: nowrap; vertical-align: bottom; }
-#vasttimings th:first-child, #vasttable th:first-child { text-align: start; }
 #vasttimings th.grp, #vasttable th.grp { text-align: center; padding-bottom: 2px; }
-#vasttimings thead tr:last-child th, #vasttable thead tr:last-child th { border-bottom: 1px solid var(--line); }
-#vasttimings td, #vasttable td { padding: 8px 7px; border-top: 1px solid var(--line); vertical-align: top; }
 #vasttimings td.who { min-width: 240px; }
-#vasttimings th:first-child, #vasttimings td:first-child, #vasttable th:first-child, #vasttable td:first-child {
-  position: sticky; inset-inline-start: 0; z-index: 2; background: var(--panel); box-shadow: 1px 0 0 var(--line); }
 #vasttimings tbody tr:hover td:first-child, #vasttimings tbody tr.now td:first-child, #vasttable tbody tr:hover td:first-child { background: var(--raise); }
 #vasttable tbody tr.out td:first-child { background: color-mix(in srgb, var(--accent) 7%, var(--panel)); }
-#vasttimings .whoname { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 #vasttimings td.who .s { white-space: normal; overflow-wrap: anywhere; }
 #vasttimings td.who .phasebar { margin-top: 7px; }
 #vasttimings td.num, #vasttable td.num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -2204,18 +1708,14 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 #vasttimings th.sep, #vasttimings td.sep, #vasttable th.sep, #vasttable td.sep { border-inline-start: 1px solid var(--line); }
 #vasttimings tbody tr.now td { background: var(--raise); }
 #vasttimings tbody tr.now td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
-#vasttimings tbody tr:hover td, #vasttable tbody tr:hover td { background: var(--raise); }
 #vasttimings td.open b { color: var(--accent); }
 #vasttimings td.over, #vasttimings td.over .s { color: var(--bad); }
-#vasttable { width: 100%; border-collapse: collapse; }
 #vasttable tbody tr.out td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 #vasttable tbody tr.out td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
 #vasttable tbody tr.out:hover td { background: var(--raise); }
 @media (max-width: 760px) {
   .vastnow .vastnowstats { min-width: 0; grid-template-columns: 1fr 1fr; }
 }
-.setdisk { display: flex; height: 14px; border-radius: 7px; background: var(--raise); overflow: hidden; gap: 2px; }
-.setdisk i { display: block; height: 100%; }
 .setdisk i.ours, .setkey i.ours { background: var(--blue); }
 .setdisk i.others, .setkey i.others { background: var(--track); }
 .setkey { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
@@ -2230,24 +1730,14 @@ tr.govcat th .s { text-transform: none; letter-spacing: 0; margin-inline-start: 
 .setfold summary { cursor: pointer; font-weight: var(--fw-semi); }
 .setfold summary .s { font-weight: var(--fw-normal); margin-inline-start: 6px; }
 .setfold[open] summary { margin-bottom: 8px; }
-tr.setunset td code { color: var(--muted); }
 #settings h2 .note button { margin-inline-start: 6px; }
 /* the Vast table on the server tab (12 November): eight columns of small numbers, each spaced so it reads
    as its own; the class column may wrap (its ceiling line), the rest never does */
-#vasttable th, #vasttable td { white-space: nowrap; padding-inline-start: 9px; padding-inline-end: 9px; }
-#vasttable td:first-child { white-space: normal; min-width: 15ch; }
-#vasttable th:first-child { padding-inline-start: 0; }
 /* the numbers sit under their own headings: right-aligned they crowd the next column's heading */
 #vasttable th:not(:first-child), #vasttable td.num { text-align: center; }
 
 /* an expedition's goal on its own page: a reading measure, not the full width of the panel */
-.goaltext { max-width: 90ch; line-height: 1.55; margin: 0 0 8px; }
-ol.goaltext { padding-inline-start: 22px; }
 /* its goals one by one: the goal, what it is, and why it is wanted (the widest column, as it is the point) */
-.goaltable { margin-top: 4px; }
-.goaltable td { vertical-align: top; line-height: 1.5; }
-.goaltable td:nth-child(2) { min-width: 16ch; width: 22%; }
-.goaltable td:nth-child(3) { width: 33%; }
 
 /* the chat's left rail (11 November, Justin: "Chat has to be a primary component of the UI. So it needs
    to have a permanent left sidebar which when opens shows all the recent conversations by model"): the
@@ -2694,10 +2184,6 @@ ol.goaltext { padding-inline-start: 22px; }
    master charter signed off row by row, and every goal's part. The page's own ink, brass and bone. */
 .launch { display: grid; gap: 16px; margin-top: 14px; }
 .launchtitle { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 24px; }
-.launchname { color: var(--parchment); font-size: var(--fs-2xl); font-weight: var(--fw-bold); letter-spacing: .01em; }
-.launchver { color: var(--brass); font-variant-numeric: tabular-nums; }
-.launchtally { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--sand); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.launchtally b { color: var(--parchment); font-weight: var(--fw-semi); }
 .phases { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
 .phase { display: grid; gap: 3px; padding: 9px 12px 2px; border-top: 2px solid var(--wood-edge); min-width: 0; }
 .phase .phasename { text-transform: uppercase; letter-spacing: .12em; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--sand-dim); }
@@ -2712,26 +2198,20 @@ ol.goaltext { padding-inline-start: 22px; }
   text-transform: uppercase; letter-spacing: .08em; font-size: var(--fs-xs); font-weight: var(--fw-semi); color: var(--sand);
   text-align: start; white-space: nowrap; vertical-align: top; border-bottom: 1px solid var(--wood); padding: 7px 10px 7px 8px;
 }
-.fleettable thead th { text-align: start; }
 .fleettable thead th .s, .chartertable thead th .s { text-transform: none; letter-spacing: 0; font-weight: var(--fw-normal); }
-.fleettable td.fleetcell { vertical-align: top; min-width: 170px; padding: 8px 10px; }
 .fleettable td.fleetcell.none { vertical-align: middle; }
 .fleetship { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--parchment); }
 .rehearsals { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; font-size: var(--fs-xs); color: var(--sand); }
 .rehearsals .rstate { color: var(--sand-dim); }
 .rehearsals .rstate.home { color: var(--green-7); }
 .rehearsals .rstate.queued, .rehearsals .rstate.at-sea { color: var(--brass-hi); }
-.chartertable { width: 100%; }
-.chartertable thead th { vertical-align: bottom; text-align: start; }
 .chartertable thead th .mono { font-size: var(--fs-2xs); color: var(--sand-dim); line-height: 1.35; margin-top: 2px; }
-.chartertable td { vertical-align: top; padding: 7px 10px 7px 8px; overflow-wrap: anywhere; }
 .chartertable td.same b { font-weight: var(--fw-medium); color: var(--parchment); }
 #voyages .panel table.chartertable td.odd { color: var(--brass-hi); }
 #voyages .panel table.chartertable tr.chartergroup th {
   text-align: start; padding: 16px 8px 6px; color: var(--brass); letter-spacing: .14em; font-size: var(--fs-xs); border-bottom: 1px solid var(--wood-edge);
 }
 .chartertable tr.chartergroup th .s { letter-spacing: 0; text-transform: none; font-weight: var(--fw-normal); margin-inline-start: 10px; }
-.chartertable tbody:first-of-type tr.chartergroup th { padding-top: 8px; }
 .chartertable tr.charterrow.signed th[scope=row] { color: var(--green-7); }
 .chartertable tr.charterrow.drifted th[scope=row] { color: var(--bad); }
 .chartertable td.decided { white-space: nowrap; min-width: 150px; }
@@ -2746,47 +2226,23 @@ ol.goaltext { padding-inline-start: 22px; }
 #voyages .panel table.chartertable tr.charterfield td {
   padding: 0 10px 10px 8px; font-size: var(--fs-sm); line-height: 1.5; color: var(--sand); border-bottom: 1px solid var(--wood);
 }
-.chartertable tr.charterfield ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.chartertable tr.charterfield ul, .chartertable tr.charterfield td > div { max-width: 120ch; }
 .chartertable tr.charterfield .gap { margin-top: 4px; }
 .chartertable tr.charterfield .fk { text-transform: uppercase; letter-spacing: .1em; font-size: var(--fs-2xs); font-weight: var(--fw-bold); color: var(--sand-dim); margin-inline-end: 4px; }
 .chartertable tr.charterfield .gap .fk { color: var(--brass); }
 .domainskills .skill .bears { color: var(--text); margin-top: 4px; }
-.partstable td { vertical-align: top; line-height: 1.5; }
-.partstable td.partname { color: var(--brass); text-transform: uppercase; letter-spacing: .1em; font-size: var(--fs-xs); font-weight: var(--fw-bold); white-space: nowrap; }
 .partstable tr.first td { border-top: 1px solid var(--wood-edge); }
-#launchparts > section { margin-top: 12px; }
 #voyages .expcard .foot.prepline { border-top: 1px solid var(--wood); margin-top: 8px; padding-top: 8px; }
 #voyages .expcard .foot.prepline .blocking { color: var(--brass-hi); }
 
 /* the queue's swimlanes (12 November): one track a lane, each line a block from its start to its homecoming */
-.qlanes { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 14px; }
-.qlane { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 10px; align-items: stretch; }
-.qlhead { font-size: var(--fs-sm); line-height: 1.35; min-width: 0; }
 .qlhead .s { overflow-wrap: anywhere; }
-.qltrack { position: relative; min-height: 34px; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
-.qlaxis { position: relative; height: 16px; font-size: var(--fs-xs); color: var(--muted); }
-.qltick { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.qltick.qlnow { inset-inline-start: 0; transform: none; color: var(--accent); }
-.qltick.qlend { inset-inline-end: 0; inset-inline-start: auto; transform: none; }
-.qlgrid { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
-.qlblock { position: absolute; height: 24px; border: 0; border-radius: var(--r-carve); font-family: inherit; font-size: var(--fs-xs); line-height: 24px; padding: 0 5px; text-align: start; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--bg); cursor: pointer; box-shadow: inset -1px 0 color-mix(in srgb, var(--black) 45%, transparent); transition: opacity var(--t-field) var(--ease-field); }
-.qlblock:hover, .qlblock:focus-visible { outline: 2px solid var(--text); outline-offset: 0; z-index: 2; }
 .qlblock.dim { opacity: .2; }
-.qlblock.qluntimed { background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--black) 26%, transparent) 0 5px, transparent 5px 10px); box-shadow: inset 0 0 0 1.5px var(--accent); }
-.qlblock.p300k, .qlswatch.p300k { background: var(--c9); }
 .qlblock.p1m, .qlswatch.p1m { background: var(--c7); }
 .qlblock.p9m, .qlswatch.p9m { background: var(--c5); }
 .qlblock.p21m, .qlswatch.p21m { background: var(--c6); }
-.qlblock.pother, .qlswatch.pother { background: var(--c11); }
 .qlblock.pstep, .qlswatch.pstep { background: var(--track); color: var(--text); }
-.qlblock.pintel, .qlswatch.pintel { background: var(--c8); color: var(--bg); }
 .qlblock.sea, .qlswatch.sea { box-shadow: inset 0 0 0 2px var(--accent); background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--white) 18%, transparent) 0 6px, transparent 6px 12px); }
 .qlblock.ghost, .qlswatch.ghost { background: transparent; color: var(--c5); box-shadow: inset 0 0 0 1.5px var(--c5); background-image: none; }
-.qlempty { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 10px; color: var(--muted); font-size: var(--fs-xs); font-style: italic; }
-.qllegend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding-inline-start: 230px; }
-.qllegend span { display: inline-flex; align-items: center; gap: 5px; }
-.qlswatch { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
 @media (max-width: 640px) {
   .qlane { grid-template-columns: 1fr; gap: 4px; }
   .qlaxisrow .qlhead { display: none; }
@@ -2798,8 +2254,6 @@ ol.goaltext { padding-inline-start: 22px; }
 @media (min-width: 1400px) { .harbours.demitonyard.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* logged out, Demiton shows three cards (no expeditions, no Liberty Machine) and a line to log in (lib/login.ts) */
 @media (min-width: 1001px) { .harbours.demitonyard.three { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.demitonlogin { margin: 10px 0 0; color: var(--muted); font-size: var(--fs-md); }
-.demitonlogin a { color: var(--accent); }
 /* five across, a long name ("Coordination", "Intelligence") must fit the plate */
 .harbours.demitonyard.five .yardplate .nm { font-size: clamp(1.05rem, 1.3vw, 1.45rem); overflow-wrap: anywhere; }
 
@@ -2807,30 +2261,13 @@ ol.goaltext { padding-inline-start: 22px; }
    should show also a summary of the goals and where we are to achieving them for the charter to be signed
    off"): where the fleet version's rows stand, then the goals that decide them, brass on ink like the
    charter table itself. */
-.chartertally { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 2px 0 0; color: var(--sand); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
-.chartertally b { color: var(--parchment); font-weight: var(--fw-semi); }
-.charterbar { margin: 9px 0 3px; }
 .charterbar i.signed, .charterlegend i.signed { background: var(--green-2); }
 .charterbar i.ready, .charterlegend i.ready { background: var(--brass); }
 .charterbar i.waiting, .charterlegend i.waiting { background: var(--brass-dim); }
 .charterbar i.drifted, .charterlegend i.drifted { background: var(--bad); }
-.charterlegend { margin-top: 2px; }
-.chartersummary { margin-top: 10px; }
-.chartersummary td { vertical-align: top; line-height: 1.5; overflow-wrap: anywhere; }
-.chartersummary td:nth-child(1) { width: 38%; }
-.chartersummary td:nth-child(2) { width: 9%; min-width: 11ch; white-space: nowrap; }
-.chartersummary td:nth-child(3) { width: 24%; }
-.chartersummary td:nth-child(4) { width: 30%; }
 .chartersummary td .why { margin-top: 3px; color: var(--sand-dim); }
 .chartersummary td.decides a { white-space: nowrap; }
-.chartersummary td .partname { color: var(--brass); text-transform: uppercase; letter-spacing: .08em; font-size: var(--fs-xs); font-weight: var(--fw-bold); }
-.chartersummary tr.chartergroup th {
-  text-align: start; padding: 14px 8px 6px; color: var(--brass); letter-spacing: .14em; font-size: var(--fs-xs); border-bottom: 1px solid var(--wood-edge);
-}
 .chartersummary tr.chartergroup th .s { letter-spacing: 0; text-transform: none; font-weight: var(--fw-normal); margin-inline-start: 10px; }
-.chartersummary tbody tr.chartergroup:first-child th { padding-top: 8px; }
-.goalrest { margin-top: 16px; }
-.goalcta { margin: 16px 0 0; }
 .goalcta .s { margin-inline-start: 6px; }
 
 /* The charter's seven sections as fal cards (12 November, Justin: "for this page
@@ -2851,10 +2288,6 @@ ol.goaltext { padding-inline-start: 22px; }
    sections, three across, the reading's live count under the line. */
 .harbours.shipyardgrid.expeditionsyard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .harbours.shipyardgrid.expeditionsyard .shipyardcard { min-height: 0; }
-.expeditionsyard .yardnote {
-  display: block; margin-top: 2px; color: var(--brass-hi); font-size: var(--fs-xs); letter-spacing: .04em; line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-}
 .expeditionsyard .shipyardcard:hover .yardnote { color: var(--parchment); }
 
 /* ---- the drone fleet (12 November): S1's workers, the browser drone first ---- */
@@ -3046,24 +2479,8 @@ ol.goaltext { padding-inline-start: 22px; }
 .heldlink { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font: inherit; text-decoration: underline; }
 
 /* the Training tab: a sticky section bar, a run-scoped live view, and a compact verdict board */
-.trainingnav { position: sticky; top: 0; z-index: 25; display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; margin: 0 0 10px;
-  background: color-mix(in oklab, var(--bg) 94%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-.trainingnav a { color: var(--muted); font-size: var(--fs-sm); text-decoration: none; white-space: nowrap; padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; }
-.trainingnav a:hover { color: var(--text); border-color: var(--text); }
 #live, #verdictpanel, #history, #instruments { scroll-margin-top: 72px; }
-#verdictpanel .vlead { max-width: none; }
-#verdictpanel .vtablewrap { margin-top: 12px; }
-#verdictpanel .vtable { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-#verdictpanel .vtable th { text-align: start; color: var(--muted); font-weight: var(--fw-medium); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .04em; padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); }
-#verdictpanel .vtable td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 #verdictpanel .vtable tr.on td { background: color-mix(in oklab, var(--accent) 9%, transparent); }
-#verdictpanel .vmore { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
-#verdictpanel .vmore > summary { cursor: pointer; margin: 3px 0; }
-#verdictpanel .vmore > summary::-webkit-details-marker { display: none; }
-#verdictpanel .vmore > summary b { color: var(--text); }
-#verdictpanel .vtablewrap .vtable { min-width: 760px; }
-#verdictpanel .vtiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-#watchpanel .watchgridlive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 900px) {
   #watchpanel .watchgridlive { grid-template-columns: 1fr; }
 }
@@ -3095,17 +2512,12 @@ ol.goaltext { padding-inline-start: 22px; }
 @media (max-width: 760px) { #watchpanel .wtop { top: 40px; } }
 
 /* the Library's language cards (15 November): one a language it holds books in, the count and the years under it */
-.blangs { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-bottom: 18px; }
 .blang { display: grid; gap: 4px; }
 .blang .bnum { color: var(--muted); }
 
 /* The queue's voyage sentence (16 November): one sentence of what the voyage is doing. */
-#queuetable .qdoing { max-width: 460px; line-height: 1.4; white-space: normal; }
 
 /* The queue's compact hull & differences columns: model + size + charter version stacked cleanly. */
-#queuetable .qsize { min-width: 108px; white-space: nowrap; }
-#queuetable .qversionname { margin-top: 2px; font-size: var(--fs-xs); line-height: 1.3; white-space: normal; }
-#queuetable .qdiffcell { min-width: 150px; }
 #queuetable .qdiff { display: block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- The Records (16 November): the Ned Kelly class and the three world records, ahead of the field on
@@ -3153,16 +2565,9 @@ main:has(.records) { padding-bottom: 0; }
    for the international books. */
 .record-corpus { display: grid; gap: 8px; padding-top: 16px; background: var(--incised); }
 .record-corpus .record-label .s { margin-inline-start: 8px; text-transform: none; letter-spacing: 0; color: var(--sand); }
-.corpusbar { display: flex; height: 16px; border: 1px solid var(--line); border-radius: var(--r-carve); overflow: hidden; }
-.corpusseg { flex-basis: 0; min-width: 0; }
 .corpusseg.australian, .corpuskey.australian { background: var(--brass); }
 .corpusseg.neutral, .corpuskey.neutral { background: var(--verdigris); }
 .corpusseg.international, .corpuskey.international { background: var(--sand-4); }
-.corpuskeys { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--sand); font-size: var(--fs-sm); }
-.corpuskeys span { display: inline-flex; align-items: center; gap: 7px; }
-.corpuskeys i { width: 9px; height: 9px; border-radius: 1px; display: inline-block; flex: none; }
-.corpuskeys b { color: var(--text); font-weight: var(--fw-semi); }
-.corpuskeys em { font-style: normal; color: var(--muted); }
 .records-about { margin: 0; color: var(--cream-2); max-width: 82ch; font-family: var(--display); font-size: var(--fs-lg); line-height: 1.5; }
 /* the reading matter, one line away: the front page does not scroll to reach it */
 .records-fold { border-top: 1px solid var(--line); padding-top: 2px; }
@@ -3208,9 +2613,6 @@ main:has(.records) { padding-bottom: 0; }
 .record-note { margin: 0; color: var(--accent); font-size: var(--fs-sm); }
 .class-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
 .class-size { border: 1px solid color-mix(in srgb, var(--brass) 25%, transparent); border-radius: var(--r-carve); padding: 8px 10px; }
-.class-sizename { color: var(--parchment); font-weight: var(--fw-semi); }
-.class-sizename span { color: var(--sand); font-weight: var(--fw-normal); }
-.class-sizerole { color: var(--sand-5); font-size: var(--fs-sm); }
 .records-book { display: grid; gap: 4px; padding-top: 14px; background: var(--incised); }
 .records-book p { margin: 0; max-width: 85ch; color: var(--cream-2); font-family: var(--display); font-size: var(--fs-lg); line-height: 1.5; }
 .records-book h3 { margin: 10px 0 0; font-size: var(--fs-md); font-weight: var(--fw-normal); }

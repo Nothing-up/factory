@@ -13,6 +13,7 @@
     "./ui.css": "./src/styles/ui.css",
     "./tool-cards.css": "./src/styles/tool-cards.css",
     "./global.css": "./src/styles/global.css",
+    "./legacy-yard.css": "./src/styles/legacy-yard.css",
     "./carving.css": "./src/styles/carving.css",
     "./carving-base.css": "./src/styles/carving-base.css",
     "./components/IslandErrorBoundary": "./src/components/IslandErrorBoundary.tsx",

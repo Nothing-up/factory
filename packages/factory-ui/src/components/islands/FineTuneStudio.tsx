@@ -5,7 +5,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ScreenFirst from './ScreenFirst';
+import { desktopBridge } from '../../lib/api';
 import { factoryApi } from '../../lib/factoryApi';
+import { useLogin } from '../../lib/login';
 import { isSafeNothingUpGithubUrl } from '../../lib/navigation';
 import { readFactoryDraft, writeFactoryDraft, type SurfaceMode } from '../../lib/factoryDraft';
 import type { ContentPipelineRecord } from './PipelinesStudio';
@@ -92,6 +94,9 @@ export default function FineTuneStudio() {
   const [submitting, setSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const login = useLogin();
+  const canLoadPipelines = Boolean(desktopBridge() || login?.logged_in);
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const qMode = params.get('mode');
@@ -105,7 +110,13 @@ export default function FineTuneStudio() {
       setLoraAlpha(draft.promotedLoRARank * 2);
     }
     if (draft.attachedPipelineIds.length) setAttachedPipelineIds(draft.attachedPipelineIds);
+  }, []);
 
+  useEffect(() => {
+    if (!canLoadPipelines) {
+      setPipelines([]);
+      return;
+    }
     void factoryApi
       .getPipelines<{ mine?: ContentPipelineRecord[]; shared?: ContentPipelineRecord[] }>()
       .then((res) => {
@@ -113,7 +124,7 @@ export default function FineTuneStudio() {
         const all = [...(res.data.mine || []), ...(res.data.shared || [])];
         setPipelines(all);
       });
-  }, []);
+  }, [canLoadPipelines]);
 
   const chooseMode = (next: SurfaceMode) => {
     setMode(next);

@@ -605,6 +605,7 @@
   right: 18px;
   width: min(360px, calc(100vw - 36px));
   max-height: calc(100vh - 160px);
+  max-height: calc(100dvh - 160px);
   z-index: var(--z-popover);
   display: flex;
   flex-direction: column;
@@ -709,6 +710,7 @@
   right: 18px;
   width: min(760px, calc(100vw - 36px));
   height: min(560px, calc(100vh - 120px));
+  height: min(560px, calc(100dvh - 120px));
   z-index: var(--z-modal, 200);
   display: flex;
   flex-direction: column;

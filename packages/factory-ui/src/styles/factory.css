@@ -189,7 +189,7 @@
   min-width: 0;
 }
 @media (min-width: 981px) {
-  .ff-doc { position: sticky; top: 12px; max-height: calc(100vh - 96px); overflow: auto; }
+  .ff-doc { position: sticky; top: 12px; max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow: auto; }
 }
 
 .ff-cardhead {
@@ -1036,6 +1036,28 @@
   font-style: normal;
   color: var(--muted);
   margin-right: 3px;
+}
+
+@media (max-width: 760px) {
+  .factory input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  .factory label:has(> input[type="checkbox"]),
+  .ff-switch {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .factory input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  .factory select,
+  .ff-field input,
+  .ff-field select {
+    font-size: 16px;
+    min-height: 42px;
+  }
 }
 
 @media (max-width: 820px) {

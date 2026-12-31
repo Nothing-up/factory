@@ -11,6 +11,7 @@ import { buttonVariants } from '../components/ui/button-variants';
 import { toggleVariants } from '../components/ui/toggle-variants';
 import { tabsListVariants } from '../components/ui/tabs-variants';
 import * as K from '../components/ui/classes';
+import { ask } from './ask';
 import { cn } from './utils';
 
 type BadgeVariant = NonNullable<Parameters<typeof badgeVariants>[0]>['variant'];
@@ -135,5 +136,5 @@ export function alertCls(tone = 'open', extra = ''): string {
  * press outside.
  */
 export function confirmDialog(message: string, { title = 'Are you sure?', ok = 'Continue', cancel = 'Cancel' } = {}): Promise<boolean> {
-  return import('./ask').then(({ ask }) => ask({ title, body: message, ok, cancel }));
+  return ask({ title, body: message, ok, cancel });
 }
