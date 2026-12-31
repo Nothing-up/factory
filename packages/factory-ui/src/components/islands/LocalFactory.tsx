@@ -255,7 +255,7 @@ export default function LocalFactory() {
             <div>
               <dt>Supported models</dt>
               <dd>
-                Pretrain small models from scratch, fine-tune <b>Ned Kelly</b> or <b>Hargrave</b>, or adapt open Hugging
+                Pretrain small models from scratch, fine-tune <b>Ned Kelly</b> or <b>Ostrom</b>, or adapt open Hugging
                 Face models (0.5B–7B: Qwen, SmolLM2, Mistral).
               </dd>
             </div>

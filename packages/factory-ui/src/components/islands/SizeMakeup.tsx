@@ -9,7 +9,7 @@
 // Nothing is derived here: thorp/makeup.py gathers the size's charter values and runs, calls the model's
 // parameter_counts(), does the arithmetic and writes the unit. This island draws it. The live endpoint is
 // /api/makeup; while the running dashboard predates it the page falls back to the generated JSON snapshot checked
-// in beside the other data (python -m thorp.makeup --write), the same pattern as the Shipyard's Software tab. The
+// in beside the other data (python -m thorp.makeup --write), the same pattern as the Factory's Software tab. The
 // snapshot is the same generator, not a second list, and a test holds the file to it.
 
 import { useApi } from '../../lib/useApi';

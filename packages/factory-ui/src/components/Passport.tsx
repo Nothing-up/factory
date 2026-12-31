@@ -1,6 +1,5 @@
-// The passport, as one standard element (20 November, Justin: "a standardised UI element for our passport ... make it almost
-// like what a document that Drake and his crew would have had to have had back in the day"). A sea-pass: vellum, ink, a
-// double ruled border and a wax seal. Every page that shows a voyage's passport draws it with this component, so the
+// The passport, as one standard element (Risso × 2036 Commons): a standardised record of provenance in vellum and ink.
+// Every page that shows a build's passport draws it with this component, so the
 // claims always read the same way; the data is `/api/passports` (thorp/passport.py `public`).
 //
 // It says what the document records and no more: the cargo by stage (books, passes, sources, rights), the register the
@@ -110,7 +109,7 @@ function Breakdown({ b, size }: { b: PassportBreakdown; size?: string | null }) 
       <p className="pp-named">
         {size ? <><b>{size}</b> · </> : null}<b>{n0(b.total)}</b> parameters
         <span className="pp-sub"> ({b.total >= 1e6 ? `${(b.total / 1e6).toFixed(b.total < 1e7 ? 1 : 0)} million` : `${Math.round(b.total / 1e3)} thousand`})
-          {b.matches_log ? ', as the trainer counted them when she sailed' : ''}</span>
+          {b.matches_log ? ', as the trainer counted them at build time' : ''}</span>
       </p>
       <div className="pp-parambar" role="img" aria-label={`embedding ${n0(e.params)}; ${parts.map(([k, l]) => `${l} ${n0(b.body.parts[k])}`).join('; ')}`}>
         <span className="emb" style={{ flexGrow: e.params }} title={`embedding table ${n0(e.params)}`} />
@@ -162,14 +161,14 @@ function Hull({ h }: { h: PassportHull }) {
             </div>
             {h.posttraining ? (
               <div className="pp-read"><i className="post" aria-hidden="true" />
-                <span><b>Post-training</b> {big(post)} tokens<span className="pp-sub"> on this voyage</span></span>
+                <span><b>Post-training</b> {big(post)} tokens<span className="pp-sub"> on this build</span></span>
                 <span className="pp-tpp"><b>{n0(h.posttraining.per_param)}</b> a parameter</span>
               </div>
             ) : null}
           </div>
           <p className="pp-plain">
             Every parameter has read about <b>{n0(h.per_param_total)}</b> tokens
-            {h.posttraining ? <>: {n0(h.pretraining?.per_param)} before this voyage and {n0(h.posttraining.per_param)} on it.</> : '.'}
+            {h.posttraining ? <>: {n0(h.pretraining?.per_param)} before this build and {n0(h.posttraining.per_param)} on it.</> : '.'}
             {h.context ? <> She reads {n0(h.context)} tokens at a time.</> : null}
           </p>
         </>
@@ -362,16 +361,12 @@ const dated = (iso: string | null): string => {
 };
 const list = (xs: string[]): string => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 
-/** The wax seal: a pressed disc with a compass star in its middle. Drawn, not read out. */
-// The seal (21 November, Justin: "the stamp has to be more intricately done. Imagine what Drake's stamp would look
-// like … and then use fal to make one that suits our style"). Drake's arms, granted in 1581 after the circumnavigation:
-// a wavy band between two pole stars, and for a crest a ship on the globe; drawn in red wax on fal (flux/dev) and cut
-// from its parchment (public/art/passport-seal.webp). His motto is set beneath in type, since a drawn one comes out
-// garbled: "Sic parvis magna", thus great things from small, which is this fleet's whole claim.
+/** The wax seal: a pressed disc emblem rendered from public/art/passport-seal.webp with its motto set beneath in type:
+ *  "Sic parvis magna" — thus great things from small, the commons' whole claim. */
 const Seal = () => (
   <figure className="pp-seal">
     <img src="/art/passport-seal.webp" alt="" width={96} height={96} loading="lazy" decoding="async" />
-    <figcaption className="pp-motto" title="Drake's motto: thus great things from small">Sic parvis magna</figcaption>
+    <figcaption className="pp-motto" title="Thus great things from small">Sic parvis magna</figcaption>
   </figure>
 );
 
@@ -421,18 +416,17 @@ export default function Passport({ p, compact = false }: { p: PassportView; comp
       <div className="pp-wear" aria-hidden="true" />
       <div className="pp-frame">
         <header className="pp-head">
-          <div className="pp-kicker">Masaq' Reach · the register of voyages</div>
+          <div className="pp-kicker">The Commons · register of builds</div>
           <h3 className="pp-title">Passport</h3>
           <div className="pp-ship">{p.name}</div>
         </header>
 
-        {/* the voyage's own mark (21 November, Justin: "just put the unique hash of the voyage there which then opens a
-            detailed voyage page if people want to dig deeper") */}
-        <Tip label={`voyage ${p.run_id}: open its page`}><a className="pp-voyage" href={`/voyage?run=${encodeURIComponent(p.run_id)}`}>
-          <span className="pp-voyagekey smallcaps">voyage</span>
+        {/* the build's own mark: its unique hash opens the detailed build page */}
+        <Tip label={`build ${p.run_id}: open its page`}><a className="pp-voyage" href={`/voyage?run=${encodeURIComponent(p.run_id)}`}>
+          <span className="pp-voyagekey smallcaps">build</span>
           <span className="pp-voyagehash">{p.run_id.slice(0, 12)}</span>
-          {p.started ? <span className="pp-voyagewhen">sailed {dated(p.started)}</span> : null}
-          <span className="pp-voyagego">open the voyage →</span>
+          {p.started ? <span className="pp-voyagewhen">built {dated(p.started)}</span> : null}
+          <span className="pp-voyagego">open the build →</span>
         </a></Tip>
 
         {p.hull ? <Hull h={p.hull} /> : null}
@@ -520,7 +514,7 @@ export default function Passport({ p, compact = false }: { p: PassportView; comp
         </footer>
         {compact ? null : (
           <p className="pp-fine">
-            This passport records what the voyage says it read. Its hashes can be checked against the files with <code>thorp passport verify</code>; it
+            This passport records what the build says it read. Its hashes can be checked against the files with <code>thorp passport verify</code>; it
             is the filing cabinet, not the physics: the run's own claim ties these weights to that corpus.
           </p>
         )}

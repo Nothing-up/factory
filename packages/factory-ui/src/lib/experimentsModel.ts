@@ -23,7 +23,7 @@ export const CLOUD_CLASSES: readonly CloudClassInfo[] = [
   },
   {
     id: 'emery-500m',
-    label: 'Hargrave',
+    label: 'Ostrom',
     size: '~384M',
     gpu: '2× RTX 5090 (Cloud)',
     usdPerArmBase: 8.0,

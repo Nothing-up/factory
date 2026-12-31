@@ -401,7 +401,7 @@ export default function PipelinesStudio() {
   const sizeOptions = catalogue?.target_sizes ?? [
     { id: 'auto', label: 'Auto (Canonical .jsonl + lazy Scratch/HF sharding)', tokeniser_id: 'auto' },
     { id: '100m', label: 'Ned Kelly (Unified 32k Byte-BPE)', tokeniser_id: '' },
-    { id: '384m', label: 'Hargrave (Unified 32k Byte-BPE)', tokeniser_id: '' },
+    { id: '384m', label: 'Ostrom (Unified 32k Byte-BPE)', tokeniser_id: '' },
     { id: '32k-byte-bpe', label: 'Unified 32k Regex Byte-BPE', tokeniser_id: '' },
   ];
 

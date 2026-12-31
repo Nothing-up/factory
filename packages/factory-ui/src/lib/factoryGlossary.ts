@@ -913,13 +913,13 @@ export const NED_100M_HULL_SCREEN: HullScreenPlan = {
 export const EMERY_BASES: readonly ShipBaseConfig[] = [
   {
     id: 'base-a',
-    label: 'Hargrave Base A',
+    label: 'Ostrom Base A',
     phrase: '24-layer pure GQA baseline',
     code: '500m@c1',
     status: 'Phase B · Control',
     stats: { params: '494M', tokensPerParam: '1,000 tok/p (500B)', speed: 'measured in architecture trial', context: '4k RoPE' },
     tip: {
-      title: 'Hargrave Base A — Pure GQA Reference',
+      title: 'Ostrom Base A — Pure GQA Reference',
       summary: 'Standard 24-layer 128-aligned GQA transformer (w=1280, 20 heads, 4 KV heads, 32k vocab): the trial control arm.',
       why: 'Reference baseline for comparing hybrid architectures on identical data and compute.',
     },
@@ -943,15 +943,15 @@ export const EMERY_BASES: readonly ShipBaseConfig[] = [
   },
   {
     id: 'base-b',
-    label: 'Hargrave Base B',
+    label: 'Ostrom Base B',
     phrase: '128-aligned 4:1 GDN + NoPE architecture',
     code: '500m@c2',
     status: 'Phase B · Target',
     stats: { params: '491M', tokensPerParam: '1,000 tok/p (500B)', speed: 'measured in architecture trial', context: '4k → 8k → 16k NoPE' },
     tip: {
-      title: 'Hargrave Base B — Hybrid Flagship Candidate',
+      title: 'Ostrom Base B — Hybrid Flagship Candidate',
       summary: '20-layer 4:1 Gated DeltaNet (allow_neg_eigval) + NoPE hybrid with 128-aligned Tensor Core widths and 32k vocab.',
-      why: 'Hargrave Phase B compares candidate architectures before committing to the full training run.',
+      why: 'Ostrom Phase B compares candidate architectures before committing to the full training run.',
     },
     model: {
       family: 'gpt',
@@ -998,7 +998,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'nope',
     estimate: { hours: '~66h', usd: 45 },
     tip: {
-      title: 'Hargrave 4:1 Gated DeltaNet + NoPE (20L · 128-aligned · 491M)',
+      title: 'Ostrom 4:1 Gated DeltaNet + NoPE (20L · 128-aligned · 491M)',
       summary:
         'Four cycles of 4 DeltaNet layers + 1 global NoPE attention layer at width=1280 and head_dim=128. Screen estimate: ~$45 · ~66h (10B tokens, 1× RTX 5090).',
       why: 'Scales the Ned Kelly winning recipe upward with 16k+ context headroom and the smallest dense KV cache.',
@@ -1018,7 +1018,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'nope',
     estimate: { hours: '~71h', usd: 48 },
     tip: {
-      title: 'Hargrave 3:1 Sliding-Window (1024) + NoPE (24L · 494M)',
+      title: 'Ostrom 3:1 Sliding-Window (1024) + NoPE (24L · 494M)',
       summary:
         'Wider 1,024-token local attention windows paired with global NoPE layers every 4th block. Screen estimate: ~$48 · ~71h (10B tokens, 1× RTX 5090).',
       why: 'Pure FlashAttention alternative at 500M with a much smaller KV cache than full GQA.',
@@ -1038,7 +1038,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'rope',
     estimate: { hours: '~88h', usd: 59 },
     tip: {
-      title: 'Hargrave Pure GQA (24L Control · 494M)',
+      title: 'Ostrom Pure GQA (24L Control · 494M)',
       summary:
         'Conventional 24-layer GQA transformer with a 128-aligned FFN (3,456). Screen estimate: ~$59 · ~88h (10B tokens, 1× RTX 5090).',
       why: 'Standard dense transformer baseline for 500M comparisons, and the shape Qwen and Gemma use at this size.',
@@ -1089,7 +1089,7 @@ export const EMERY_HULL_OPTIONS: readonly HullOption[] = [
     positions: 'rope',
     estimate: { hours: '~90h', usd: 61 },
     tip: {
-      title: 'Hargrave Deep-narrow GQA (32L · 491M)',
+      title: 'Ostrom Deep-narrow GQA (32L · 491M)',
       summary:
         'Thirty-two 1,024-wide GQA layers with a 128-aligned FFN (3,456). Screen estimate: ~$61 · ~90h (10B tokens, 1× RTX 5090).',
       why: 'Tests whether depth beats width at 500M for code and reasoning (MobileLLM\'s finding for sub-billion models).',
@@ -1232,8 +1232,8 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
       execution: { distStrategy: 'auto', emaDevice: 'auto', deferGenerativeEvals: true, align: 128 },
       rl: { steps: 600, groupSize: 16 },
     },
-    label: 'Hargrave (Phase B)',
-    shortName: 'Hargrave',
+    label: 'Ostrom (Phase B)',
+    shortName: 'Ostrom',
     sizeLabel: 'Phase B',
     vocab: 32768,
     gated: 'Phase B architecture trials live — full training run waits for public trial sign-off.',
@@ -1246,7 +1246,7 @@ export const SHIP_CLASSES: readonly ShipClassConfig[] = [
       'rocket-rlvr': 'Post-trial · ~14h',
     },
     tip: {
-      title: 'Hargrave (Phase B) — Next Local Flagship',
+      title: 'Ostrom (Phase B) — Next Local Flagship',
       summary: 'Public architecture trials comparing candidate designs before committing to the full training run.',
       why: 'Inspect and configure blueprints here; full training runs wait on Phase B trial sign-off.',
     },

@@ -9,7 +9,7 @@ import { Select } from '../ui/select';
 import { withErrorBoundary } from '../IslandErrorBoundary';
 
 type PackageTierId = 'edge' | 'sovereign' | 'airgap';
-type ModelChoice = 'ned-kelly-100m' | 'hargrave' | 'custom-finetune';
+type ModelChoice = 'ned-kelly-100m' | 'ostrom' | 'custom-finetune';
 type ServingEngine = 'vllm' | 'trt-llm' | 'llama-cpp' | 'mlx';
 type PolicyProfile = 'airgap' | 'gateway' | 'tools';
 type HostTarget = 'au-dc' | 'self-hosted' | 'local';
@@ -51,7 +51,7 @@ const PACKAGES: readonly InferencePackageTier[] = [
     name: 'Dedicated Sovereign Endpoint',
     badge: 'OpenShell · GPU Sandbox',
     price: 'from A$149/mo · Cohort 1 eligible',
-    models: 'Ned Kelly · Hargrave · 1B–7B custom runs',
+    models: 'Ned Kelly · Ostrom · 1B–7B custom runs',
     runtime: 'vLLM / TensorRT-LLM behind OpenShell Gateway',
     isolation: 'Kernel-isolated GPU sandbox · provider-brokered keys · Passport header',
     blurb: 'Dedicated Australian-hosted GPU inference wrapped in NVIDIA OpenShell so callers never touch raw weights, host disks, or upstream credentials.',
@@ -85,10 +85,10 @@ const MODEL_META: Record<ModelChoice, { label: string; image: string; weightsPat
     weightsPath: '/weights/ned-kelly-100m.safetensors',
     vram: 'CPU / WebGPU / 1 GB VRAM',
   },
-  hargrave: {
-    label: 'Hargrave (Phase B trial builds)',
-    image: 'ghcr.io/nothing-up/openshell-hargrave:latest',
-    weightsPath: '/weights/hargrave.safetensors',
+  ostrom: {
+    label: 'Ostrom (Phase B trial builds)',
+    image: 'ghcr.io/nothing-up/openshell-ostrom:latest',
+    weightsPath: '/weights/ostrom.safetensors',
     vram: 'CPU / 2 GB VRAM',
   },
   'custom-finetune': {

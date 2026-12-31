@@ -1,4 +1,4 @@
-// Advanced Model Builder: configure Ned Kelly and Hargrave architectures, pretraining curriculum,
+// Advanced Model Builder: configure Ned Kelly and Ostrom architectures, pretraining curriculum,
 // and post-training options with hover explanations across every option and concept.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -683,7 +683,7 @@ function Factory({ schema, schemaVersion, examples, scratchOnly = false }: Props
         </div>
       ) : null}
 
-      {/* 1. Base Selector (Top): Choose Base A or Base B — hidden for Hargrave, which is trials-only */}
+      {/* 1. Base Selector (Top): Choose Base A or Base B — hidden for Ostrom, which is trials-only */}
       {!experimentsOnly ? (
         <section className="ff-topbase" aria-label="Choose base architecture">
           <div className="ff-steplbl">
